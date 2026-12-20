@@ -1,0 +1,112 @@
+// Datenspeicher: alles liegt lokal auf dem Gerät (localStorage).
+// Die App greift nur über die Funktionen hier auf die Daten zu – wenn später
+// ein Login mit Cloud-Abgleich dazukommt, muss nur diese Datei geändert werden.
+import { useSyncExternalStore } from 'react'
+import type { Daten, Eintrag, Lebensmittel } from './types'
+
+const SCHLUESSEL = 'kcal-tracker-daten-v1'
+
+function leer(): Daten {
+  return { version: 1, lebensmittel: [], eintraege: [], einstellungen: { ziel: 2000 } }
+}
+
+function pruefen(roh: unknown): Daten | null {
+  if (!roh || typeof roh !== 'object') return null
+  const d = roh as Partial<Daten>
+  if (!Array.isArray(d.lebensmittel) || !Array.isArray(d.eintraege)) return null
+  const ziel = Number(d.einstellungen?.ziel)
+  return {
+    version: 1,
+    lebensmittel: d.lebensmittel,
+    eintraege: d.eintraege,
+    einstellungen: { ziel: ziel > 0 ? ziel : 2000 },
+  }
+}
+
+function laden(): Daten {
+  try {
+    const text = localStorage.getItem(SCHLUESSEL)
+    if (text) return pruefen(JSON.parse(text)) ?? leer()
+  } catch {
+    // kaputte Daten → leer starten
+  }
+  return leer()
+}
+
+let daten = laden()
+const hoerer = new Set<() => void>()
+
+function aendern(fn: (d: Daten) => Daten) {
+  daten = fn(daten)
+  try {
+    localStorage.setItem(SCHLUESSEL, JSON.stringify(daten))
+  } catch (e) {
+    console.error('Speichern fehlgeschlagen', e)
+  }
+  hoerer.forEach((h) => h())
+}
+
+export function useDaten(): Daten {
+  return useSyncExternalStore(
+    (h) => {
+      hoerer.add(h)
+      return () => hoerer.delete(h)
+    },
+    () => daten,
+  )
+}
+
+export function holeDaten(): Daten {
+  return daten
+}
+
+/** Lebensmittel anlegen oder ersetzen (gleiche id) */
+export function lmSpeichern(lm: Lebensmittel) {
+  aendern((d) => {
+    const gibt = d.lebensmittel.some((x) => x.id === lm.id)
+    return {
+      ...d,
+      lebensmittel: gibt ? d.lebensmittel.map((x) => (x.id === lm.id ? lm : x)) : [...d.lebensmittel, lm],
+    }
+  })
+}
+
+export function lmLoeschen(id: string) {
+  aendern((d) => ({ ...d, lebensmittel: d.lebensmittel.filter((x) => x.id !== id) }))
+}
+
+export function eintragSpeichern(e: Eintrag) {
+  aendern((d) => {
+    const gibt = d.eintraege.some((x) => x.id === e.id)
+    return { ...d, eintraege: gibt ? d.eintraege.map((x) => (x.id === e.id ? e : x)) : [...d.eintraege, e] }
+  })
+}
+
+export function eintragLoeschen(id: string) {
+  aendern((d) => ({ ...d, eintraege: d.eintraege.filter((x) => x.id !== id) }))
+}
+
+export function zielSetzen(ziel: number) {
+  aendern((d) => ({ ...d, einstellungen: { ...d.einstellungen, ziel } }))
+}
+
+export function exportText(): string {
+  return JSON.stringify(daten, null, 1)
+}
+
+/** Ersetzt alle Daten. Gibt false zurück, wenn die Datei nicht passt. */
+export function importText(text: string): boolean {
+  try {
+    const neu = pruefen(JSON.parse(text))
+    if (!neu) return false
+    aendern(() => neu)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Browser bitten, die Daten nicht von selbst zu löschen */
+export function dauerhaftSpeichern() {
+  navigator.storage?.persist?.().catch(() => {})
+}

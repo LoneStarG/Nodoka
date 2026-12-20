@@ -1,0 +1,44 @@
+import { useState } from 'react'
+import { Heute } from './Heute'
+import { Hinzufuegen } from './Hinzufuegen'
+import { Mehr } from './Mehr'
+import { MeineLebensmittel, Rezepte } from './Meine'
+import type { Mahlzeit } from './types'
+import { heute, mahlzeitJetzt } from './util'
+
+type Reiter = 'heute' | 'lm' | 'rezepte' | 'mehr'
+
+const REITER: { id: Reiter; name: string; bild: string }[] = [
+  { id: 'heute', name: 'Tagebuch', bild: '◔' },
+  { id: 'lm', name: 'Lebensmittel', bild: '☰' },
+  { id: 'rezepte', name: 'Rezepte', bild: '♨' },
+  { id: 'mehr', name: 'Mehr', bild: '⚙' },
+]
+
+export function App() {
+  const [reiter, setReiter] = useState<Reiter>('heute')
+  const [datum, setDatum] = useState(heute())
+  const [hinzu, setHinzu] = useState<{ mahlzeit: Mahlzeit } | null>(null)
+
+  if (hinzu)
+    return <Hinzufuegen modus="eintrag" datum={datum} mahlzeit={hinzu.mahlzeit} onZurueck={() => setHinzu(null)} />
+
+  return (
+    <>
+      {reiter === 'heute' && (
+        <Heute datum={datum} setDatum={setDatum} onHinzu={(m) => setHinzu({ mahlzeit: m ?? mahlzeitJetzt() })} />
+      )}
+      {reiter === 'lm' && <MeineLebensmittel />}
+      {reiter === 'rezepte' && <Rezepte />}
+      {reiter === 'mehr' && <Mehr />}
+      <nav className="reiter">
+        {REITER.map((r) => (
+          <button key={r.id} className={r.id === reiter ? 'an' : ''} onClick={() => setReiter(r.id)}>
+            <span className="reiter-bild">{r.bild}</span>
+            {r.name}
+          </button>
+        ))}
+      </nav>
+    </>
+  )
+}

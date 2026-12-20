@@ -1,0 +1,247 @@
+import { useState } from 'react'
+import { Blatt } from './Blatt'
+import { LmEditor } from './LmEditor'
+import { eintragLoeschen, eintragSpeichern, holeDaten, lmSpeichern } from './store'
+import { MAHLZEITEN } from './types'
+import type { Einheit, Eintrag, Lebensmittel, Mahlzeit, Zutat } from './types'
+import { fmt, neueId, zahl } from './util'
+
+interface Props {
+  lm: Lebensmittel
+  modus: 'eintrag' | 'zutat'
+  datum: string
+  mahlzeit: Mahlzeit
+  bearbeite?: Eintrag
+  onFertig: () => void
+  onZurueck: () => void
+  onZutat?: (z: Zutat) => void
+}
+
+function optionenVon(lm: Lebensmittel): Einheit[] {
+  if (lm.nurPortion) return lm.einheiten.length ? lm.einheiten : [{ name: 'Portion', gramm: 100 }]
+  return [...lm.einheiten, { name: lm.basis, gramm: 1 }]
+}
+
+function startMenge(lm: Lebensmittel, bearbeite?: Eintrag): { einheit: string; anzahl: number } {
+  const opt = optionenVon(lm)
+  const gibt = (n?: string) => opt.some((o) => o.name === n)
+  if (bearbeite?.einheit && bearbeite.anzahl && gibt(bearbeite.einheit))
+    return { einheit: bearbeite.einheit, anzahl: bearbeite.anzahl }
+  if (lm.letzteMenge && gibt(lm.letzteMenge.einheit)) return lm.letzteMenge
+  if (lm.nurPortion) return { einheit: opt[0].name, anzahl: 1 }
+  // Eine ganze Packung ist selten die gegessene Menge → nicht als Vorschlag nehmen
+  const erste = lm.einheiten.find((u) => u.name !== 'Packung')
+  return erste ? { einheit: erste.name, anzahl: 1 } : { einheit: lm.basis, anzahl: 100 }
+}
+
+function runde1(n: number): number {
+  return Math.round(n * 10) / 10
+}
+
+/** Menge wählen (Gramm, Portion oder eigene Einheit) und eintragen */
+export function Menge(props: Props) {
+  const [lm, setLm] = useState(props.lm)
+  const start = startMenge(props.lm, props.bearbeite)
+  const [einheit, setEinheit] = useState(start.einheit)
+  const [anzahlText, setAnzahlText] = useState(fmt(start.anzahl, 2))
+  const [mz, setMz] = useState<Mahlzeit>(props.bearbeite?.mahlzeit ?? props.mahlzeit)
+  const [neu, setNeu] = useState(false)
+  const [neuName, setNeuName] = useState('')
+  const [neuGramm, setNeuGramm] = useState('')
+  const [editor, setEditor] = useState(false)
+
+  const optionen = optionenVon(lm)
+  const gewaehlt = optionen.find((o) => o.name === einheit) ?? optionen[0]
+  const istBasis = !lm.nurPortion && gewaehlt.name === lm.basis
+  const anzahl = zahl(anzahlText)
+  const gueltig = anzahl > 0
+  const gramm = gueltig ? anzahl * gewaehlt.gramm : 0
+  const kcal = (gramm * lm.kcal100) / 100
+  const existiert = holeDaten().lebensmittel.some((x) => x.id === lm.id)
+
+  const waehle = (o: Einheit) => {
+    setEinheit(o.name)
+    setAnzahlText(!lm.nurPortion && o.name === lm.basis ? '100' : '1')
+  }
+
+  const schritt = (richtung: number) => {
+    const s = istBasis ? 10 : anzahl % 1 !== 0 || (anzahl <= 1 && richtung < 0) ? 0.5 : 1
+    const n = (gueltig ? anzahl : 0) + richtung * s
+    if (n > 0) setAnzahlText(fmt(n, 2))
+  }
+
+  const einheitDazu = () => {
+    const gr = zahl(neuGramm)
+    const n = neuName.trim()
+    if (!n || !(gr > 0) || n === 'g' || n === 'ml') return
+    const neuLm = { ...lm, einheiten: [...lm.einheiten.filter((u) => u.name !== n), { name: n, gramm: gr }] }
+    setLm(neuLm)
+    if (existiert) lmSpeichern(neuLm)
+    setEinheit(n)
+    setAnzahlText('1')
+    setNeu(false)
+    setNeuName('')
+    setNeuGramm('')
+  }
+
+  const speichern = () => {
+    if (!gueltig) return
+    const anteil = (wert?: number) => (wert === undefined ? undefined : runde1((gramm * wert) / 100))
+    if (props.modus === 'zutat') {
+      if (existiert) lmSpeichern(lm)
+      props.onZutat?.({ name: lm.name, gramm, kcal100: lm.kcal100, e100: lm.e100, f100: lm.f100, kh100: lm.kh100 })
+      return
+    }
+    const jetzt = Date.now()
+    if (!props.bearbeite)
+      lmSpeichern({ ...lm, genutzt: lm.genutzt + 1, zuletzt: jetzt, letzteMenge: { einheit: gewaehlt.name, anzahl } })
+    else if (existiert) lmSpeichern(lm)
+    const mengeText = lm.nurPortion
+      ? `${fmt(anzahl, 2)} × ${gewaehlt.name}`
+      : istBasis
+        ? `${fmt(anzahl, 0)} ${lm.basis}`
+        : `${fmt(anzahl, 2)} × ${gewaehlt.name} (${fmt(gramm, 0)} ${lm.basis})`
+    eintragSpeichern({
+      id: props.bearbeite?.id ?? neueId(),
+      datum: props.bearbeite?.datum ?? props.datum,
+      mahlzeit: mz,
+      name: lm.name,
+      menge: mengeText,
+      kcal: Math.round(kcal),
+      e: anteil(lm.e100),
+      f: anteil(lm.f100),
+      kh: anteil(lm.kh100),
+      lmId: lm.id,
+      einheit: gewaehlt.name,
+      anzahl,
+      zeit: props.bearbeite?.zeit ?? jetzt,
+    })
+    props.onFertig()
+  }
+
+  if (editor)
+    return (
+      <LmEditor
+        lm={lm}
+        titel="Werte anpassen"
+        onZurueck={() => setEditor(false)}
+        onSpeichern={(neuLm) => {
+          setLm(neuLm)
+          if (existiert) lmSpeichern(neuLm)
+          const s = startMenge({ ...neuLm, letzteMenge: undefined })
+          setEinheit(s.einheit)
+          setAnzahlText(fmt(s.anzahl, 2))
+          setEditor(false)
+        }}
+      />
+    )
+
+  const hatMakros = lm.e100 !== undefined || lm.f100 !== undefined || lm.kh100 !== undefined
+
+  return (
+    <Blatt
+      titel={props.bearbeite ? 'Eintrag ändern' : props.modus === 'zutat' ? 'Zutat' : 'Menge'}
+      onZurueck={props.onZurueck}
+      aktion={
+        <button className="text-knopf" onClick={() => setEditor(true)}>
+          Werte anpassen
+        </button>
+      }
+    >
+      <div className="menge-kopf">
+        <div className="menge-name">{lm.name}</div>
+        {lm.marke && <div className="marke">{lm.marke}</div>}
+        <div className="menge-kcal">
+          {fmt(kcal, 0)} <small>kcal</small>
+        </div>
+        {hatMakros && gueltig && (
+          <div className="makros">
+            {lm.e100 !== undefined && <span>Eiweiß {fmt((gramm * lm.e100) / 100)} g</span>}
+            {lm.f100 !== undefined && <span>Fett {fmt((gramm * lm.f100) / 100)} g</span>}
+            {lm.kh100 !== undefined && <span>Kohlenh. {fmt((gramm * lm.kh100) / 100)} g</span>}
+          </div>
+        )}
+      </div>
+
+      <h3>Einheit</h3>
+      <div className="chips">
+        {optionen.map((o) => (
+          <button key={o.name} className={o.name === gewaehlt.name ? 'chip an' : 'chip'} onClick={() => waehle(o)}>
+            {o.name}
+            {!lm.nurPortion && o.name !== lm.basis && <small> {fmt(o.gramm)} {lm.basis}</small>}
+          </button>
+        ))}
+        {!lm.nurPortion && (
+          <button className="chip neu" onClick={() => setNeu(!neu)}>
+            + eigene
+          </button>
+        )}
+      </div>
+      {neu && (
+        <div className="reihe kasten">
+          <input value={neuName} onChange={(e) => setNeuName(e.target.value)} placeholder="z. B. Scheibe" />
+          <input
+            className="kurz"
+            inputMode="decimal"
+            value={neuGramm}
+            onChange={(e) => setNeuGramm(e.target.value)}
+            placeholder={lm.basis}
+          />
+          <button className="knopf" onClick={einheitDazu} disabled={!neuName.trim() || !(zahl(neuGramm) > 0)}>
+            OK
+          </button>
+        </div>
+      )}
+
+      <h3>Anzahl</h3>
+      <div className="zaehler">
+        <button onClick={() => schritt(-1)} aria-label="weniger">
+          −
+        </button>
+        <input
+          inputMode="decimal"
+          value={anzahlText}
+          onChange={(e) => setAnzahlText(e.target.value)}
+          onFocus={(e) => e.target.select()}
+          aria-label="Anzahl"
+        />
+        <button onClick={() => schritt(1)} aria-label="mehr">
+          +
+        </button>
+      </div>
+      {!istBasis && !lm.nurPortion && gueltig && (
+        <p className="hinweis mitte">
+          = {fmt(gramm, 0)} {lm.basis}
+        </p>
+      )}
+
+      {props.modus === 'eintrag' && (
+        <>
+          <h3>Mahlzeit</h3>
+          <div className="chips">
+            {MAHLZEITEN.map((m) => (
+              <button key={m.id} className={m.id === mz ? 'chip an' : 'chip'} onClick={() => setMz(m.id)}>
+                {m.name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      <button className="knopf gross" onClick={speichern} disabled={!gueltig}>
+        {props.bearbeite ? 'Speichern' : props.modus === 'zutat' ? 'Zutat hinzufügen' : 'Eintragen'}
+      </button>
+      {props.bearbeite && (
+        <button
+          className="knopf gefahr"
+          onClick={() => {
+            eintragLoeschen(props.bearbeite!.id)
+            props.onFertig()
+          }}
+        >
+          Eintrag löschen
+        </button>
+      )}
+    </Blatt>
+  )
+}
