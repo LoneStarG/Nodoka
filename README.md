@@ -10,6 +10,7 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Eigene Einheiten je Lebensmittel, z. B. „Scheibe" = 12 g
 - Schnelleintrag (nur Name und kcal)
 - Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet
+- Gewicht pro Tag eintragen; Reiter „Verlauf" mit Gewichts- und kcal-Diagramm samt Statistiken über 7, 30 oder 90 Tage
 - Bedarfsrechner, Sicherung herunterladen und einspielen
 
 ## Entwickeln

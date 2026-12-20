@@ -3,13 +3,15 @@ import { Heute } from './Heute'
 import { Hinzufuegen } from './Hinzufuegen'
 import { Mehr } from './Mehr'
 import { MeineLebensmittel, Rezepte } from './Meine'
+import { Verlauf } from './Verlauf'
 import type { Mahlzeit } from './types'
 import { heute, mahlzeitJetzt } from './util'
 
-type Reiter = 'heute' | 'lm' | 'rezepte' | 'mehr'
+type Reiter = 'heute' | 'verlauf' | 'lm' | 'rezepte' | 'mehr'
 
 const REITER: { id: Reiter; name: string; bild: string }[] = [
   { id: 'heute', name: 'Tagebuch', bild: '◔' },
+  { id: 'verlauf', name: 'Verlauf', bild: '↗' },
   { id: 'lm', name: 'Lebensmittel', bild: '☰' },
   { id: 'rezepte', name: 'Rezepte', bild: '♨' },
   { id: 'mehr', name: 'Mehr', bild: '⚙' },
@@ -28,6 +30,7 @@ export function App() {
       {reiter === 'heute' && (
         <Heute datum={datum} setDatum={setDatum} onHinzu={(m) => setHinzu({ mahlzeit: m ?? mahlzeitJetzt() })} />
       )}
+      {reiter === 'verlauf' && <Verlauf />}
       {reiter === 'lm' && <MeineLebensmittel />}
       {reiter === 'rezepte' && <Rezepte />}
       {reiter === 'mehr' && <Mehr />}

@@ -71,5 +71,7 @@ export interface Daten {
   version: 1
   lebensmittel: Lebensmittel[]
   eintraege: Eintrag[]
+  /** Gewicht in kg je Tag (JJJJ-MM-TT) */
+  gewichte: Record<string, number>
   einstellungen: Einstellungen
 }

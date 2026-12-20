@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Menge } from './Menge'
-import { useDaten } from './store'
+import { gewichtSetzen, useDaten } from './store'
 import { MAHLZEITEN } from './types'
 import type { Eintrag, Lebensmittel, Mahlzeit } from './types'
-import { alsDatum, datumAnzeige, fmt, heute, tagVerschieben } from './util'
+import { alsDatum, datumAnzeige, fmt, heute, tagVerschieben, zahl } from './util'
 
 interface Props {
   datum: string
@@ -26,6 +26,63 @@ function ersatzLm(e: Eintrag): Lebensmittel {
     genutzt: 0,
     zuletzt: 0,
   }
+}
+
+/** Gewicht des angezeigten Tages; speichert beim Verlassen des Felds oder mit Enter */
+function GewichtKarte({ datum }: { datum: string }) {
+  const daten = useDaten()
+  const wert = daten.gewichte[datum]
+  const [text, setText] = useState(wert === undefined ? '' : fmt(wert))
+  const [fehler, setFehler] = useState(false)
+  // letzter früherer Wert als Orientierung
+  const davor = Object.keys(daten.gewichte)
+    .filter((d) => d < datum)
+    .sort()
+    .pop()
+
+  const speichern = () => {
+    if (!text.trim()) {
+      if (wert !== undefined) gewichtSetzen(datum, null)
+      return setFehler(false)
+    }
+    const kg = zahl(text)
+    if (!(kg >= 20 && kg <= 400)) return setFehler(true)
+    setFehler(false)
+    const rund = Math.round(kg * 10) / 10
+    gewichtSetzen(datum, rund)
+    setText(fmt(rund))
+  }
+
+  return (
+    <form
+      className="karte gewicht"
+      onSubmit={(e) => {
+        e.preventDefault()
+        speichern()
+        ;(document.activeElement as HTMLElement | null)?.blur()
+      }}
+    >
+      <label htmlFor="gewicht">Gewicht</label>
+      <span className={fehler ? 'gewicht-info fehler' : 'gewicht-info'}>
+        {fehler
+          ? 'Bitte kg eingeben, z. B. 82,4'
+          : wert !== undefined && zahl(text) === wert
+            ? 'gespeichert'
+            : davor
+              ? `zuletzt ${fmt(daten.gewichte[davor])} kg`
+              : ''}
+      </span>
+      <input
+        id="gewicht"
+        inputMode="decimal"
+        value={text}
+        placeholder="–"
+        onChange={(e) => setText(e.target.value)}
+        onBlur={speichern}
+      />
+      <span>kg</span>
+    </form>
+  )
 }
 
 export function Heute(props: Props) {
@@ -135,6 +192,8 @@ export function Heute(props: Props) {
           </button>
         ))}
       </div>
+
+      <GewichtKarte key={datum} datum={datum} />
 
       {MAHLZEITEN.map((m) => {
         const liste = tag.filter((e) => e.mahlzeit === m.id)

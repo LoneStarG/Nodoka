@@ -772,3 +772,170 @@ h3 {
   border-radius: 12px;
   box-shadow: 0 0 0 999px rgb(0 0 0 / 35%);
 }
+
+/* ── Gewicht im Tagebuch ── */
+.gewicht {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+}
+
+.gewicht label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.gewicht-info {
+  flex: 1;
+  font-size: 0.8rem;
+  color: var(--grau);
+  margin: 0;
+}
+
+.gewicht-info.fehler {
+  color: var(--rot);
+}
+
+.gewicht input {
+  width: 84px;
+  flex: none;
+  text-align: right;
+  padding: 9px 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Verlauf ── */
+.kacheln {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  margin-bottom: 6px;
+}
+
+.stat b {
+  display: block;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat span {
+  font-size: 0.78rem;
+  color: var(--grau);
+}
+
+.diagramm {
+  margin: 12px 0 4px;
+}
+
+.diagramm figcaption {
+  font-size: 0.85rem;
+  min-height: 1.3em;
+  margin-bottom: 4px;
+}
+
+.leise {
+  color: var(--grau);
+}
+
+.diagramm svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.d-gitter {
+  stroke: var(--linie);
+  stroke-width: 1;
+}
+
+.d-text {
+  font-size: 10px;
+  fill: var(--grau);
+}
+
+.d-wert {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.d-faden {
+  stroke: var(--grau);
+  stroke-width: 1;
+}
+
+.d-balken {
+  fill: var(--gruen);
+  opacity: 0.85;
+}
+
+.d-balken.an {
+  opacity: 1;
+  fill: var(--gruen-dunkel);
+}
+
+.d-ziel {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.d-linie {
+  fill: none;
+  stroke: var(--gruen);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.d-punkt {
+  fill: var(--gruen);
+  stroke: var(--karte);
+  stroke-width: 2;
+}
+
+details.karte summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.tabelle {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabelle th,
+.tabelle td {
+  text-align: right;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--linie);
+}
+
+.tabelle th:first-child,
+.tabelle td:first-child {
+  text-align: left;
+}
+
+.tabelle th {
+  font-size: 0.75rem;
+  color: var(--grau);
+  font-weight: 600;
+}
+
+/* Beschriftung über Balken lesbar halten */
+.d-hof {
+  fill: var(--text);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--karte);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}

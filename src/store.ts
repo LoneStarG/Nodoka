@@ -7,7 +7,7 @@ import type { Daten, Eintrag, Lebensmittel } from './types'
 const SCHLUESSEL = 'kcal-tracker-daten-v1'
 
 function leer(): Daten {
-  return { version: 1, lebensmittel: [], eintraege: [], einstellungen: { ziel: 2000 } }
+  return { version: 1, lebensmittel: [], eintraege: [], gewichte: {}, einstellungen: { ziel: 2000 } }
 }
 
 function pruefen(roh: unknown): Daten | null {
@@ -19,6 +19,8 @@ function pruefen(roh: unknown): Daten | null {
     version: 1,
     lebensmittel: d.lebensmittel,
     eintraege: d.eintraege,
+    // fehlt in Sicherungen aus der ersten Version
+    gewichte: d.gewichte && typeof d.gewichte === 'object' ? d.gewichte : {},
     einstellungen: { ziel: ziel > 0 ? ziel : 2000 },
   }
 }
@@ -84,6 +86,16 @@ export function eintragSpeichern(e: Eintrag) {
 
 export function eintragLoeschen(id: string) {
   aendern((d) => ({ ...d, eintraege: d.eintraege.filter((x) => x.id !== id) }))
+}
+
+/** Gewicht für einen Tag setzen; null löscht den Eintrag */
+export function gewichtSetzen(datum: string, kg: number | null) {
+  aendern((d) => {
+    const gewichte = { ...d.gewichte }
+    if (kg === null) delete gewichte[datum]
+    else gewichte[datum] = kg
+    return { ...d, gewichte }
+  })
 }
 
 export function zielSetzen(ziel: number) {
