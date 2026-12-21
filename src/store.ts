@@ -2,12 +2,13 @@
 // Die App greift nur über die Funktionen hier auf die Daten zu. Ist ein Konto
 // angemeldet, gleicht sync.ts die Änderungen im Hintergrund mit dem Server ab.
 import { useSyncExternalStore } from 'react'
-import type { Daten, Eintrag, Lebensmittel } from './types'
+import type { Profil } from './energie'
+import type { Daten, Eintrag, Lebensmittel, SportEintrag } from './types'
 
 const SCHLUESSEL = 'kcal-tracker-daten-v1'
 
 function leer(): Daten {
-  return { version: 1, lebensmittel: [], eintraege: [], gewichte: {}, einstellungen: { ziel: 2000 } }
+  return { version: 1, lebensmittel: [], eintraege: [], gewichte: {}, einstellungen: { ziel: 2000 }, sport: [] }
 }
 
 function pruefen(roh: unknown): Daten | null {
@@ -21,7 +22,12 @@ function pruefen(roh: unknown): Daten | null {
     eintraege: d.eintraege,
     // fehlt in Sicherungen aus der ersten Version
     gewichte: d.gewichte && typeof d.gewichte === 'object' ? d.gewichte : {},
-    einstellungen: { ziel: ziel > 0 ? ziel : 2000 },
+    einstellungen: {
+      ziel: ziel > 0 ? ziel : 2000,
+      ...(d.einstellungen?.profil && typeof d.einstellungen.profil === 'object' ? { profil: d.einstellungen.profil } : {}),
+    },
+    // fehlt in Sicherungen vor dem Sport-Tagebuch
+    sport: Array.isArray(d.sport) ? d.sport : [],
   }
 }
 
@@ -118,6 +124,34 @@ export function serverAenderungen(fn: (d: Daten) => Daten) {
 /** Alle Daten auf diesem Gerät löschen (beim Abmelden) */
 export function lokalLeeren() {
   aendern(() => leer(), true)
+}
+
+export function profilSetzen(profil: Profil) {
+  aendern((d) => ({ ...d, einstellungen: { ...d.einstellungen, profil } }))
+}
+
+export function sportSpeichern(s: SportEintrag) {
+  aendern((d) => {
+    const gibt = d.sport.some((x) => x.id === s.id)
+    return { ...d, sport: gibt ? d.sport.map((x) => (x.id === s.id ? s : x)) : [...d.sport, s] }
+  })
+}
+
+export function sportLoeschen(id: string) {
+  aendern((d) => ({ ...d, sport: d.sport.filter((x) => x.id !== id) }))
+}
+
+/** Sport-kcal (zusätzlicher Verbrauch) eines Tages */
+export function sportKcal(d: Daten, datum: string): number {
+  return d.sport.reduce((s, x) => (x.datum === datum ? s + x.kcal : s), 0)
+}
+
+/** Gewicht für Berechnungen: letzter Tagebuch-Wert bis zu diesem Tag, sonst der davor, sonst Profil */
+export function gewichtFuer(d: Daten, datum: string): number | null {
+  const tage = Object.keys(d.gewichte).sort()
+  const bis = tage.filter((t) => t <= datum).pop() ?? tage[0]
+  if (bis) return d.gewichte[bis]
+  return d.einstellungen.profil?.gewicht ?? null
 }
 
 export function exportText(): string {

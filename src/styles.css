@@ -943,6 +943,77 @@ details.karte summary {
   stroke-linejoin: round;
 }
 
+/* ── Bedarfsrechner und Sport ── */
+h4 {
+  font-size: 0.95rem;
+  margin: 18px 0 4px;
+}
+
+.std-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.std-zeile > span:first-child {
+  font-size: 0.95rem;
+}
+
+.std-zeile small {
+  display: block;
+  color: var(--grau);
+  font-size: 0.78rem;
+}
+
+.std-eingabe {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--grau);
+  flex: none;
+}
+
+.std-eingabe input {
+  width: 64px;
+  text-align: right;
+}
+
+.std-zeile b {
+  flex: none;
+  padding-right: 14px;
+}
+
+.tabelle tr.an td {
+  font-weight: 600;
+}
+
+.rechnung td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.quellen {
+  color: var(--grau);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  padding-left: 18px;
+}
+
+.sport-ergebnis {
+  margin-top: 14px;
+  background: var(--gruen-hell);
+}
+
+.knopf:disabled {
+  opacity: 0.4;
+}
+
+details summary {
+  cursor: pointer;
+
 /* ── Rezept teilen ── */
 .link-feld {
   display: block;
