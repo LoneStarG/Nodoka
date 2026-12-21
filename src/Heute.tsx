@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { GruppeEditor, gruppeAusEintraegen } from './Favoriten'
 import { Menge } from './Menge'
 import { Sport } from './Sport'
 import { gewichtSetzen, sportKcal, useDaten } from './store'
 import { MAHLZEITEN } from './types'
-import type { Eintrag, Lebensmittel, Mahlzeit, SportEintrag } from './types'
+import type { Eintrag, Gruppe, Lebensmittel, Mahlzeit, SportEintrag } from './types'
 import { alsDatum, datumAnzeige, fmt, heute, tagVerschieben, zahl } from './util'
 
 interface Props {
@@ -90,6 +91,8 @@ export function Heute(props: Props) {
   const daten = useDaten()
   const [bearbeite, setBearbeite] = useState<Eintrag | null>(null)
   const [sport, setSport] = useState<{ eintrag?: SportEintrag } | null>(null)
+  const [favorit, setFavorit] = useState<Gruppe | null>(null)
+  const [gespeichert, setGespeichert] = useState('')
   const { datum } = props
   const grundziel = daten.einstellungen.ziel
   const sportHeute = daten.sport.filter((x) => x.datum === datum).sort((a, b) => a.zeit - b.zeit)
@@ -115,6 +118,19 @@ export function Heute(props: Props) {
     const kcal = daten.eintraege.reduce((s, e) => (e.datum === d ? s + e.kcal : s), 0)
     return { d, kcal, ziel: grundziel + sportKcal(daten, d) }
   })
+
+  if (favorit)
+    return (
+      <GruppeEditor
+        gruppe={favorit}
+        neu
+        onZurueck={() => setFavorit(null)}
+        onGespeichert={(g) => {
+          setFavorit(null)
+          setGespeichert(`Favorit „${g.name}" gespeichert. Du findest ihn beim Hinzufügen ganz oben.`)
+        }}
+      />
+    )
 
   if (sport) return <Sport datum={datum} bearbeite={sport.eintrag} onFertig={() => setSport(null)} />
 
@@ -206,6 +222,12 @@ export function Heute(props: Props) {
 
       <GewichtKarte key={datum} datum={datum} />
 
+      {gespeichert && (
+        <button className="kasten g-hinweis" onClick={() => setGespeichert('')}>
+          ✓ {gespeichert}
+        </button>
+      )}
+
       {MAHLZEITEN.map((m) => {
         const liste = tag.filter((e) => e.mahlzeit === m.id)
         const kcal = liste.reduce((s, e) => s + e.kcal, 0)
@@ -227,6 +249,14 @@ export function Heute(props: Props) {
                 <span className="eintrag-kcal">{fmt(e.kcal, 0)}</span>
               </button>
             ))}
+            {liste.length > 0 && (
+              <button
+                className="text-knopf favorit-knopf"
+                onClick={() => setFavorit(gruppeAusEintraegen(liste, liste.length === 1 ? liste[0].name : `Mein ${m.name}`, m.id))}
+              >
+                ☆ Als Favorit speichern
+              </button>
+            )}
           </section>
         )
       })}

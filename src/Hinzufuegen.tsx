@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Blatt, LmZeile } from './Blatt'
 import { blsLaden, blsSuche } from './bls'
 import { GERICHTE } from './gerichte'
+import { GruppeEditor, GruppeEintragen, GruppenZeile, portionEintragen, RezeptZeile } from './Favoriten'
 import { LmEditor } from './LmEditor'
 import { Menge } from './Menge'
 import { produktPerCode, produktSuche } from './off'
@@ -11,14 +12,15 @@ import { Scanner } from './Scanner'
 import { eintragSpeichern, lmSpeichern, useDaten } from './store'
 import { useSync } from './sync'
 import { MAHLZEITEN } from './types'
-import type { Lebensmittel, Mahlzeit, Zutat } from './types'
+import type { Gruppe, GruppenTeil, Lebensmittel, Mahlzeit, Zutat } from './types'
 import { neueId, normal, passt, zahl } from './util'
 
 interface Props {
-  modus: 'eintrag' | 'zutat'
+  modus: 'eintrag' | 'zutat' | 'teil'
   datum: string
   mahlzeit: Mahlzeit
   onZutat?: (z: Zutat) => void
+  onTeil?: (t: GruppenTeil) => void
   onZurueck: () => void
 }
 
@@ -47,6 +49,9 @@ export function Hinzufuegen(props: Props) {
   const [scanner, setScanner] = useState(false)
   const [schnell, setSchnell] = useState(false)
   const [editor, setEditor] = useState<{ lm: Lebensmittel; hinweis: string } | null>(null)
+  const [gruppe, setGruppe] = useState<Gruppe | null>(null)
+  const [neueGruppe, setNeueGruppe] = useState<Gruppe | null>(null)
+  const eintrag = props.modus === 'eintrag'
 
   const eigene = daten.lebensmittel
   /** Eigene Fassung bevorzugen (dort stehen die eigenen Einheiten) */
@@ -66,6 +71,22 @@ export function Hinzufuegen(props: Props) {
     liste.sort((a, b) => vorn(a) - vorn(b))
     return [...meine, ...liste]
   }, [suche, eigene])
+
+  // Favoriten-Gruppen und Rezepte (nur beim Eintragen ins Tagebuch)
+  const gruppen = useMemo(() => {
+    if (!eintrag) return []
+    const s = suche.trim()
+    return daten.gruppen
+      .filter((g) => !s || passt(`${g.name} ${g.teile.map((t) => t.name).join(' ')}`, s))
+      .sort((a, b) => b.zuletzt - a.zuletzt)
+  }, [suche, daten.gruppen, eintrag])
+  const rezepte = useMemo(
+    () =>
+      eintrag
+        ? eigene.filter((x) => x.quelle === 'rezept').sort((a, b) => b.zuletzt - a.zuletzt || a.name.localeCompare(b.name, 'de'))
+        : [],
+    [eigene, eintrag],
+  )
 
   // Nährwertdatenbank BLS im Hintergrund laden
   const [blsBereit, setBlsBereit] = useState(false)
@@ -180,6 +201,30 @@ export function Hinzufuegen(props: Props) {
     setLaedt(false)
   }
 
+  if (gruppe)
+    return (
+      <GruppeEintragen
+        gruppe={gruppe}
+        datum={props.datum}
+        mahlzeit={props.mahlzeit}
+        onZurueck={() => setGruppe(null)}
+        onFertig={props.onZurueck}
+      />
+    )
+
+  if (neueGruppe)
+    return (
+      <GruppeEditor
+        gruppe={neueGruppe}
+        neu
+        onZurueck={() => setNeueGruppe(null)}
+        onGespeichert={(g) => {
+          setNeueGruppe(null)
+          setGruppe(g)
+        }}
+      />
+    )
+
   if (scanner) return <Scanner onCode={codeGefunden} onZurueck={() => setScanner(false)} />
 
   if (editor)
@@ -207,6 +252,7 @@ export function Hinzufuegen(props: Props) {
         onZurueck={() => setGewaehlt(null)}
         onFertig={props.onZurueck}
         onZutat={props.onZutat}
+        onTeil={props.onTeil}
       />
     )
 
@@ -215,7 +261,8 @@ export function Hinzufuegen(props: Props) {
   const s = suche.trim()
 
   return (
-    <Blatt titel={props.modus === 'zutat' ? 'Zutat wählen' : 'Hinzufügen'} onZurueck={props.onZurueck}>
+    <Blatt
+      titel={props.modus === 'zutat' ? 'Zutat wählen' : props.modus === 'teil' ? 'Zur Gruppe hinzufügen' : 'Hinzufügen'} onZurueck={props.onZurueck}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -254,6 +301,52 @@ export function Hinzufuegen(props: Props) {
 
       {laedt && <p className="hinweis">Lädt …</p>}
       {fehler && <p className="fehler">{fehler}</p>}
+
+      {eintrag && (gruppen.length > 0 || !s) && (
+        <>
+          <h3>Favoriten</h3>
+          {!s && !gruppen.length && (
+            <p className="hinweis">
+              Isst du oft dasselbe, z. B. ein Frühstück mit Brot, Aufstrich und O-Saft? Trag es einmal ein und tippe
+              dann im Tagebuch bei der Mahlzeit auf „☆ Als Favorit speichern". Danach reicht hier ein Tipp.
+            </p>
+          )}
+          <div className="liste">
+            {gruppen.map((g) => (
+              <GruppenZeile key={g.id} gruppe={g} onClick={() => setGruppe(g)} />
+            ))}
+          </div>
+          {!s && (
+            <button
+              className="text-knopf"
+              onClick={() =>
+                setNeueGruppe({ id: neueId(), name: '', mahlzeit: props.mahlzeit, teile: [], genutzt: 0, zuletzt: Date.now() })
+              }
+            >
+              + Neuen Favoriten zusammenstellen
+            </button>
+          )}
+        </>
+      )}
+
+      {eintrag && !s && rezepte.length > 0 && (
+        <>
+          <h3>Meine Rezepte</h3>
+          <div className="liste">
+            {rezepte.map((lm) => (
+              <RezeptZeile
+                key={lm.id}
+                lm={lm}
+                onClick={() => setGewaehlt(lm)}
+                onPortion={() => {
+                  portionEintragen(lm, props.datum, props.mahlzeit)
+                  props.onZurueck()
+                }}
+              />
+            ))}
+          </div>
+        </>
+      )}
 
       {!s && <h3>{lokal.length ? 'Zuletzt gegessen' : 'So geht’s'}</h3>}
       {!s && !lokal.length && (

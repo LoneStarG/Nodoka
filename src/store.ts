@@ -4,12 +4,12 @@
 import { useSyncExternalStore } from 'react'
 import type { Profil } from './energie'
 import type { GesundheitsProfil } from './naehrstoffe'
-import type { Daten, Eintrag, Lebensmittel, SportEintrag } from './types'
+import type { Daten, Eintrag, Gruppe, Lebensmittel, SportEintrag } from './types'
 
 const SCHLUESSEL = 'kcal-tracker-daten-v1'
 
 function leer(): Daten {
-  return { version: 1, lebensmittel: [], eintraege: [], gewichte: {}, einstellungen: { ziel: 2000 }, sport: [] }
+  return { version: 1, lebensmittel: [], eintraege: [], gewichte: {}, einstellungen: { ziel: 2000 }, sport: [], gruppen: [] }
 }
 
 function pruefen(roh: unknown): Daten | null {
@@ -32,6 +32,8 @@ function pruefen(roh: unknown): Daten | null {
     },
     // fehlt in Sicherungen vor dem Sport-Tagebuch
     sport: Array.isArray(d.sport) ? d.sport : [],
+    // fehlt in Sicherungen vor den Favoriten-Gruppen
+    gruppen: Array.isArray(d.gruppen) ? d.gruppen : [],
   }
 }
 
@@ -104,6 +106,23 @@ export function eintragSpeichern(e: Eintrag) {
 
 export function eintragLoeschen(id: string) {
   aendern((d) => ({ ...d, eintraege: d.eintraege.filter((x) => x.id !== id) }))
+}
+
+/** Mehrere Einträge auf einmal (z. B. eine Favoriten-Gruppe) */
+export function eintraegeSpeichern(neu: Eintrag[]) {
+  if (!neu.length) return
+  aendern((d) => ({ ...d, eintraege: [...d.eintraege, ...neu] }))
+}
+
+export function gruppeSpeichern(g: Gruppe) {
+  aendern((d) => {
+    const gibt = d.gruppen.some((x) => x.id === g.id)
+    return { ...d, gruppen: gibt ? d.gruppen.map((x) => (x.id === g.id ? g : x)) : [...d.gruppen, g] }
+  })
+}
+
+export function gruppeLoeschen(id: string) {
+  aendern((d) => ({ ...d, gruppen: d.gruppen.filter((x) => x.id !== id) }))
 }
 
 /** Gewicht für einen Tag setzen; null löscht den Eintrag */

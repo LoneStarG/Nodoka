@@ -3,18 +3,29 @@ import { Blatt } from './Blatt'
 import { LmEditor } from './LmEditor'
 import { eintragLoeschen, eintragSpeichern, holeDaten, lmSpeichern } from './store'
 import { MAHLZEITEN } from './types'
-import type { Einheit, Eintrag, Lebensmittel, Mahlzeit, Zutat } from './types'
+import type { Einheit, Eintrag, GruppenTeil, Lebensmittel, Mahlzeit, Zutat } from './types'
 import { fmt, neueId, zahl } from './util'
 
 interface Props {
   lm: Lebensmittel
-  modus: 'eintrag' | 'zutat'
+  /** eintrag = ins Tagebuch, zutat = für ein Rezept, teil = für eine Favoriten-Gruppe */
+  modus: 'eintrag' | 'zutat' | 'teil'
   datum: string
   mahlzeit: Mahlzeit
   bearbeite?: Eintrag
+  /** Teil einer Favoriten-Gruppe, dessen Menge geändert wird */
+  bearbeiteTeil?: GruppenTeil
   onFertig: () => void
   onZurueck: () => void
   onZutat?: (z: Zutat) => void
+  onTeil?: (t: GruppenTeil) => void
+}
+
+/** Text wie „2 × Scheibe (24 g)" */
+export function mengeText(anzahl: number, einheit: string, gramm: number | undefined, basis: 'g' | 'ml' | undefined) {
+  if (gramm === undefined) return `${fmt(anzahl, 2)} × ${einheit}`
+  if (einheit === basis) return `${fmt(anzahl, 0)} ${basis}`
+  return `${fmt(anzahl, 2)} × ${einheit} (${fmt(gramm, 0)} ${basis ?? 'g'})`
 }
 
 function optionenVon(lm: Lebensmittel): Einheit[] {
@@ -22,7 +33,7 @@ function optionenVon(lm: Lebensmittel): Einheit[] {
   return [...lm.einheiten, { name: lm.basis, gramm: 1 }]
 }
 
-function startMenge(lm: Lebensmittel, bearbeite?: Eintrag): { einheit: string; anzahl: number } {
+function startMenge(lm: Lebensmittel, bearbeite?: { einheit?: string; anzahl?: number }): { einheit: string; anzahl: number } {
   const opt = optionenVon(lm)
   const gibt = (n?: string) => opt.some((o) => o.name === n)
   if (bearbeite?.einheit && bearbeite.anzahl && gibt(bearbeite.einheit))
@@ -41,7 +52,7 @@ function runde1(n: number): number {
 /** Menge wählen (Gramm, Portion oder eigene Einheit) und eintragen */
 export function Menge(props: Props) {
   const [lm, setLm] = useState(props.lm)
-  const start = startMenge(props.lm, props.bearbeite)
+  const start = startMenge(props.lm, props.bearbeite ?? props.bearbeiteTeil)
   const [einheit, setEinheit] = useState(start.einheit)
   const [anzahlText, setAnzahlText] = useState(fmt(start.anzahl, 2))
   const [mz, setMz] = useState<Mahlzeit>(props.bearbeite?.mahlzeit ?? props.mahlzeit)
@@ -100,21 +111,9 @@ export function Menge(props: Props) {
       })
       return
     }
-    const jetzt = Date.now()
-    if (!props.bearbeite)
-      lmSpeichern({ ...lm, genutzt: lm.genutzt + 1, zuletzt: jetzt, letzteMenge: { einheit: gewaehlt.name, anzahl } })
-    else if (existiert) lmSpeichern(lm)
-    const mengeText = lm.nurPortion
-      ? `${fmt(anzahl, 2)} × ${gewaehlt.name}`
-      : istBasis
-        ? `${fmt(anzahl, 0)} ${lm.basis}`
-        : `${fmt(anzahl, 2)} × ${gewaehlt.name} (${fmt(gramm, 0)} ${lm.basis})`
-    eintragSpeichern({
-      id: props.bearbeite?.id ?? neueId(),
-      datum: props.bearbeite?.datum ?? props.datum,
-      mahlzeit: mz,
+    const teil: GruppenTeil = {
       name: lm.name,
-      menge: mengeText,
+      menge: mengeText(anzahl, gewaehlt.name, lm.nurPortion ? undefined : gramm, lm.basis),
       kcal: Math.round(kcal),
       e: anteil(lm.e100),
       f: anteil(lm.f100),
@@ -123,6 +122,22 @@ export function Menge(props: Props) {
       lmId: lm.id,
       einheit: gewaehlt.name,
       anzahl,
+    }
+    if (props.modus === 'teil') {
+      if (existiert) lmSpeichern(lm)
+      else lmSpeichern({ ...lm, zuletzt: Date.now() })
+      props.onTeil?.({ ...teil, basis: lm.basis })
+      return
+    }
+    const jetzt = Date.now()
+    if (!props.bearbeite)
+      lmSpeichern({ ...lm, genutzt: lm.genutzt + 1, zuletzt: jetzt, letzteMenge: { einheit: gewaehlt.name, anzahl } })
+    else if (existiert) lmSpeichern(lm)
+    eintragSpeichern({
+      ...teil,
+      id: props.bearbeite?.id ?? neueId(),
+      datum: props.bearbeite?.datum ?? props.datum,
+      mahlzeit: mz,
       zeit: props.bearbeite?.zeit ?? jetzt,
     })
     props.onFertig()
@@ -149,7 +164,7 @@ export function Menge(props: Props) {
 
   return (
     <Blatt
-      titel={props.bearbeite ? 'Eintrag ändern' : props.modus === 'zutat' ? 'Zutat' : 'Menge'}
+      titel={props.bearbeite ? 'Eintrag ändern' : props.modus === 'zutat' ? 'Zutat' : props.modus === 'teil' ? 'Zur Gruppe' : 'Menge'}
       onZurueck={props.onZurueck}
       aktion={
         <button className="text-knopf" onClick={() => setEditor(true)}>
@@ -238,7 +253,15 @@ export function Menge(props: Props) {
       )}
 
       <button className="knopf gross" onClick={speichern} disabled={!gueltig}>
-        {props.bearbeite ? 'Speichern' : props.modus === 'zutat' ? 'Zutat hinzufügen' : 'Eintragen'}
+        {props.bearbeite
+          ? 'Speichern'
+          : props.modus === 'zutat'
+            ? 'Zutat hinzufügen'
+            : props.modus === 'teil'
+              ? props.bearbeiteTeil
+                ? 'Übernehmen'
+                : 'Zur Gruppe hinzufügen'
+              : 'Eintragen'}
       </button>
       {props.bearbeite && (
         <button
