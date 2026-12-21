@@ -44,8 +44,10 @@ select 'A interne fn', pg_temp.fehler($$select public.sind_freunde('00000000-000
 
 -- B und C legen Profile an
 select set_config('request.jwt.claim.sub', :'B', false);
-select 'B name', public.benutzername_setzen('bea');
-select 'B name doppelt', pg_temp.fehler($$select public.benutzername_setzen('anna_1')$$);
+select 'B name zu lang/Emoji/Leerzeichen/nur Zeichen', pg_temp.fehler(format('select public.benutzername_setzen(%L)', x)) from unnest(array['123456789012345678901', 'Bea😀', 'Be a', '...', 'Веа']) x;
+select 'B name mit Sonderzeichen', public.benutzername_setzen('Bärbel-Ö!#1');
+select 'B name', public.benutzername_setzen('Bea');
+select 'B name doppelt', pg_temp.fehler($$select public.benutzername_setzen('ANNA_1')$$);
 select set_config('request.jwt.claim.sub', :'C', false);
 select 'C name', public.benutzername_setzen('carl');
 select 'C sieht profile', count(*) from public.profile;

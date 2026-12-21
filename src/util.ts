@@ -36,8 +36,8 @@ export function datumAnzeige(s: string): string {
 }
 
 /** Text als Datei herunterladen */
-export function dateiSpeichern(name: string, inhalt: string) {
-  const url = URL.createObjectURL(new Blob([inhalt], { type: 'application/json' }))
+export function dateiSpeichern(name: string, inhalt: string, typ = 'application/json') {
+  const url = URL.createObjectURL(new Blob([inhalt], { type: typ }))
   const link = document.createElement('a')
   link.href = url
   link.download = name
