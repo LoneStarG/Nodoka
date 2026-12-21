@@ -57,12 +57,31 @@ export function palWoche(p: Profil): number {
   return (pal(p.arbeitstag) * a + pal(p.freitag) * (7 - a)) / 7
 }
 
-export const FORMELN: { id: Formel; name: string }[] = [
-  { id: 'mifflin', name: 'Mifflin-St Jeor (1990)' },
-  { id: 'harris', name: 'Harris-Benedict, überarbeitet (1984)' },
-  { id: 'mueller', name: 'Müller u. a. (2004), deutsche Daten' },
-  { id: 'katch', name: 'Katch-McArdle (braucht Körperfett)' },
+export const FORMELN: { id: Formel; name: string; info: string }[] = [
+  { id: 'mifflin', name: 'Mifflin-St Jeor (1990)', info: 'Passt für die meisten Erwachsenen am besten' },
+  { id: 'mueller', name: 'Müller u. a. (2004)', info: 'Aus deutschen Messdaten, gute Alternative' },
+  { id: 'harris', name: 'Harris-Benedict (1984)', info: 'Der Klassiker, rechnet oft etwas zu hoch' },
+  { id: 'katch', name: 'Katch-McArdle', info: 'Für sehr sportliche Menschen mit bekanntem Körperfett' },
 ]
+
+/** Körperfett in Prozent, mit dem sich rechnen lässt */
+export function kfaGueltig(kfa: number | undefined): kfa is number {
+  return kfa !== undefined && kfa > 2 && kfa < 70
+}
+
+/**
+ * Welche Formel passt? Katch-McArdle nur bei niedrigem Körperfett: Dann ist viel
+ * Muskelmasse wahrscheinlich, und die anderen Formeln rechnen eher zu niedrig.
+ * Sonst Mifflin-St Jeor, weil Körperfettwerte von Waagen ungenau sind.
+ */
+export function formelEmpfehlung(g: Geschlecht, kfa: number | undefined): { formel: Formel; grund: string } {
+  if (kfaGueltig(kfa) && kfa <= (g === 'm' ? 15 : 23))
+    return {
+      formel: 'katch',
+      grund: 'Dein Körperfett ist niedrig. Diese Formel rechnet mit deiner fettfreien Masse und trifft das besser.',
+    }
+  return { formel: 'mifflin', grund: 'Sie liegt in Vergleichsstudien bei den meisten Erwachsenen am nächsten an der Messung.' }
+}
 
 /** Grundumsatz in kcal pro Tag. null, wenn Angaben fehlen. */
 export function grundumsatz(f: Formel, g: Geschlecht, kg: number, cm: number, alter: number, kfa?: number): number | null {
@@ -77,7 +96,7 @@ export function grundumsatz(f: Formel, g: Geschlecht, kg: number, cm: number, al
       // MJ pro Tag → kcal
       return ((0.047 * kg + (m ? 1.009 : 0) - 0.01452 * alter + 3.21) * 1000) / 4.184
     case 'katch':
-      if (!(kfa !== undefined && kfa > 2 && kfa < 70)) return null
+      if (!kfaGueltig(kfa)) return null
       return 370 + 21.6 * kg * (1 - kfa / 100)
   }
 }

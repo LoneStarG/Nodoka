@@ -1339,3 +1339,234 @@ details summary {
   align-items: center;
   gap: 16px;
 }
+
+/* ── Geführte Einrichtung und Fragen mit Erklärung ── */
+.einrichtung-karte {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: 16px;
+  padding: 16px 14px;
+  margin-bottom: 12px;
+}
+
+.einrichtung-karte b,
+.einrichtung-karte small {
+  display: block;
+}
+
+.einrichtung-karte b {
+  font-size: 1.1rem;
+}
+
+.einrichtung-karte small {
+  color: var(--grau);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+
+.einrichtung-karte.offen {
+  background: var(--gruen-hell);
+  border: 2px solid var(--gruen);
+  padding: 20px 14px;
+  animation: leuchten 2.4s ease-in-out infinite;
+}
+
+.einrichtung-karte.offen b {
+  font-size: 1.2rem;
+}
+
+.einrichtung-karte.offen small {
+  color: var(--text);
+}
+
+@keyframes leuchten {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--gruen) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 16px 4px color-mix(in srgb, var(--gruen) 45%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .einrichtung-karte.offen {
+    animation: none;
+  }
+}
+
+.einrichtung-bild {
+  flex: none;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--gruen-dunkel);
+}
+
+.einrichtung-marke {
+  display: inline-block;
+  background: var(--gruen-dunkel);
+  color: var(--karte);
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-bottom: 5px;
+}
+
+.fortschritt {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--linie);
+  overflow: hidden;
+  margin: 2px 0 14px;
+}
+
+.fortschritt span {
+  display: block;
+  height: 100%;
+  background: var(--gruen);
+}
+
+.schritt-titel {
+  margin-bottom: 8px;
+}
+
+.frage + .frage {
+  margin-top: 22px;
+}
+
+.frage-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.frage-kopf h4 {
+  font-size: 1.02rem;
+  margin: 0;
+}
+
+.frage-kurz {
+  color: var(--grau);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin: 2px 0 10px;
+}
+
+.frage-info {
+  background: var(--gruen-hell);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.frage-info p {
+  margin: 0;
+}
+
+.frage-info p + p {
+  margin-top: 8px;
+}
+
+/* Kreis 24 px, Tippfläche 44 px */
+.info-i {
+  flex: none;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gruen-dunkel);
+  color: var(--gruen-dunkel);
+  font: italic 700 0.9rem/1 Georgia, serif;
+  text-align: center;
+}
+
+.info-i::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+}
+
+.info-i.an {
+  background: var(--gruen-dunkel);
+  color: var(--karte);
+}
+
+.info-i.klein {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  font-size: 0.75rem;
+  line-height: 15px;
+}
+
+.wahl-zeile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--feld);
+}
+
+.wahl-zeile.an {
+  border-color: var(--gruen);
+  box-shadow: inset 0 0 0 1px var(--gruen);
+  background: var(--gruen-hell);
+}
+
+.wahl-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.wahl-text b {
+  font-weight: 600;
+}
+
+.wahl-text small {
+  display: block;
+  color: var(--grau);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.wahl-wert {
+  flex: none;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.marke-empfohlen {
+  display: inline-block;
+  background: var(--gruen-dunkel);
+  color: var(--karte);
+  font-size: 0.7rem;
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+
+.ergebnis-gross {
+  text-align: center;
+  margin: 6px 0 14px;
+}
+
+.ergebnis-gross b {
+  font-size: 2.2rem;
+}

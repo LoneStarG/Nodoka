@@ -5,6 +5,7 @@ import { Hinzufuegen } from './Hinzufuegen'
 import { PasswortNeu } from './Konto'
 import { KontoTab } from './KontoTab'
 import { Rezepte } from './Meine'
+import { gesundheitSichtbar } from './naehrstoffe'
 import { adresseAufraeumen, codeAusAdresse } from './rezept'
 import { RezeptEmpfangen } from './RezeptTeilen'
 import { useDaten } from './store'
@@ -31,8 +32,10 @@ export function App() {
   const [datum, setDatum] = useState(heute())
   const [hinzu, setHinzu] = useState<{ mahlzeit: Mahlzeit } | null>(null)
   const { passwortNeu } = useSync()
-  const gesundheitAus = !!useDaten().einstellungen.gesundheit?.aus
+  const gesundheitAus = !gesundheitSichtbar(useDaten().einstellungen.gesundheit)
   const reiterListe = REITER.filter((r) => r.id !== 'gesundheit' || !gesundheitAus)
+  // Tab gerade ausgeblendet? Dann weiter unter „Konto"
+  if (reiter === 'gesundheit' && gesundheitAus) setReiter('konto')
   const ungelesen = useUngelesen()
   // Über einen Rezept-Link geöffnet? Dann zuerst das Rezept zeigen
   const [rezeptCode, setRezeptCode] = useState(codeAusAdresse)
@@ -71,7 +74,7 @@ export function App() {
         </Suspense>
       )}
       {reiter === 'rezepte' && <Rezepte datum={datum} />}
-      {(reiter === 'konto' || (reiter === 'gesundheit' && gesundheitAus)) && <KontoTab />}
+      {reiter === 'konto' && <KontoTab onGesundheit={() => setReiter('gesundheit')} />}
       <nav className="reiter">
         {reiterListe.map((r) => (
           <button key={r.id} className={r.id === reiter ? 'an' : ''} onClick={() => setReiter(r.id)}>

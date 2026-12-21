@@ -124,6 +124,16 @@ export interface GesundheitsProfil {
   jodsalz?: 'ja' | 'nein' | 'unbekannt'
   /** Tab in der unteren Leiste ausblenden */
   aus?: boolean
+  /** Einrichtung unter „Konto" einmal durchlaufen (auch wenn der Tab danach aus bleibt) */
+  eingerichtet?: boolean
+}
+
+/**
+ * Der Gesundheits-Tab ist erst nach der Einrichtung zu sehen. Wer dort früher schon
+ * Angaben gemacht hat (gesundheit vorhanden, nicht ausgeblendet), behält ihn.
+ */
+export function gesundheitSichtbar(gp: GesundheitsProfil | undefined): boolean {
+  return !!gp && !gp.aus
 }
 
 export interface Person {
