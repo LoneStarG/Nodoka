@@ -1,0 +1,608 @@
+# Zuordnung Open-Food-Facts-Kategorie → BLS-Lebensmittel
+# Format: Kategorie | Suchwörter im BLS-Namen (alle müssen vorkommen, kürzester Name gewinnt) oder =exakter Name | Güte
+# Güte: 1 = passt gut, 2 = mittel, 3 = grob (Mischprodukt). Spezifische Kategorien gewinnen,
+# weil die App die Kategorien eines Produkts von der genauesten zur allgemeinsten durchgeht.
+# Wasser steht nicht hier, sondern in HINWEISE (src/kategorien.ts): Werte schwanken zu stark.
+#
+# Getreide, Brot, Frühstück
+en:rolled-oats | =Hafer Flocken | 1
+en:oat-flakes | =Hafer Flocken | 1
+en:oats-and-their-products | =Hafer Flocken | 2
+en:porridge | =Hafer Flocken | 2
+en:flakes | =Hafer Flocken | 3
+en:rolled-flakes | =Hafer Flocken | 2
+en:cereal-flakes | cornflakes | 2
+en:corn-flakes | cornflakes | 1
+en:extruded-flakes | cornflakes | 3
+en:breakfast-cereals | knuspermüslimischung klassisch | 3
+en:mueslis | müslimischung trockenfrüchten ungesüßt | 2
+en:mueslis-with-fruits | müslimischung trockenfrüchten gesüßt | 2
+en:mueslis-with-chocolate | müslimischung schokolade gesüßt | 2
+en:crunchy-mueslis | knuspermüsli granola | 2
+en:chocolate-cereals | knuspermüslimischung schokolade | 3
+en:cereals-with-fruits | müslimischung trockenfrüchten gesüßt | 3
+en:breads | =Weizenmischbrot | 3
+en:sliced-breads | =Weizenmischbrot | 3
+en:bread-loaves | =Roggenmischbrot | 3
+en:special-breads | =Roggenmischbrot | 3
+en:wholemeal-breads | =Vollkornbrot | 2
+en:rye-breads | =Roggenbrot | 2
+en:wheat-breads | =Weizenmischbrot | 2
+en:white-breads | =Weizenbrot/Weißbrot | 1
+en:toasts | =Weizentoastbrot/Buttertoastbrot | 1
+en:baguettes | baguette | 1
+en:bread-rolls | weizenbrötchen | 2
+en:hamburger-buns | weizenbrötchen | 2
+en:crispbreads | =Roggenknäckebrot | 1
+en:flatbreads | =Weizenfladenbrot | 2
+en:wheat-flatbreads | =Weizenfladenbrot | 1
+en:wraps | tortilla | 2
+en:pre-baked-breads | weizenbrötchen | 2
+en:puffed-rice-cakes | reiswaffel | 1
+en:puffed-cereal-cakes | reiswaffel | 2
+en:puffed-corn-cakes | maiswaffel | 2
+en:breadsticks | grissini | 1
+en:bread-crumbs | =Paniermehl/Semmelbrösel/Semmelmehl | 1
+en:croissants | =Croissant (Hefeblätterteig/Plunderteig) | 1
+en:brioches | brioche | 1
+en:flours | =Weizen Mehl, Type 405 | 2
+en:cereal-flours | =Weizen Mehl, Type 405 | 2
+en:wheat-flours | =Weizen Mehl, Type 405 | 1
+en:wheat-flour-t405 | =Weizen Mehl, Type 405 | 1
+en:common-wheat-flours | =Weizen Mehl, Type 405 | 1
+en:spelt-flours | dinkel mehl type 630 | 1
+en:spelt-flours-type-630 | dinkel mehl type 630 | 1
+en:rye-flours | roggen mehl type 1150 | 1
+en:cereal-semolinas | hartweizen grieß | 2
+en:wheat-semolinas | weizen grieß | 1
+en:durum-wheat-semolinas | hartweizen grieß | 1
+en:durum-wheat-semolinas-for-couscous | couscous roh | 1
+en:corn-semolinas | mais grieß | 1
+en:corn-semolinas-for-polenta | mais grieß | 1
+en:bulgur | bulgur roh | 1
+en:wheat-groats | bulgur roh | 2
+en:groats | bulgur roh | 3
+en:quinoa | quinoa roh | 1
+en:buckwheat | =Buchweizen roh | 1
+en:spelts | dinkel ganzes korn | 1
+en:chia | =Chia-Samen | 1
+en:flax-seeds | leinsamen | 1
+en:sesame | sesam | 1
+en:rices | =Reis poliert, roh | 2
+en:long-grain-rices | =Reis poliert, roh | 1
+en:basmati-rices | =Reis poliert, roh | 1
+en:jasmine-rice | =Reis poliert, roh | 1
+en:aromatic-rices | =Reis poliert, roh | 1
+en:indica-rices | =Reis poliert, roh | 1
+en:rices-for-risotto | =Reis poliert, roh | 1
+en:pastas | =Teigwaren eifrei, roh | 2
+en:cereal-pastas | =Teigwaren eifrei, roh | 2
+en:dry-pastas | =Teigwaren eifrei, roh | 1
+en:durum-wheat-pasta | =Teigwaren eifrei, roh | 1
+en:dry-durum-wheat-pasta | =Teigwaren eifrei, roh | 1
+en:durum-wheat-spaghetti | =Teigwaren eifrei, roh | 1
+en:spaghetti | =Teigwaren eifrei, roh | 1
+en:penne | =Teigwaren eifrei, roh | 1
+en:penne-rigate | =Teigwaren eifrei, roh | 1
+en:fusilli | =Teigwaren eifrei, roh | 1
+en:egg-pastas | =Eierteigwaren roh | 1
+en:noodles | =Eierteigwaren roh | 2
+en:gluten-free-pasta | =Teigwaren eifrei, roh | 3
+en:stuffed-pastas | tortellini | 2
+en:tortellini | tortellini | 2
+en:tortelloni | tortellini | 2
+en:raviolis | ravioli | 2
+en:gnocchi | gnocchi | 2
+en:potato-gnocchi | gnocchi | 1
+en:spatzle | =Eier-Frischteigwaren Spätzle, selbstgemacht, roh | 1
+en:pizza-dough | =Pizzateig (mit Hefe) roh | 2
+en:pie-dough | blätterteig roh | 3
+en:raw-doughs | blätterteig roh | 3
+# Milch und Milchprodukte
+en:milks | =Vollmilch frisch, 3,5 % Fett, pasteurisiert | 2
+en:milks-liquid-and-powder | =Vollmilch frisch, 3,5 % Fett, pasteurisiert | 2
+en:homogenized-milks | =Vollmilch frisch, 3,5 % Fett, pasteurisiert | 2
+en:whole-milks | =Vollmilch frisch, 3,5 % Fett, pasteurisiert | 1
+en:fresh-milks | =Vollmilch frisch, 3,5 % Fett, pasteurisiert | 1
+en:pasteurised-milks | =Vollmilch frisch, 3,5 % Fett, pasteurisiert | 1
+en:esl-milks | =Vollmilch frisch, 3,5 % Fett, pasteurisiert | 1
+en:uht-milks | =H-Vollmilch 3,5 % Fett, ultrahocherhitzt | 1
+en:semi-skimmed-milks | =Milch fettarm, frisch, 1,5 % Fett, pasteurisiert | 1
+en:evaporated-milks | kondensmilch 7,5 | 1
+en:buttermilks | =Buttermilch | 1
+en:kefir | kefir | 1
+en:yogurts | joghurt 3,5 | 2
+en:plain-yogurts | joghurt 3,5 | 1
+en:fruit-yogurts | =Joghurt mild, max. 3,8 % Fett, mit Fruchtzubereitung, gesüßt | 1
+en:fermented-dairy-desserts | joghurt 3,5 | 3
+en:fermented-dairy-desserts-with-fruits | =Joghurt mild, max. 3,8 % Fett, mit Fruchtzubereitung, gesüßt | 2
+en:plain-fermented-dairy-desserts | joghurt 3,5 | 2
+en:greek-style-yogurts | sahnejoghurt 10 | 1
+en:yogurt-drinks | trinkjoghurt | 2
+en:fermented-milk-drinks | trinkjoghurt | 2
+en:skyrs | skyr | 1
+en:quarks | speisequark 20 | 2
+en:lean-quark | =Speisequark Magerstufe, Magerquark < 10 % Fett i. Tr. | 1
+en:fromages-blancs-petit-suisses-and-skyr | speisequark 20 | 2
+en:cottage-cheeses | =Körniger Frischkäse mind. 20 % Fett i. Tr. | 1
+en:creams | schlagsahne 30 | 2
+en:whipped-creams | schlagsahne 30 | 1
+en:sour-creams | =Sauerrahm/Saure Sahne, mind. 10 % Fett | 1
+en:fermented-creams | =Sauerrahm/Saure Sahne, mind. 10 % Fett | 2
+en:smetana | =Sauerrahm/Schmand, mind. 20 % Fett | 1
+en:rice-puddings | =Milchreis gesüßt, mit Milch 3,5 % Fett | 1
+en:chocolate-desserts | =Schokoladenpudding, Flammeri, zubereitet aus Pulver und Milch 3,5 % Fett, gesüßt | 2
+en:butters | süßrahmbutter | 1
+en:milkfat | süßrahmbutter | 2
+en:dairy-spreads | süßrahmbutter | 2
+en:spreadable-fats | =Pflanzenmargarine Vollfett, angereichert mit Vitaminen | 3
+en:margarines | =Pflanzenmargarine Vollfett, angereichert mit Vitaminen | 1
+en:cheeses | gouda 48 | 3
+en:cow-cheeses | gouda 48 | 3
+en:sliced-cheeses | gouda 48 | 2
+en:semi-hard-cheeses | gouda 48 | 2
+en:uncooked-pressed-cheeses | gouda 48 | 2
+en:firm-ripened-cheeses | gouda 48 | 2
+en:cheeses-of-the-netherlands | gouda 48 | 1
+en:gouda | gouda 48 | 1
+en:hard-cheeses | emmentaler | 2
+en:emmentaler | emmentaler | 1
+en:maasdam | emmentaler | 2
+en:mountain-cheeses | bergkäse | 1
+en:extra-hard-cheeses | =Parmesan mind. 30 % Fett i. Tr. | 1
+en:parmigiano-reggiano | =Parmesan mind. 30 % Fett i. Tr. | 1
+en:grana-padano | =Parmesan mind. 30 % Fett i. Tr. | 1
+en:grated-cheese | =Parmesan mind. 30 % Fett i. Tr. | 3
+en:italian-cheeses | =Mozzarella mind. 45 % Fett i. Tr. | 3
+en:mozzarella | =Mozzarella mind. 45 % Fett i. Tr. | 1
+en:stretched-curd-cheeses | =Mozzarella mind. 45 % Fett i. Tr. | 2
+en:soft-cheeses | camembert 45 | 2
+en:soft-cheeses-with-bloomy-rind | camembert 45 | 1
+en:camemberts | camembert 45 | 1
+en:blue-veined-cheeses | =Edelpilzkäse mind. 50 % Fett i. Tr. | 2
+en:fresh-cheeses | =Frischkäsezubereitung Natur, mind. 60 % Fett i. Tr. | 2
+en:cream-cheeses | =Frischkäsezubereitung Natur, mind. 60 % Fett i. Tr. | 1
+en:feta | feta | 1
+en:greek-cheeses | feta | 2
+en:sheep-s-milk-cheeses | feta | 3
+en:goat-cheeses | =Weichkäse aus Ziegenmilch, mind. 45 % Fett i. Tr. | 2
+en:grilling-cheeses | halloumi | 2
+en:cheddar-cheese | cheddar | 1
+en:processed-cheeses | =Schmelzkäsezubereitung mind. 40 % Fett i. Tr. | 1
+en:cheese-spreads | =Schmelzkäsezubereitung mind. 40 % Fett i. Tr. | 2
+en:eggs | =Hühnerei roh | 1
+en:chicken-eggs | =Hühnerei roh | 1
+en:fresh-eggs | =Hühnerei roh | 1
+en:free-range-chicken-eggs | =Hühnerei roh | 1
+en:barn-chicken-eggs | =Hühnerei roh | 1
+# Pflanzliche Drinks
+en:plant-based-milk-alternatives | =Haferdrink ungesüßt | 3
+en:oat-based-drinks | =Haferdrink ungesüßt | 1
+en:cereal-based-drinks | =Haferdrink ungesüßt | 2
+en:soy-based-drinks | sojadrink | 1
+en:almond-based-drinks | mandeldrink | 1
+en:nut-based-drinks | mandeldrink | 2
+xx:tofu | tofu | 1
+en:hummus | hummus | 1
+# Fleisch, Wurst, Fisch
+en:salami | =Salami | 1
+en:pork-salami | =Salami (Schwein) | 1
+en:cured-sausages | =Salami | 3
+en:hams | =Schwein Kochschinken, Kochpökelware | 2
+en:white-hams | =Schwein Kochschinken, Kochpökelware | 1
+en:cooked-hams | =Schwein Kochschinken, Kochpökelware | 1
+en:cured-hams | schinken roh geräuchert | 2
+en:raw-cured-meats | schinken roh geräuchert | 2
+en:smoked-cured-hams | schinken roh geräuchert | 1
+en:dried-hams | =Parmaschinken | 2
+en:bacon | =Schwein Frühstücksspeck, Rohpökelware, geräuchert | 2
+en:mortadella | =Mortadella/Schinkenwurst fein zerkleinert | 1
+en:sausages | =Bratwurst gebraten | 3
+en:bratwursts | =Bratwurst gebraten | 1
+en:german-sausages | =Bratwurst gebraten | 3
+en:cooked-sausages | =Wiener Würstchen | 2
+en:sliceable-cooked-sausages | =Fleischwurst | 2
+en:poultry-sausages | =Geflügel-Wiener Würstchen | 2
+xx:liverwurst | =Leberwurst einfach | 1
+en:cured-liver-sausages | =Leberwurst einfach | 1
+de:fleischkäse | fleischkäse | 1
+de:fleischsalat | fleischsalat | 1
+en:meat-spreads | =Teewurst fein/grob/Rügenwalder Art | 3
+en:chicken-breasts | =Hähnchen Brustfilet, roh | 1
+en:chickens | =Hähnchen Brustfilet, roh | 3
+en:turkeys | =Pute Brust, ohne Haut, roh | 2
+en:beef | rind hackfleisch roh | 3
+en:steaks | rind hüfte roh | 2
+en:ground-meat-preparations | hackfleisch gemischt roh | 2
+en:pork | schwein schnitzel roh | 3
+en:hamburgers | hamburger | 3
+en:salmons | =Lachs roh | 1
+en:salmon-fillets | =Lachs roh | 1
+en:smoked-salmons | lachs geräuchert | 1
+en:tunas | =Thunfisch roh | 2
+en:canned-tunas | =Thunfisch roh | 1
+en:tunas-in-oil | thunfisch konserve öl | 1
+en:herring | hering roh | 2
+en:herring-fillets | hering roh | 2
+en:canned-herrings | hering in tomatensauce | 2
+en:mackerels | makrele geräuchert | 2
+en:mackerel-fillets | makrele geräuchert | 2
+en:sardines | sardine konserve öl | 1
+en:sardines-in-oil | sardine konserve öl | 1
+en:canned-sardines | sardine konserve öl | 1
+en:trouts | forelle roh | 1
+en:pollocks | =Köhler/Seelachs, roh | 1
+en:fish-fingers | fischstäbchen | 1
+en:breaded-fish | fischstäbchen | 2
+en:shrimps | garnele roh | 1
+en:prawns | garnele roh | 1
+en:crustaceans | garnele roh | 3
+en:surimi | surimi | 1
+# Gemüse, Obst, Hülsenfrüchte, Nüsse
+en:potatoes | kartoffel geschält roh | 1
+en:fries | pommes frites | 2
+en:frozen-fried-potatoes | pommes frites | 2
+en:potato-fries | pommes frites | 1
+en:frozen-potato-fries | pommes frites | 1
+en:mashed-potatoes | =Kartoffelpüree mit Milch 3,5 % Fett | 2
+en:potato-salads | kartoffelsalat | 2
+en:crisps | kartoffelchips stapelchips | 2
+en:potato-crisps | kartoffelchips stapelchips | 1
+en:potato-crisps-in-sunflower-oil | kartoffelchips stapelchips | 1
+en:flavoured-potato-crisps | kartoffelchips stapelchips | 1
+en:stacked-extruded-potato-crisps | kartoffelchips stapelchips | 1
+en:salty-snacks-made-from-potato | kartoffelchips stapelchips | 2
+en:corn-chips | tortillachips | 1
+en:popcorn | =Popcorn gesalzen | 2
+en:puffed-salty-snacks | erdnussflips | 3
+en:tomatoes | tomate roh | 1
+en:fresh-tomatoes | tomate roh | 1
+en:canned-tomatoes | tomate konserve | 1
+en:peeled-tomatoes | tomate konserve | 1
+en:strained-tomatoes | tomate passiert | 1
+en:tomato-purees | tomate passiert | 1
+en:tomato-pastes | tomatenmark | 1
+en:concentrated-tomato-products | tomatenmark | 1
+en:dried-tomatoes | tomate getrocknet | 2
+en:tomato-sauces | tomatensauce | 2
+en:pasta-sauces | tomatensauce | 3
+en:arrabbiata-sauces | tomatensauce | 2
+en:bolognese-sauces | =Bologneser Sauce mit Rinderhackfleisch | 2
+en:meat-based-pasta-sauces | =Bologneser Sauce mit Rinderhackfleisch | 2
+en:ketchup | =Tomatenketchup | 1
+en:tomato-ketchup | =Tomatenketchup | 1
+en:mayonnaises | =Mayonnaise (Fertigprodukt) | 2
+en:mustards | =Senf mittelscharf | 1
+en:pestos | =Pesto verde | 2
+en:green-pestos | =Pesto verde | 1
+en:carrots | möhre roh | 1
+en:onions | =Speisezwiebel roh | 1
+en:cucumbers | =Gurke roh | 1
+en:pickled-cucumbers | gewürzgurke | 1
+en:pickled-gherkins | gewürzgurke | 1
+en:gherkins | gewürzgurke | 1
+en:sweet-peppers | gemüsepaprika rot roh | 2
+en:peppers | gemüsepaprika rot roh | 3
+en:broccoli | =Broccoli roh | 1
+en:spinachs | spinat roh | 1
+en:frozen-spinachs | spinat roh | 2
+en:cabbages | weißkohl roh | 2
+en:red-cabbage | rotkohl konserve | 2
+en:sauerkrauts | =Sauerkraut abgetropft, roh | 1
+en:brussels-sprouts | rosenkohl roh | 1
+en:asparagus | spargel roh | 1
+en:green-beans | =Bohne grün, roh | 2
+en:peas | erbse grün konserve | 2
+en:green-peas | erbse grün konserve | 2
+en:canned-peas | erbse grün konserve | 1
+en:corn | zuckermais konserve | 2
+en:canned-corn | zuckermais konserve | 1
+en:canned-sweet-corn | zuckermais konserve | 1
+en:mushrooms | champignon roh | 2
+en:champignon-mushrooms | champignon roh | 1
+en:canned-mushrooms | champignon konserve | 1
+en:mixed-vegetables | =Gemüsemischung Kaisergemüse, roh | 3
+en:frozen-vegetables | =Gemüsemischung Kaisergemüse, roh | 3
+en:leaf-salads | kopfsalat roh | 2
+en:lettuces | kopfsalat roh | 1
+en:avocados | avocado roh | 1
+en:olives | olive grün | 2
+en:green-olives | olive grün | 1
+en:black-olives | =Oliven geschwärzt, in Salzlake, abgetropft | 1
+en:lentils | =Linse reif | 1
+en:chickpeas | =Kichererbse reif | 2
+en:canned-chickpeas | kichererbse konserve | 1
+en:common-beans | =Gartenbohne reif | 3
+en:red-beans | =Kidneybohne reif, Konserve, abgetropft | 2
+en:canned-common-beans | =Kidneybohne reif, Konserve, abgetropft | 2
+en:canned-legumes | =Kidneybohne reif, Konserve, abgetropft | 3
+en:pulses | =Linse reif | 3
+en:soy-beans | =Sojabohne reif | 2
+en:apples | apfel roh | 1
+en:bananas | banane roh | 1
+en:strawberries | erdbeere roh | 1
+en:raspberries | himbeere roh | 1
+en:blueberries | heidelbeere roh | 1
+en:grapes | weintraube roh | 1
+en:mandarins | mandarine roh | 1
+en:pineapples | ananas roh | 1
+en:canned-pineapples | ananas konserve | 1
+en:peaches | pfirsich konserve | 2
+en:apricots | aprikose getrocknet | 3
+en:cherries | süßkirsche roh | 2
+en:plums | pflaume roh | 2
+en:frozen-berries | himbeere roh | 3
+en:frozen-fruits | erdbeere roh | 3
+en:dates | dattel getrocknet | 1
+en:applesauces | apfelmus | 1
+en:apple-compotes | apfelmus | 1
+en:compotes | apfelmus | 3
+en:nuts | haselnuss | 3
+en:shelled-nuts | haselnuss | 3
+en:hazelnuts | haselnuss | 1
+en:almonds | mandel süß | 1
+en:shelled-almonds | mandel süß | 1
+en:walnuts | walnuss | 1
+en:walnut-kernels | walnuss | 1
+en:cashew-nuts | cashew | 1
+en:pistachios | pistazie | 1
+en:roasted-pistachios | pistazie | 1
+en:peanuts | erdnuss geröstet | 2
+en:roasted-peanuts | erdnuss geröstet | 1
+en:salted-nuts | erdnuss geröstet gesalzen | 2
+en:roasted-nuts | erdnuss geröstet | 3
+en:peanut-butters | erdnussbutter | 1
+en:nut-butters | erdnussbutter | 3
+en:almond-butters | mandelmus | 1
+en:tahini | sesammus | 1
+en:pumpkin-seeds | kürbiskern | 1
+en:pumpkin-seeds-and-their-products | kürbiskern | 1
+en:sunflower-seeds | sonnenblumenkern | 1
+en:sunflower-seeds-and-their-products | sonnenblumenkern | 1
+en:coconut-milks-and-creams | kokosmilch | 2
+# Öle und Fette
+en:vegetable-oils | rapsöl | 3
+en:olive-oils | olivenöl | 1
+en:extra-virgin-olive-oils | olivenöl | 1
+en:virgin-olive-oils | olivenöl | 1
+en:sunflower-oils | sonnenblumenöl | 1
+en:rapeseed-oils | rapsöl | 1
+en:linseed-oils | leinöl | 1
+en:coconut-oils | =Kokosöl | 1
+en:pumpkin-seed-oils | kürbiskernöl | 1
+en:sesame-oils | sesamöl | 1
+# Süßes, Snacks
+en:chocolates | =Milchschokolade | 3
+en:milk-chocolates | =Milchschokolade | 1
+en:dark-chocolates | =Bitterschokolade | 1
+en:white-chocolates | =Schokolade weiß | 1
+en:milk-chocolates-with-hazelnuts | vollmilchschokolade haselnüssen | 1
+en:chocolates-with-hazelnuts | vollmilchschokolade haselnüssen | 1
+en:chocolates-with-almonds | vollmilchschokolade mandeln | 1
+en:chocolate-spreads | nuss-nougat-creme | 1
+en:hazelnut-spreads | nuss-nougat-creme | 1
+en:cocoa-and-hazelnuts-spreads | nuss-nougat-creme | 1
+en:candy-chocolate-bars | =Milchschokoladen-Riegel gefüllt mit Karamell und Knusperkeks | 2
+en:chocolate-bars | =Milchschokoladen-Riegel gefüllt mit Karamell und Knusperkeks | 2
+en:biscuits | butterkeks | 3
+en:dry-biscuits | butterkeks | 2
+en:shortbread-cookies | butterkeks | 2
+en:chocolate-biscuits | =Doppelkekse mit Kakaocremefüllung | 2
+en:wafers | waffel | 3
+en:gingerbreads | lebkuchen | 2
+en:nuremberg-gingerbread | lebkuchen | 2
+en:cakes | rührkuchen | 3
+en:pound-cake | rührkuchen | 1
+en:muffins | =Schokoladen-Muffins (Rührmasse) | 2
+en:waffles | =Sandwaffeln (Rührmasse) | 2
+en:stollen | =Dresdner Stollen (Hefeteig) mit Alkohol | 2
+en:gummi-candies | =Fruchtgummi (Gummibonbon) | 1
+en:gummy-bears | =Fruchtgummi (Gummibonbon) | 1
+en:candies | bonbon | 3
+en:marzipan | marzipan | 1
+en:honeys | =Honig | 1
+en:flower-honeys | =Honig | 1
+en:jams | konfitüre | 2
+en:fruit-jams | konfitüre | 2
+en:berry-jams | konfitüre | 2
+en:strawberry-jams | konfitüre | 2
+en:sugars | =Zucker weiß (Raffinadezucker/Weißzucker) | 1
+en:ice-creams | =Speiseeis Vanille, in Waffeltüte | 3
+en:ice-creams-and-sorbets | =Speiseeis Vanille, in Waffeltüte | 3
+en:sorbets | sorbet | 2
+en:cereal-bars | müsli-riegel | 2
+# Getränke
+en:colas | =Colagetränk koffeinhaltig | 1
+en:diet-cola-soft-drink | =Colagetränk koffeinhaltig, mit Süßungsmitteln | 1
+en:lemonades | =Zitronenlimonade | 2
+en:orange-soft-drinks | =Orangenlimonade | 1
+en:sodas | =Zitronenlimonade | 3
+en:diet-sodas | =Limonade mit Süßungsmitteln | 2
+en:orange-juices | =Orangensaft | 1
+en:apple-juices | =Apfelsaft | 1
+en:squeezed-fruit-juices | =Orangensaft | 3
+en:multifruit-juices | =Mehrfruchtsaft | 2
+en:fruit-juices | =Apfelsaft | 3
+en:grape-juices | traubensaft | 1
+en:apple-schorle | =Fruchtsaftschorle Apfel | 1
+en:vegetable-juices | =Gemüsesaft aus Gemüsemischung | 3
+en:smoothies | smoothie | 2
+en:iced-teas | eistee | 2
+en:coffees | =Kaffee (Getränk) | 2
+en:coffee-beans | =Kaffee (Getränk) | 2
+en:instant-coffees | =Kaffee (Getränk) | 2
+en:coffee-capsules | =Kaffee (Getränk) | 2
+en:teas | =Schwarztee (Getränk) | 3
+en:black-teas | =Schwarztee (Getränk) | 1
+en:green-teas | =Grüntee (Getränk) | 1
+en:herbal-teas | =Kräutertee (Getränk) | 1
+en:fruit-teas | =Früchtetee (Getränk) | 1
+en:beers | =Pilsner Bier | 2
+en:lagers | =Lagerbier hell | 1
+en:non-alcoholic-beers | bier alkoholfrei | 2
+en:shandy | =Radler (Pilsner Bier mit Zitronenlimonade) | 1
+en:red-wines | rotwein trocken | 1
+en:white-wines | weißwein trocken | 1
+en:sparkling-wines | =Qualitätsschaumwein, Sekt, trocken | 2
+# Fertiggerichte und Mischprodukte (grob)
+en:pizzas | =Pizza Margherita (mit Tomatensauce, Mozzarella) | 3
+en:frozen-pizzas | =Pizza Margherita (mit Tomatensauce, Mozzarella) | 3
+en:vegetarian-pizzas | =Pizza Margherita (mit Tomatensauce, Mozzarella) | 3
+en:prepared-lasagne | lasagne bolognese | 3
+en:meat-lasagnas | lasagne bolognese | 2
+en:bolognese-lasagne | lasagne bolognese | 2
+en:chili-con-carne | chili con carne | 2
+en:falafels | falafel | 2
+en:spring-rolls | frühlingsrolle | 2
+en:sushis | sushi lachs | 3
+en:soups | gemüsesuppe | 3
+en:vegetable-soups | gemüsesuppe | 3
+en:broths | gemüsebrühe | 2
+en:vegetable-broths | gemüsebrühe | 2
+en:vegetarian-sausages | vegetarische wurst | 3
+en:meat-analogues | sojaschnetzel | 3
+en:vegetarian-patties | gemüsebratling | 3
+
+en:raisins | =Rosine/Sultanine (Weinbeere getrocknet) | 1
+en:sultana-raisins | =Rosine/Sultanine (Weinbeere getrocknet) | 1
+en:dried-fruits | =Rosine/Sultanine (Weinbeere getrocknet) | 3
+# Eingebaute Gerichte-Liste (src/gerichte.ts): Name → BLS
+liste:Döner Kebab (im Brot) | =Döner Kebab, Fladenbrot gefüllt mit Grillfleisch (Kalb/Rind), Rohkost und Sauce | 2
+liste:Dürüm Döner | =Döner Kebab, Fladenbrot gefüllt mit Grillfleisch (Kalb/Rind), Rohkost und Sauce | 3
+liste:Falafel im Brot | =Falafel (Kichererbsenbällchen) frittiert | 3
+liste:Currywurst mit Pommes | currywurst pommes | 2
+liste:Bratwurst im Brötchen | bratwurst brötchen | 2
+liste:Pommes frites (mittel) | =Pommes frites | 1
+liste:Hamburger (klein) | =Hamburger | 1
+liste:Cheeseburger (klein) | cheeseburger | 1
+liste:Burger (groß, Restaurant) | =Hamburger | 3
+liste:Fischbrötchen | matjes-brötchen | 3
+liste:Leberkäse im Brötchen | =Brötchen mit Fleischkäse | 1
+liste:Pizza Salami (ganz, Pizzeria) | pizza salami | 2
+liste:Pizza Funghi (ganz, Pizzeria) | pizza funghi | 2
+liste:Pizza Hawaii (ganz, Pizzeria) | pizza hawaii | 2
+liste:Pizza Tonno (ganz, Pizzeria) | pizza tonno | 2
+liste:Pizzastück (vom Blech) | =Pizza Margherita (mit Tomatensauce, Mozzarella) | 3
+liste:Tiefkühlpizza Salami | pizza salami | 2
+liste:Spaghetti Bolognese | =Eierteigwaren mit Bologneser Sauce | 2
+liste:Spaghetti mit Tomatensoße | =Teigwaren eifrei, gekocht | 3
+liste:Lasagne | lasagne al forno bologneser | 2
+liste:Käsespätzle | =Eier-Frischteigwaren Spätzle mit Käse (Käsespätzle) | 1
+liste:Frühlingsrolle (groß) | frühlingsrollen vegetarisch | 2
+liste:Mini-Frühlingsrolle | frühlingsrollen vegetarisch | 2
+liste:Sushi Maki (klein) | =Sushi mit Lachs | 3
+liste:Sushi Nigiri | =Sushi mit Lachs | 3
+liste:Sushi Inside-Out-Rolle | =Sushi mit Lachs | 3
+liste:Sushi-Box (gemischt, ca. 10 Stück) | =Sushi mit Lachs | 3
+liste:Frikadelle | frikadelle gebraten | 2
+liste:Kartoffelpuffer | kartoffelpuffer | 2
+liste:Eintopf / Linsensuppe | =Linsensuppe mit Gemüse | 2
+liste:Erbsensuppe mit Würstchen | erbsensuppe | 2
+liste:Kartoffelsuppe | kartoffelsuppe | 2
+liste:Tomatensuppe | tomatensuppe | 2
+liste:Chili con Carne | =Chili con carne einfach | 2
+liste:Rührei (2 Eier) | rührei gebraten | 2
+liste:Omelett (3 Eier, mit Käse) | omelett käse | 2
+liste:Milchreis mit Zimt und Zucker | =Milchreis gesüßt, mit Milch 3,5 % Fett | 2
+liste:Flammkuchen (ganz) | flammkuchen | 2
+liste:Körnerbrötchen | =Mehrkornbrötchen | 1
+liste:Laugenbrezel | =Laugengebäck mit Hagelsalz | 1
+liste:Laugenstange | =Laugengebäck mit Hagelsalz | 1
+liste:Croissant | =Croissant (Hefeblätterteig/Plunderteig) | 1
+liste:Käsebrötchen | =Laugengebäck mit Käse | 3
+liste:Berliner / Krapfen | =Berliner/Pfannkuchen/Krapfen (Hefeteig) frittiert, gefüllt mit Konfitüre | 1
+liste:Muffin | =Schokoladen-Muffins (Rührmasse) | 3
+liste:Käsekuchen | käsekuchen | 2
+liste:Apfelkuchen | apfelkuchen | 2
+liste:Marmorkuchen | marmorkuchen | 1
+liste:Schokoriegel | =Milchschokoladen-Riegel gefüllt mit Karamell und Knusperkeks | 2
+liste:Müsliriegel | =Müsli-Riegel | 1
+liste:Schokolade (Vollmilch) | =Milchschokolade | 1
+liste:Schokolade (Zartbitter) | =Bitterschokolade | 1
+liste:Gummibärchen | =Fruchtgummi (Gummibonbon) | 1
+liste:Kartoffelchips | =Kartoffelchips/Stapelchips, diverse Sorten | 1
+liste:Salzstangen | salzstangen | 1
+liste:Erdnüsse (geröstet, gesalzen) | =Erdnuss geröstet, gesalzen | 1
+liste:Nussmischung | =Haselnuss | 3
+liste:Butterkeks | =Butterkekse/Butterplätzchen (Mürbeteig) | 1
+liste:Popcorn (süß) | =Popcorn gesüßt | 1
+liste:Nuss-Nougat-Creme | =Nuss-Nougat-Creme | 1
+liste:Cola Zero / Light | =Colagetränk koffeinhaltig, mit Süßungsmitteln | 1
+liste:Apfelschorle | =Fruchtsaftschorle Apfel | 1
+liste:Orangensaft | =Orangensaft | 1
+liste:Apfelsaft | =Apfelsaft | 1
+liste:Eistee | =Eistee mit Zitronen-/Pfirsichgeschmack, gesüßt | 1
+liste:Bier (Pils) | =Pilsner Bier | 1
+liste:Weizenbier | =Hefeweizen/Weizenbier, naturtrüb | 1
+liste:Radler | =Radler (Pilsner Bier mit Zitronenlimonade) | 1
+liste:Bier alkoholfrei | =Pilsner Bier, alkoholfrei | 1
+liste:Rotwein | =Rotwein trocken | 1
+liste:Weißwein | =Weißwein trocken | 1
+liste:Sekt | =Qualitätsschaumwein, Sekt, trocken | 1
+liste:Glühwein | =Glühwein | 1
+liste:Kaffee schwarz | =Kaffee (Getränk) | 1
+liste:Cappuccino | cappuccino getränk | 2
+liste:Latte Macchiato | =Latte macchiato (Getränk) mit Milch 3,5 % Fett | 1
+liste:Milch 3,5 % | =Vollmilch frisch, 3,5 % Fett, pasteurisiert | 1
+liste:Milch 1,5 % | =Milch fettarm, frisch, 1,5 % Fett, pasteurisiert | 1
+liste:Haferdrink | =Haferdrink ungesüßt | 1
+liste:Smoothie | =Smoothie gelb (Früchte) | 2
+liste:Banane | =Banane roh | 1
+liste:Orange | orange roh | 1
+liste:Mandarine | =Mandarine roh | 1
+liste:Birne | birne roh | 1
+liste:Weintrauben | =Weintraube roh | 1
+liste:Erdbeeren | =Erdbeere roh | 1
+liste:Heidelbeeren | =Heidelbeere roh | 1
+liste:Wassermelone | wassermelone roh | 1
+liste:Avocado | =Avocado roh | 1
+liste:Tomate | =Tomate roh | 1
+liste:Gurke | =Gurke roh | 1
+liste:Paprika | =Gemüsepaprika rot, roh | 1
+liste:Karotte | =Karotte/Möhre, roh | 1
+liste:Brokkoli (gekocht) | =Broccoli gekocht | 1
+liste:Blattsalat | =Kopfsalat roh | 1
+liste:Süßkartoffel (gekocht) | süßkartoffel gekocht | 1
+liste:Reis (gekocht) | reis poliert gekocht | 1
+liste:Reis (roh) | =Reis poliert, roh | 1
+liste:Nudeln (gekocht) | =Teigwaren eifrei, gekocht | 1
+liste:Nudeln (roh) | =Teigwaren eifrei, roh | 1
+liste:Haferflocken | =Hafer Flocken | 1
+liste:Müsli | =Müslimischung mit Trockenfrüchten, ungesüßt | 2
+liste:Cornflakes | =Cornflakes gesüßt | 1
+liste:Toastbrot | =Weizentoastbrot/Buttertoastbrot | 1
+liste:Vollkorntoast | vollkorntoast | 1
+liste:Brot (Misch-/Graubrot) | =Roggenmischbrot | 1
+liste:Vollkornbrot | =Vollkornbrot | 1
+liste:Knäckebrot | =Roggenknäckebrot | 1
+liste:Tortilla-Wrap (Weizen) | =Weizentortilla | 1
+liste:Ei (gekocht) | hühnerei gekocht | 1
+liste:Butter | =Süßrahmbutter | 1
+liste:Margarine | =Pflanzenmargarine Vollfett, angereichert mit Vitaminen | 2
+liste:Olivenöl / Speiseöl | =Rapsöl/Rüböl | 2
+liste:Mayonnaise | =Mayonnaise (Fertigprodukt) | 1
+liste:Ketchup | =Tomatenketchup | 1
+liste:Senf | =Senf mittelscharf | 1
+liste:Zucker | =Zucker weiß (Raffinadezucker/Weißzucker) | 1
+liste:Honig | =Honig | 1
+liste:Marmelade | =Konfitüre extra | 1
+liste:Erdnussbutter | =Erdnussbutter/Erdnusscreme | 1
+liste:Naturjoghurt 3,5 % | =Joghurt mild, mind. 3,5 % Fett | 1
+liste:Fruchtjoghurt | =Joghurt mild, max. 3,8 % Fett, mit Fruchtzubereitung, gesüßt | 1
+liste:Skyr (natur) | =Skyr, Frischkäse < 10 % Fett i. Tr. | 1
+liste:Magerquark | =Speisequark Magerstufe, Magerquark < 10 % Fett i. Tr. | 1
+liste:Frischkäse | =Frischkäsezubereitung Natur, mind. 60 % Fett i. Tr. | 1
+liste:Gouda / Schnittkäse | =Gouda 48 % Fett i. Tr. | 1
+liste:Mozzarella | =Mozzarella mind. 45 % Fett i. Tr. | 1
+liste:Feta | =Feta mind. 45 % Fett i. Tr. | 1
+liste:Parmesan | =Parmesan mind. 30 % Fett i. Tr. | 1
+liste:Salami | =Salami | 1
+liste:Kochschinken | =Schwein Kochschinken, Kochpökelware | 1
+liste:Hähnchenbrust (gebraten) | hähnchen brustfilet gebraten | 1
+liste:Hackfleisch gemischt (gebraten) | hackfleisch gemischt gebraten | 1
+liste:Lachs (gebraten) | lachs gebraten | 1
+liste:Thunfisch (Dose, im eigenen Saft) | =Thunfisch roh | 2
+liste:Tofu | =Tofu | 1
+liste:Kidneybohnen / Kichererbsen (Dose) | =Kidneybohne reif, Konserve, abgetropft | 2
+liste:Linsen (gekocht) | =Linse reif, gekocht | 1
+liste:Walnüsse | =Walnuss | 1

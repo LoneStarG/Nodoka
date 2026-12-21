@@ -3,6 +3,7 @@
 // angemeldet, gleicht sync.ts die Änderungen im Hintergrund mit dem Server ab.
 import { useSyncExternalStore } from 'react'
 import type { Profil } from './energie'
+import type { GesundheitsProfil } from './naehrstoffe'
 import type { Daten, Eintrag, Lebensmittel, SportEintrag } from './types'
 
 const SCHLUESSEL = 'kcal-tracker-daten-v1'
@@ -25,6 +26,9 @@ function pruefen(roh: unknown): Daten | null {
     einstellungen: {
       ziel: ziel > 0 ? ziel : 2000,
       ...(d.einstellungen?.profil && typeof d.einstellungen.profil === 'object' ? { profil: d.einstellungen.profil } : {}),
+      ...(d.einstellungen?.gesundheit && typeof d.einstellungen.gesundheit === 'object'
+        ? { gesundheit: d.einstellungen.gesundheit }
+        : {}),
     },
     // fehlt in Sicherungen vor dem Sport-Tagebuch
     sport: Array.isArray(d.sport) ? d.sport : [],
@@ -128,6 +132,10 @@ export function lokalLeeren() {
 
 export function profilSetzen(profil: Profil) {
   aendern((d) => ({ ...d, einstellungen: { ...d.einstellungen, profil } }))
+}
+
+export function gesundheitSetzen(gesundheit: GesundheitsProfil) {
+  aendern((d) => ({ ...d, einstellungen: { ...d.einstellungen, gesundheit } }))
 }
 
 export function sportSpeichern(s: SportEintrag) {

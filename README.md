@@ -14,6 +14,7 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Bedarfsrechner, Sicherung herunterladen und einspielen
 - Konto (E-Mail + Passwort): Abgleich von Tagebuch, Gewicht, Rezepten, eigenen Lebensmitteln und Einstellungen zwischen Geräten; beim ersten Anmelden werden die Daten des Geräts übernommen
 - Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, finden alle anderen Konten bei Suche und Scan
+- Reiter „Gesundheit": Ernährungs-Feedback im Wochenschnitt zu Ballaststoffen, Mineralstoffen, Vitaminen und Omega-3 (Referenzwerte DGE/ÖGE 2025), mit Spanne („realistisch 70–120 %“), Erfassungsgrad, Liste „Nicht mitgerechnet“, Nachtragen vom Etikett (z. B. Mineralwasser) und Lebensmittel-Ideen. Täglich zeigt das Tagebuch nur kcal und die Aufteilung auf Eiweiß, Fett und Kohlenhydrate. Ausblendbar. Keine Diagnose.
 
 ## Entwickeln
 
@@ -36,6 +37,8 @@ npm run dev
 - `src/produkte.ts` + `public/produkte.txt` – Markenprodukte aus dem Datenexport von Open Food Facts (Lizenz [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), nur Produkte aus DE/AT mit stimmigen Nährwerten, sortiert nach Beliebtheit. Wird erst beim ersten Suchen geladen (ca. 7 MB komprimiert) und dann offline vorgehalten. Neu erzeugen mit `tools/produkte_bauen.py` (Anleitung in der Datei), danach `PRODUKTE_STAND` anpassen.
 - `src/gerichte.ts` – eingebaute Liste mit Durchschnittswerten
 - `src/bls.ts` + `public/bls.json` – Bundeslebensmittelschlüssel (BLS) 4.0 mit 7.140 Lebensmitteln und Gerichten (Name, kcal, Eiweiß, Fett, Kohlenhydrate je 100 g). Quelle: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), heruntergeladen von https://blsdb.de/download
+- `public/bls-mikro.json` – 23 Mikronährstoffe je BLS-Lebensmittel samt Herkunft (gemessen/berechnet oder übernommen), erzeugt mit `tools/bls_bauen.py` aus `BLS_4_0_Daten_2025_DE.xlsx` (gleiche Quelle und Lizenz wie oben)
+- Gesundheits-Tab: `src/naehrstoffe.ts` (Nährstoffe, Referenzwerte), `src/mikro.ts` (Werte je Lebensmittel, Herkunft und Spanne), `src/offwerte.ts` (Werte und Kategorien von Open Food Facts), `src/kategorien.ts` (Zuordnung Open-Food-Facts-Kategorie bzw. Listen-Gericht → BLS, erzeugt mit `tools/kategorien/bauen.py` aus `tools/kategorien/zuordnung.txt`), `src/auswertung.ts` (Wochenbericht), `src/tipps.ts`, `src/Gesundheit.tsx`, `src/Nachtragen.tsx`. Hintergrund: `docs/naehrstoffe.md`
 - `src/Heute.tsx`, `Hinzufuegen.tsx`, `Menge.tsx`, `Scanner.tsx`, `LmEditor.tsx`, `Meine.tsx`, `Mehr.tsx` – Oberfläche
 
 ## Backend (Supabase) einrichten
@@ -43,7 +46,7 @@ npm run dev
 Ohne Einträge in `.env` läuft die App wie früher nur lokal. So kommt das Konto dazu:
 
 1. Auf [supabase.com](https://supabase.com/dashboard) ein Projekt anlegen (Region Central EU / Frankfurt).
-2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`.
+2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`. Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
 3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/kcal-tracker/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links).
 4. Unter **Project Settings → API Keys** die Project URL und den **Publishable key** (`sb_publishable_…`, bei älteren Projekten `anon`) in `.env` eintragen. Diese beiden sind öffentlich und dürfen ins Repository. Den Secret- bzw. `service_role`-Schlüssel niemals eintragen.
 

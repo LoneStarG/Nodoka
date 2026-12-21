@@ -89,7 +89,15 @@ export function Menge(props: Props) {
     const anteil = (wert?: number) => (wert === undefined ? undefined : runde1((gramm * wert) / 100))
     if (props.modus === 'zutat') {
       if (existiert) lmSpeichern(lm)
-      props.onZutat?.({ name: lm.name, gramm, kcal100: lm.kcal100, e100: lm.e100, f100: lm.f100, kh100: lm.kh100 })
+      props.onZutat?.({
+        name: lm.name,
+        gramm,
+        kcal100: lm.kcal100,
+        e100: lm.e100,
+        f100: lm.f100,
+        kh100: lm.kh100,
+        lmId: lm.id,
+      })
       return
     }
     const jetzt = Date.now()
@@ -111,6 +119,7 @@ export function Menge(props: Props) {
       e: anteil(lm.e100),
       f: anteil(lm.f100),
       kh: anteil(lm.kh100),
+      ...(lm.nurPortion ? {} : { gramm: runde1(gramm) }),
       lmId: lm.id,
       einheit: gewaehlt.name,
       anzahl,

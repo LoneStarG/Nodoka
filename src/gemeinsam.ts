@@ -2,7 +2,8 @@
 // Was jemand mit Konto selbst anlegt oder korrigiert, landet hier und ist dann
 // für alle angemeldeten Konten bei Suche und Scan zu finden.
 import { angemeldeterClient } from './sync'
-import type { Einheit, Lebensmittel } from './types'
+import { NDEF, type NId } from './naehrstoffe'
+import type { Einheit, Lebensmittel, Mikro } from './types'
 
 interface ProduktZeile {
   id: string
@@ -15,9 +16,38 @@ interface ProduktZeile {
   f100: number | null
   kh100: number | null
   einheiten: Einheit[] | null
+  /** Nährstoffe vom Etikett, z. B. { "MG": 1.2 } pro 100 g/ml (Spalte seit Dezember 2026) */
+  mikro?: Record<string, number> | null
 }
 
-const FELDER = 'id,barcode,name,marke,basis,kcal100,e100,f100,kh100,einheiten'
+const FELDER_ALT = 'id,barcode,name,marke,basis,kcal100,e100,f100,kh100,einheiten'
+let mitMikro = true
+
+/** Spalte „mikro“ fehlt, solange supabase/2026-12-gesundheit.sql nicht ausgeführt ist → ohne sie weiter */
+async function abfragen<T>(los: (felder: string) => PromiseLike<{ data: T | null; error: { code?: string; message: string } | null }>) {
+  if (mitMikro) {
+    const r = await los(`${FELDER_ALT},mikro`)
+    if (!r.error || r.error.code !== '42703') return r
+    mitMikro = false
+  }
+  return los(FELDER_ALT)
+}
+
+function mikroLesen(m: unknown): Mikro | undefined {
+  if (!m || typeof m !== 'object') return undefined
+  const r: Mikro = {}
+  for (const [k, v] of Object.entries(m as Record<string, unknown>))
+    if (k in NDEF && typeof v === 'number' && v >= 0 && v <= NDEF[k as NId].max100) r[k as NId] = [v, 'e']
+  return Object.keys(r).length ? r : undefined
+}
+
+/** Nur Werte vom Etikett oder selbst nachgetragene teilen (keine Schätzungen) */
+function mikroTeilen(m: Mikro | undefined): Record<string, number> | null {
+  if (!m) return null
+  const r: Record<string, number> = {}
+  for (const [k, x] of Object.entries(m)) if (x && (x[1] === 'n' || x[1] === 'e') && Number.isFinite(x[0])) r[k] = x[0]
+  return Object.keys(r).length ? r : null
+}
 
 function alsLm(p: ProduktZeile): Lebensmittel {
   return {
@@ -31,6 +61,7 @@ function alsLm(p: ProduktZeile): Lebensmittel {
     f100: p.f100 ?? undefined,
     kh100: p.kh100 ?? undefined,
     einheiten: Array.isArray(p.einheiten) ? p.einheiten.filter((u) => u && u.name && u.gramm > 0) : [],
+    mikro: mikroLesen(p.mikro),
     quelle: p.barcode ? 'scan' : 'eigen',
     genutzt: 0,
     zuletzt: 0,
@@ -48,20 +79,22 @@ export async function gemeinsameSuche(text: string): Promise<Lebensmittel[]> {
     .filter((w) => w.length > 0)
     .slice(0, 5)
   if (!woerter.length) return []
-  let q = sb.from('produkte').select(FELDER).limit(30)
-  for (const w of woerter) q = q.ilike('suchtext', `%${w}%`)
-  const { data, error } = await q
+  const { data, error } = await abfragen((felder) => {
+    let q = sb.from('produkte').select(felder).limit(30)
+    for (const w of woerter) q = q.ilike('suchtext', `%${w}%`)
+    return q
+  })
   if (error) throw error
-  return ((data ?? []) as ProduktZeile[]).map(alsLm)
+  return ((data ?? []) as unknown as ProduktZeile[]).map(alsLm)
 }
 
 /** Produkt zum Strichcode; null = nicht vorhanden oder nicht angemeldet */
 export async function gemeinsamPerCode(code: string): Promise<Lebensmittel | null> {
   const sb = await angemeldeterClient()
   if (!sb) return null
-  const { data, error } = await sb.from('produkte').select(FELDER).eq('barcode', code).maybeSingle()
+  const { data, error } = await abfragen((felder) => sb.from('produkte').select(felder).eq('barcode', code).maybeSingle())
   if (error) throw error
-  return data ? alsLm(data as ProduktZeile) : null
+  return data ? alsLm(data as unknown as ProduktZeile) : null
 }
 
 /** Soll dieses Lebensmittel in die gemeinsame Datenbank? */
@@ -92,6 +125,7 @@ export function produktTeilen(lm: Lebensmittel) {
           f100: r1(lm.f100),
           kh100: r1(lm.kh100),
           einheiten: lm.einheiten.slice(0, 20),
+          mikro: mikroTeilen(lm.mikro),
           lokale_id: lm.id,
         },
       })
