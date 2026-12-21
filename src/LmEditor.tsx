@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Blatt } from './Blatt'
-import { produktTeilen } from './produkte'
+import { produktTeilen } from './gemeinsam'
 import type { Einheit, Lebensmittel } from './types'
 import { fmt, zahl } from './util'
 
