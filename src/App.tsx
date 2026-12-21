@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Heute } from './Heute'
 import { Hinzufuegen } from './Hinzufuegen'
+import { PasswortNeu } from './Konto'
 import { Mehr } from './Mehr'
 import { MeineLebensmittel, Rezepte } from './Meine'
 import { adresseAufraeumen, codeAusAdresse } from './rezept'
 import { RezeptEmpfangen } from './RezeptTeilen'
+import { useSync } from './sync'
 import { Verlauf } from './Verlauf'
 import type { Mahlzeit } from './types'
 import { heute, mahlzeitJetzt } from './util'
@@ -23,6 +25,7 @@ export function App() {
   const [reiter, setReiter] = useState<Reiter>('heute')
   const [datum, setDatum] = useState(heute())
   const [hinzu, setHinzu] = useState<{ mahlzeit: Mahlzeit } | null>(null)
+  const { passwortNeu } = useSync()
   // Über einen Rezept-Link geöffnet? Dann zuerst das Rezept zeigen
   const [rezeptCode, setRezeptCode] = useState(codeAusAdresse)
 
@@ -31,6 +34,8 @@ export function App() {
     window.addEventListener('hashchange', neu)
     return () => window.removeEventListener('hashchange', neu)
   }, [])
+
+  if (passwortNeu) return <PasswortNeu />
 
   if (rezeptCode)
     return (

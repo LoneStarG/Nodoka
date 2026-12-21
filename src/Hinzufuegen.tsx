@@ -5,9 +5,11 @@ import { GERICHTE } from './gerichte'
 import { LmEditor } from './LmEditor'
 import { Menge } from './Menge'
 import { produktPerCode, produktSuche } from './off'
+import { gemeinsamPerCode, gemeinsameSuche } from './gemeinsam'
 import { produkteGeladen, produkteLaden, produkteSuche, produktOffline } from './produkte'
 import { Scanner } from './Scanner'
 import { eintragSpeichern, lmSpeichern, useDaten } from './store'
+import { useSync } from './sync'
 import { MAHLZEITEN } from './types'
 import type { Lebensmittel, Mahlzeit, Zutat } from './types'
 import { neueId, normal, passt, zahl } from './util'
@@ -83,6 +85,31 @@ export function Hinzufuegen(props: Props) {
     return blsSuche(s, new Set(eigene.map((x) => x.id)))
   }, [suche, eigene, blsBereit])
 
+  // Gemeinsame Produktdatenbank (nur mit Konto)
+  const konto = useSync().konto
+  const [gemeinsam, setGemeinsam] = useState<{ text: string; liste: Lebensmittel[] }>({ text: '', liste: [] })
+  useEffect(() => {
+    const s = suche.trim()
+    if (!konto || s.length < 2) return
+    let aktiv = true
+    const t = setTimeout(() => {
+      gemeinsameSuche(s).then(
+        (liste) => aktiv && setGemeinsam({ text: s, liste }),
+        () => {},
+      )
+    }, 350)
+    return () => {
+      aktiv = false
+      clearTimeout(t)
+    }
+  }, [suche, konto])
+  const geteilt = useMemo(() => {
+    if (!konto || gemeinsam.text !== suche.trim()) return []
+    const ids = new Set(eigene.map((x) => x.id))
+    const codes = new Set(eigene.map((x) => x.barcode).filter(Boolean))
+    return gemeinsam.liste.filter((x) => !ids.has(x.id) && !(x.barcode && codes.has(x.barcode)))
+  }, [gemeinsam, suche, eigene, konto])
+
   // Markenprodukte (Open Food Facts, offline) erst laden, wenn gesucht wird
   const [prodStatus, setProdStatus] = useState<'aus' | 'laedt' | 'bereit' | 'fehler'>(
     produkteGeladen() ? 'bereit' : 'aus',
@@ -120,14 +147,17 @@ export function Hinzufuegen(props: Props) {
     if (meins) return setGewaehlt(meins)
     setLaedt(true)
     try {
-      let lm: Lebensmittel | null
-      try {
-        lm = await produktPerCode(code)
-      } catch (e) {
-        // ohne Internet: in der Offline-Liste nachsehen
-        await produkteLaden().catch(() => {})
-        lm = produktOffline(code)
-        if (!lm) throw e
+      // zuerst in der gemeinsamen Datenbank (dort stehen auch Korrekturen)
+      let lm: Lebensmittel | null = await gemeinsamPerCode(code).catch(() => null)
+      if (!lm) {
+        try {
+          lm = await produktPerCode(code)
+        } catch (e) {
+          // ohne Internet: in der Offline-Liste nachsehen
+          await produkteLaden().catch(() => {})
+          lm = produktOffline(code)
+          if (!lm) throw e
+        }
       }
       if (!lm) {
         await produkteLaden().catch(() => {})
@@ -237,6 +267,17 @@ export function Hinzufuegen(props: Props) {
           <LmZeile key={lm.id} lm={lm} onClick={() => setGewaehlt(lm)} />
         ))}
       </div>
+
+      {geteilt.length > 0 && (
+        <>
+          <h3>Gemeinsame Datenbank</h3>
+          <div className="liste">
+            {geteilt.map((lm) => (
+              <LmZeile key={lm.id} lm={lm} onClick={() => setGewaehlt(lm)} />
+            ))}
+          </div>
+        </>
+      )}
 
       {bls.length > 0 && (
         <>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Blatt } from './Blatt'
+import { produktTeilen } from './gemeinsam'
 import type { Einheit, Lebensmittel } from './types'
 import { fmt, zahl } from './util'
 
@@ -18,6 +19,11 @@ function txt(n: number | undefined, stellen = 1): string {
 
 /** Lebensmittel anlegen/bearbeiten: kcal, Nährwerte und eigene Einheiten */
 export function LmEditor(props: Props) {
+  /** Speichern und – mit Konto – in die gemeinsame Produktdatenbank geben */
+  const fertig = (lm: Lebensmittel) => {
+    produktTeilen(lm)
+    props.onSpeichern(lm)
+  }
   const { lm } = props
   const ersteE = lm.einheiten[0]
   const [proPortion, setProPortion] = useState(Boolean(lm.nurPortion || (lm.proPortion && ersteE)))
@@ -68,7 +74,7 @@ export function LmEditor(props: Props) {
       const gr = zahl(pGramm)
       const pn = pName.trim() || 'Portion'
       if (gr > 0) {
-        props.onSpeichern({
+        fertig({
           ...gemeinsam,
           kcal100: (k / gr) * 100,
           einheiten: [{ name: pn, gramm: gr }, ...sauber.filter((u) => u.name !== pn)],
@@ -77,7 +83,7 @@ export function LmEditor(props: Props) {
         })
       } else {
         // Gewicht unbekannt → nur portionsweise eintragbar
-        props.onSpeichern({
+        fertig({
           ...gemeinsam,
           kcal100: k,
           e100: undefined,
@@ -96,7 +102,7 @@ export function LmEditor(props: Props) {
       const n = zahl(s)
       return n >= 0 ? n : undefined
     }
-    props.onSpeichern({
+    fertig({
       ...gemeinsam,
       kcal100: k,
       e100: opt(e),
