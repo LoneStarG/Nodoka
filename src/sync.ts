@@ -156,16 +156,33 @@ interface Stand {
   zuletzt: number | null
   /** Erstes Anmelden auf diesem Gerät: Daten des Geräts müssen noch ins Konto */
   uebernehmen?: boolean
+  /** Felder in Daten, die die App beim letzten Speichern kannte (fehlt bei älteren Versionen) */
+  felder?: string[]
+}
+
+/** Felder, die jede Version mit Konto kennt */
+const FELDER_ALT = ['version', 'lebensmittel', 'eintraege', 'gewichte', 'einstellungen', 'sport']
+
+/**
+ * Eine ältere Version verwirft Datensätze in Feldern, die sie nicht kennt, merkt sie sich
+ * aber als abgeholt. Kennt die App jetzt neue Felder, deshalb noch einmal von vorn abholen.
+ */
+function neueFelderNachholen(s: Stand): Stand {
+  const felder = Object.keys(holeDaten())
+  const alt = new Set(s.felder ?? FELDER_ALT)
+  if (felder.every((f) => alt.has(f))) return { ...s, felder }
+  const bekannt = Object.fromEntries(Object.entries(s.bekannt).filter(([k]) => alt.has(trennen(k)[0])))
+  return { ...s, felder, bekannt, cursor: null }
 }
 
 function standLaden(): Stand {
   try {
     const s = JSON.parse(localStorage.getItem(STAND_SCHLUESSEL) ?? 'null') as Stand | null
-    if (s && typeof s === 'object' && s.offen && s.bekannt) return s
+    if (s && typeof s === 'object' && s.offen && s.bekannt) return neueFelderNachholen(s)
   } catch {
     // neu anfangen
   }
-  return { user: null, cursor: null, bekannt: {}, offen: {}, zuletzt: null }
+  return { user: null, cursor: null, bekannt: {}, offen: {}, zuletzt: null, felder: Object.keys(holeDaten()) }
 }
 
 let stand = standLaden()
@@ -345,7 +362,7 @@ function kontoUebernehmen(session: Session) {
     // Lagen hier noch Daten eines anderen Kontos, gehören die nicht dazu
     if (stand.user) lokalLeeren()
     // Was schon auf dem Gerät ist, wird beim ersten Abgleich übernommen
-    stand = { user: id, cursor: null, bekannt: {}, offen: {}, zuletzt: null, uebernehmen: true }
+    stand = { user: id, cursor: null, bekannt: {}, offen: {}, zuletzt: null, uebernehmen: true, felder: Object.keys(holeDaten()) }
     standSpeichern()
   }
   infoSetzen({ konto: session.user.email ?? 'Konto', startet: false })
@@ -466,7 +483,7 @@ export async function abmelden(): Promise<string | null> {
   } catch (e) {
     return fehlerText(e)
   }
-  stand = { user: null, cursor: null, bekannt: {}, offen: {}, zuletzt: null }
+  stand = { user: null, cursor: null, bekannt: {}, offen: {}, zuletzt: null, felder: Object.keys(holeDaten()) }
   standSpeichern()
   lokalLeeren()
   infoSetzen({ konto: null, fehler: null })
@@ -483,7 +500,7 @@ export async function kontoLoeschen(): Promise<string | null> {
   } catch (e) {
     return fehlerText(e)
   }
-  stand = { user: null, cursor: null, bekannt: {}, offen: {}, zuletzt: null }
+  stand = { user: null, cursor: null, bekannt: {}, offen: {}, zuletzt: null, felder: Object.keys(holeDaten()) }
   standSpeichern()
   infoSetzen({ konto: null, fehler: null })
   return null
@@ -496,4 +513,4 @@ export async function angemeldeterClient(): Promise<SupabaseClient | null> {
 }
 
 // für Tests
-export const _intern = { datensaetze, unterschiede, einbauen }
+export const _intern = { datensaetze, unterschiede, einbauen, neueFelderNachholen }

@@ -134,6 +134,18 @@ export interface SportEintrag {
   zeit: number
 }
 
+/** Was bei einer Sporteinheit gemacht wurde, ohne Tag, Gewicht und kcal */
+export type SportEinheit = Omit<SportEintrag, 'id' | 'datum' | 'zeit' | 'kg' | 'kcal' | 'kcalGesamt' | 'details'>
+
+/** Favorit: wiederkehrende Sporteinheit. Die kcal werden beim Eintragen mit dem aktuellen Gewicht gerechnet. */
+export interface SportFavorit extends SportEinheit {
+  id: string
+  /** Gewicht beim Speichern, falls im Tagebuch und Profil keins steht */
+  kg?: number
+  genutzt: number
+  zuletzt: number
+}
+
 export interface Daten {
   version: 1
   lebensmittel: Lebensmittel[]
@@ -145,4 +157,6 @@ export interface Daten {
   sport: SportEintrag[]
   /** Favoriten-Gruppen (fehlt in Sicherungen vor Dezember 2026) */
   gruppen: Gruppe[]
+  /** Sport-Favoriten (fehlt in älteren Sicherungen) */
+  sportFavoriten: SportFavorit[]
 }

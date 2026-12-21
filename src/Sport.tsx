@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Blatt } from './Blatt'
-import { QUELLEN, RADTYPEN, SPORTARTEN, alterAus, sportBerechnen, type Radtyp, type SportArt } from './energie'
-import { gewichtFuer, sportLoeschen, sportSpeichern, useDaten } from './store'
-import type { SportEintrag } from './types'
+import { QUELLEN, RADTYPEN, SPORTARTEN, type Radtyp, type SportArt } from './energie'
+import { einheitBerechnen, favoritName, sportDetails, sportName } from './SportFavoriten'
+import { gewichtFuer, sportFavoritLoeschen, sportFavoritSpeichern, sportLoeschen, sportSpeichern, useDaten } from './store'
+import type { SportEintrag, SportFavorit } from './types'
 import { fmt, neueId, zahl } from './util'
 
 const t = (n?: number, stellen = 1) => (n === undefined ? '' : fmt(n, stellen))
@@ -12,31 +13,44 @@ const opt = (s: string) => {
 }
 
 /** Sport eintragen: kcal aus Strecke, Zeit, Watt oder Puls */
-export function Sport(props: { datum: string; bearbeite?: SportEintrag; onFertig: () => void }) {
+export function Sport(props: {
+  datum: string
+  bearbeite?: SportEintrag
+  /** Mit diesem Favoriten vorausfüllen */
+  favorit?: SportFavorit
+  /** Den Favoriten selbst ändern statt einzutragen */
+  favoritAendern?: boolean
+  onFavoritAendern?: () => void
+  onFertig: () => void
+}) {
   const daten = useDaten()
   const b = props.bearbeite
+  const fav = props.favorit
+  const nurFavorit = !!fav && !!props.favoritAendern
+  const v = b ?? fav
   const profil = daten.einstellungen.profil
-  const [art, setArt] = useState<SportArt>(b?.art ?? 'laufen')
-  const [minuten, setMinuten] = useState(t(b?.minuten, 0))
-  const [km, setKm] = useState(t(b?.km, 2))
-  const [hm, setHm] = useState(t(b?.hm, 0))
-  const [watt, setWatt] = useState(t(b?.watt, 0))
-  const [stufe, setStufe] = useState(b?.stufe ?? 0)
-  const [rad, setRad] = useState<Radtyp>(b?.rad ?? 'stadt')
-  const [puls, setPuls] = useState(t(b?.puls, 0))
-  const [uhr, setUhr] = useState(t(b?.uhrKcal, 0))
-  const startKg = b?.kg ?? gewichtFuer(daten, props.datum)
+  const [art, setArt] = useState<SportArt>(v?.art ?? 'laufen')
+  const [minuten, setMinuten] = useState(t(v?.minuten, 0))
+  const [km, setKm] = useState(t(v?.km, 2))
+  const [hm, setHm] = useState(t(v?.hm, 0))
+  const [watt, setWatt] = useState(t(v?.watt, 0))
+  const [stufe, setStufe] = useState(v?.stufe ?? 0)
+  const [rad, setRad] = useState<Radtyp>(v?.rad ?? 'stadt')
+  const [puls, setPuls] = useState(t(v?.puls, 0))
+  const [uhr, setUhr] = useState(t(v?.uhrKcal, 0))
+  const startKg = b?.kg ?? gewichtFuer(daten, props.datum) ?? fav?.kg
   const [kgText, setKgText] = useState(startKg ? fmt(startKg) : '')
+  const [merken, setMerken] = useState(false)
+  // null = noch nicht selbst geändert, dann gilt der Vorschlag
+  const [favText, setFavText] = useState<string | null>(fav?.name ?? null)
 
   const def = SPORTARTEN.find((s) => s.id === art) ?? SPORTARTEN[0]
   const kg = zahl(kgText)
   const min = zahl(minuten)
-  const alter = profil?.geburtsjahr ? alterAus(profil.geburtsjahr) : undefined
 
   const angaben = {
     art,
     minuten: min,
-    kg,
     km: def.eingabe === 'strecke' ? opt(km) : undefined,
     hm: def.eingabe === 'strecke' && art !== 'inline' ? opt(hm) : undefined,
     watt: def.eingabe === 'watt' ? opt(watt) : undefined,
@@ -45,39 +59,63 @@ export function Sport(props: { datum: string; bearbeite?: SportEintrag; onFertig
     puls: def.eingabe !== 'uhr' ? opt(puls) : undefined,
     uhrKcal: def.eingabe === 'uhr' ? opt(uhr) : undefined,
   }
-  const erg = sportBerechnen({ ...angaben, alter, geschlecht: profil?.geschlecht })
+  const erg = einheitBerechnen(daten, angaben, kg)
 
-  const details = () => {
-    const teile: string[] = []
-    if (angaben.km) teile.push(`${fmt(angaben.km, 2)} km in ${fmt(min, 0)} min`)
-    else teile.push(`${fmt(min, 0)} min`)
-    if (erg?.kmh) teile.push(`${fmt(erg.kmh, 1)} km/h`)
-    if (angaben.hm) teile.push(`${fmt(angaben.hm, 0)} hm`)
-    if (angaben.watt) teile.push(`${fmt(angaben.watt, 0)} W`)
-    if (def.stufen) teile.push(def.stufen[stufe]?.name ?? '')
-    if (art === 'rad') teile.push(RADTYPEN.find((r) => r.id === rad)?.name.split(',')[0] ?? '')
-    if (angaben.puls) teile.push(`Puls ${fmt(angaben.puls, 0)}`)
-    return teile.filter(Boolean).join(' · ')
-  }
+  const vorschlag = favoritName(angaben)
+  const favName = favText?.trim() || vorschlag
+  const geaendert =
+    !!fav && (Object.keys(angaben) as (keyof typeof angaben)[]).some((k) => (angaben[k] ?? 0) !== (fav[k] ?? 0))
 
   const speichern = () => {
     if (!erg) return
+    const jetzt = Date.now()
+    const alsFavorit = (id: string, name: string, genutzt: number) =>
+      sportFavoritSpeichern({ ...angaben, id, name, kg, genutzt, zuletzt: jetzt })
+
+    if (nurFavorit) {
+      alsFavorit(fav.id, favName, fav.genutzt)
+      return props.onFertig()
+    }
+    // Eigener Name aus einem Favoriten bleibt, solange die Sportart gleich ist
+    const name = !fav && merken ? favName : v?.art === art ? v.name : sportName(art)
     sportSpeichern({
+      ...angaben,
       id: b?.id ?? neueId(),
       datum: b?.datum ?? props.datum,
-      name: def.name.split(' (')[0],
-      ...angaben,
+      name,
       kg,
       kcal: Math.round(erg.netto),
       kcalGesamt: Math.round(erg.gesamt),
-      details: details(),
-      zeit: b?.zeit ?? Date.now(),
+      details: sportDetails({ ...angaben, name }, erg.kmh),
+      zeit: b?.zeit ?? jetzt,
     })
+    if (fav) {
+      if (merken && geaendert) alsFavorit(fav.id, fav.name, fav.genutzt + 1)
+      else sportFavoritSpeichern({ ...fav, genutzt: fav.genutzt + 1, zuletzt: jetzt })
+    } else if (merken) alsFavorit(neueId(), favName, 1)
     props.onFertig()
   }
 
+  const nameFeld = (
+    <label className="feld">
+      <span>Name des Favoriten</span>
+      <input value={favText ?? vorschlag} onChange={(e) => setFavText(e.target.value)} placeholder="z. B. Weg zur Arbeit" />
+    </label>
+  )
+
   return (
-    <Blatt titel={b ? 'Sport ändern' : 'Sport eintragen'} onZurueck={props.onFertig}>
+    <Blatt 
+      titel={nurFavorit ? 'Favorit bearbeiten' : b ? 'Sport ändern' : (fav?.name ?? 'Sport eintragen')}
+      onZurueck={props.onFertig}
+      aktion={
+        fav && !nurFavorit ? (
+          <button className="text-knopf" onClick={props.onFavoritAendern}>
+            Bearbeiten
+          </button>
+        ) : undefined
+      }
+    >
+      {nurFavorit && nameFeld}
       <label className="feld">
         <span>Sportart</span>
         <select
@@ -157,10 +195,12 @@ export function Sport(props: { datum: string; bearbeite?: SportEintrag; onFertig
             <input inputMode="numeric" value={puls} onChange={(e) => setPuls(e.target.value)} placeholder="–" />
           </label>
         )}
-        <label className="feld">
-          <span>Dein Gewicht (kg)</span>
-          <input inputMode="decimal" value={kgText} onChange={(e) => setKgText(e.target.value)} />
-        </label>
+        {!(nurFavorit && startKg) && (
+          <label className="feld">
+            <span>Dein Gewicht (kg)</span>
+            <input inputMode="decimal" value={kgText} onChange={(e) => setKgText(e.target.value)} />
+          </label>
+        )}
       </div>
       {opt(puls) !== undefined && (!profil?.geburtsjahr || !profil.geschlecht) && (
         <p className="hinweis">Für die Puls-Formel braucht die App Geschlecht und Geburtsjahr aus dem Bedarfsrechner (Reiter „Konto").</p>
@@ -206,9 +246,37 @@ export function Sport(props: { datum: string; bearbeite?: SportEintrag; onFertig
         </p>
       )}
 
+      {nurFavorit && <p className="hinweis">Beim Eintragen rechnet die App immer mit deinem aktuellen Gewicht.</p>}
+      {!fav && (
+        <label className="haken">
+          <input type="checkbox" checked={merken} onChange={(e) => setMerken(e.target.checked)} />
+          ☆ Als Favorit merken (nächstes Mal mit einem Tipp eintragen)
+        </label>
+      )}
+      {!fav && merken && nameFeld}
+      {geaendert && !nurFavorit && (
+        <label className="haken">
+          <input type="checkbox" checked={merken} onChange={(e) => setMerken(e.target.checked)} />
+          Änderungen auch im Favoriten speichern (sonst nur für heute)
+        </label>
+      )}
+
       <button className="knopf gross" disabled={!erg} onClick={speichern}>
-        {b ? 'Speichern' : 'Eintragen'}
+        {b || nurFavorit ? 'Speichern' : 'Eintragen'}
       </button>
+      {nurFavorit && (
+        <button
+          className="knopf gefahr"
+          onClick={() => {
+            if (confirm(`Favorit „${fav.name}" löschen? Bereits eingetragener Sport bleibt erhalten.`)) {
+              sportFavoritLoeschen(fav.id)
+              props.onFertig()
+            }
+          }}
+        >
+          Favorit löschen
+        </button>
+      )}
       {b && (
         <button
           className="knopf gefahr"

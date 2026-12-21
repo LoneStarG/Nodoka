@@ -1285,6 +1285,25 @@ details summary {
   font-size: 0.9rem;
 }
 
+/* ── Sport-Favoriten in der Sport-Karte ── */
+.s-favoriten .zeile-text {
+  padding-left: 0;
+}
+
+.s-favoriten .zeile.mit-knopf {
+  padding-right: 0;
+}
+
+.s-meldung {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0;
+  color: var(--gruen-dunkel);
+  font-size: 0.9rem;
+}
+
 /* ── Konto-Tab: Menü mit Unterseiten ── */
 .menue-zeile {
   display: flex;
