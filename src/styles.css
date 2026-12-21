@@ -53,7 +53,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -72,7 +73,8 @@ button:disabled {
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   min-width: 0;
   padding: 12px;
@@ -83,6 +85,7 @@ select {
 
 input:focus,
 select:focus,
+textarea:focus,
 button:focus-visible {
   outline: 2px solid var(--gruen);
   outline-offset: 1px;
@@ -1010,4 +1013,17 @@ h4 {
 
 details summary {
   cursor: pointer;
+
+/* ── Rezept teilen ── */
+.link-feld {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  font-size: 0.8rem;
+  word-break: break-all;
+  margin: 8px 0;
+}
+
+.rezept-titel {
+  margin: 4px 0 12px;
 }

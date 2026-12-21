@@ -4,7 +4,9 @@ import { Hinzufuegen, leeresLm } from './Hinzufuegen'
 import { LmEditor } from './LmEditor'
 import { lmLoeschen, lmSpeichern, useDaten } from './store'
 import type { Lebensmittel, Zutat } from './types'
-import { fmt, heute, neueId, passt, zahl } from './util'
+import { rezeptAlsLm, rezeptSummen } from './rezept'
+import { RezeptEinfuegen, RezeptEmpfangen, TeilenKnopf } from './RezeptTeilen'
+import { fmt, heute, passt, zahl } from './util'
 
 /** Reiter „Lebensmittel": alles, was schon einmal eingetragen oder angelegt wurde */
 export function MeineLebensmittel() {
@@ -61,23 +63,13 @@ export function MeineLebensmittel() {
   )
 }
 
-function rezeptSummen(zutaten: Zutat[]) {
-  const s = { gramm: 0, kcal: 0, e: 0, f: 0, kh: 0 }
-  for (const z of zutaten) {
-    s.gramm += z.gramm
-    s.kcal += (z.gramm * z.kcal100) / 100
-    s.e += (z.gramm * (z.e100 ?? 0)) / 100
-    s.f += (z.gramm * (z.f100 ?? 0)) / 100
-    s.kh += (z.gramm * (z.kh100 ?? 0)) / 100
-  }
-  return s
-}
-
 /** Reiter „Rezepte" */
 export function Rezepte() {
   const daten = useDaten()
   const [offen, setOffen] = useState<{ lm: Lebensmittel; neu: boolean } | null>(null)
+  const [code, setCode] = useState<string | null>(null)
 
+  if (code) return <RezeptEmpfangen code={code} onFertig={() => setCode(null)} />
   if (offen) return <RezeptEditor lm={offen.lm} neu={offen.neu} onZurueck={() => setOffen(null)} />
 
   const liste = daten.lebensmittel.filter((x) => x.quelle === 'rezept').sort((a, b) => a.name.localeCompare(b.name, 'de'))
@@ -93,10 +85,12 @@ export function Rezepte() {
       >
         + Neues Rezept
       </button>
+      <RezeptEinfuegen onCode={setCode} />
       {!liste.length && (
         <p className="hinweis">
           Lege ein Rezept mit seinen Zutaten an. Die App rechnet die kcal pro Portion aus, und du findest das Rezept
-          danach beim Hinzufügen über die Suche.
+          danach beim Hinzufügen über die Suche. Über „Rezept teilen" kannst du es per Link an ein anderes Handy
+          schicken.
         </p>
       )}
       <div className="liste">
@@ -137,24 +131,7 @@ function RezeptEditor(props: { lm: Lebensmittel; neu: boolean; onZurueck: () => 
     if (!name.trim()) return setFehler('Bitte einen Namen eingeben.')
     if (!(portionen > 0)) return setFehler('Bitte die Anzahl der Portionen eingeben.')
     if (!zutaten.length || !(s.gramm > 0)) return setFehler('Bitte mindestens eine Zutat hinzufügen.')
-    // Nährwerte nur angeben, wenn mindestens eine Zutat welche hat
-    const hatMakros = zutaten.some((z) => z.e100 !== undefined || z.f100 !== undefined || z.kh100 !== undefined)
-    const pro100 = (wert: number) => (hatMakros ? Math.round((wert / s.gramm) * 1000) / 10 : undefined)
-    lmSpeichern({
-      ...lm,
-      id: lm.id || neueId(),
-      name: name.trim(),
-      basis: 'g',
-      kcal100: (s.kcal / s.gramm) * 100,
-      e100: pro100(s.e),
-      f100: pro100(s.f),
-      kh100: pro100(s.kh),
-      einheiten: [{ name: 'Portion', gramm: Math.round((s.gramm / portionen) * 10) / 10 }],
-      quelle: 'rezept',
-      proPortion: false,
-      rezept: { portionen, zutaten },
-      letzteMenge: undefined,
-    })
+    lmSpeichern(rezeptAlsLm(lm, name, portionen, zutaten))
     props.onZurueck()
   }
 
@@ -209,6 +186,7 @@ function RezeptEditor(props: { lm: Lebensmittel; neu: boolean; onZurueck: () => 
       <button className="knopf gross" onClick={speichern}>
         Rezept speichern
       </button>
+      {!props.neu && <TeilenKnopf lm={lm} />}
       {!props.neu && (
         <button
           className="knopf gefahr"
