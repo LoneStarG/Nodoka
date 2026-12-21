@@ -13,6 +13,19 @@ export default defineConfig({
       workbox: {
         // bls.json mit einpacken, damit die Suche auch offline geht
         globPatterns: ['**/*.{js,css,html,png,svg,json}'],
+        // Die große Produktliste (Open Food Facts) erst beim ersten Suchen laden
+        // und dann behalten; eine neue Fassung hat eine andere ?v=-Angabe.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.endsWith('/produkte.txt'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'produkte',
+              expiration: { maxEntries: 1 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
       manifest: {
         name: 'Kcal-Tracker',

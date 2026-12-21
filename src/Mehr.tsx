@@ -1,3 +1,4 @@
+import { PRODUKTE_STAND } from './produkte'
 import { useRef, useState } from 'react'
 import { Bedarf } from './Bedarf'
 import { exportText, importText, useDaten, zielSetzen } from './store'
@@ -117,7 +118,7 @@ export function Mehr() {
       </section>
 
       <p className="fuss">
-        Produktdaten beim Scannen und bei der Online-Suche: Open Food Facts (openfoodfacts.org), Lizenz ODbL. Nährwertdatenbank: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0,
+        Produktdaten beim Scannen, in der Produktliste und bei der Online-Suche: Open Food Facts (openfoodfacts.org), Lizenz ODbL, Datenstand {PRODUKTE_STAND}. Nährwertdatenbank: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0,
         Lizenz CC BY 4.0, blsdb.de. Die Werte
         der eingebauten Gerichte-Liste sind Durchschnittswerte. Bedarf und Sport: Formeln nach Mifflin-St Jeor, Harris-Benedict,
         Müller, Katch-McArdle, FAO/WHO/UNU 2004, ACSM, Keytel und dem Compendium of Physical Activities 2024 (Quellen beim
