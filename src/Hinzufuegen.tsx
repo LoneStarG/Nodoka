@@ -52,6 +52,7 @@ export function Hinzufuegen(props: Props) {
   const [gruppe, setGruppe] = useState<Gruppe | null>(null)
   const [neueGruppe, setNeueGruppe] = useState<Gruppe | null>(null)
   const eintrag = props.modus === 'eintrag'
+  const [ansicht, setAnsicht] = useState<'favoriten' | 'rezepte' | null>(null)
 
   const eigene = daten.lebensmittel
   /** Eigene Fassung bevorzugen (dort stehen die eigenen Einheiten) */
@@ -258,6 +259,57 @@ export function Hinzufuegen(props: Props) {
 
   if (schnell) return <Schnell datum={props.datum} mahlzeit={props.mahlzeit} onZurueck={() => setSchnell(false)} onFertig={props.onZurueck} />
 
+  const neuerFavorit = () =>
+    setNeueGruppe({ id: neueId(), name: '', mahlzeit: props.mahlzeit, teile: [], genutzt: 0, zuletzt: Date.now() })
+
+  if (ansicht === 'favoriten')
+    return (
+      <Blatt titel="★ Favoriten" onZurueck={() => setAnsicht(null)}>
+        {!daten.gruppen.length && (
+          <p className="hinweis">
+            Isst du oft dasselbe, z. B. ein Frühstück mit Brot, Aufstrich und O-Saft? Trag es einmal ein und tippe dann
+            im Tagebuch bei der Mahlzeit auf „☆ Als Favorit speichern". Oder stell ihn hier selbst zusammen.
+          </p>
+        )}
+        <div className="liste">
+          {[...daten.gruppen]
+            .sort((a, b) => b.zuletzt - a.zuletzt)
+            .map((g) => (
+              <GruppenZeile key={g.id} gruppe={g} onClick={() => setGruppe(g)} />
+            ))}
+        </div>
+        <button className="knopf zweit" onClick={neuerFavorit}>
+          + Neuen Favoriten zusammenstellen
+        </button>
+      </Blatt>
+    )
+
+  if (ansicht === 'rezepte')
+    return (
+      <Blatt titel="♨ Rezepte" onZurueck={() => setAnsicht(null)}>
+        {!rezepte.length && (
+          <p className="hinweis">
+            Noch keine Rezepte. Lege sie im Reiter „Rezepte" unten an, dann kannst du hier mit „+ 1 Portion" direkt
+            eintragen.
+          </p>
+        )}
+        {rezepte.length > 0 && <p className="hinweis">„+ 1 Portion" trägt sofort ein. Für eine andere Menge den Namen antippen.</p>}
+        <div className="liste">
+          {rezepte.map((lm) => (
+            <RezeptZeile
+              key={lm.id}
+              lm={lm}
+              onClick={() => setGewaehlt(lm)}
+              onPortion={() => {
+                portionEintragen(lm, props.datum, props.mahlzeit)
+                props.onZurueck()
+              }}
+            />
+          ))}
+        </div>
+      </Blatt>
+    )
+
   const s = suche.trim()
 
   return (
@@ -298,51 +350,28 @@ export function Hinzufuegen(props: Props) {
           Neu anlegen
         </button>
       </div>
+      {eintrag && (
+        <div className="schnellwahl">
+          <button className="kachel" onClick={() => setAnsicht('favoriten')}>
+            <span className="kachel-bild">★</span>
+            Favoriten{daten.gruppen.length ? ` (${daten.gruppen.length})` : ''}
+          </button>
+          <button className="kachel" onClick={() => setAnsicht('rezepte')}>
+            <span className="kachel-bild">♨</span>
+            Rezepte{rezepte.length ? ` (${rezepte.length})` : ''}
+          </button>
+        </div>
+      )}
 
       {laedt && <p className="hinweis">Lädt …</p>}
       {fehler && <p className="fehler">{fehler}</p>}
 
-      {eintrag && (gruppen.length > 0 || !s) && (
+      {eintrag && s && gruppen.length > 0 && (
         <>
           <h3>Favoriten</h3>
-          {!s && !gruppen.length && (
-            <p className="hinweis">
-              Isst du oft dasselbe, z. B. ein Frühstück mit Brot, Aufstrich und O-Saft? Trag es einmal ein und tippe
-              dann im Tagebuch bei der Mahlzeit auf „☆ Als Favorit speichern". Danach reicht hier ein Tipp.
-            </p>
-          )}
           <div className="liste">
             {gruppen.map((g) => (
               <GruppenZeile key={g.id} gruppe={g} onClick={() => setGruppe(g)} />
-            ))}
-          </div>
-          {!s && (
-            <button
-              className="text-knopf"
-              onClick={() =>
-                setNeueGruppe({ id: neueId(), name: '', mahlzeit: props.mahlzeit, teile: [], genutzt: 0, zuletzt: Date.now() })
-              }
-            >
-              + Neuen Favoriten zusammenstellen
-            </button>
-          )}
-        </>
-      )}
-
-      {eintrag && !s && rezepte.length > 0 && (
-        <>
-          <h3>Meine Rezepte</h3>
-          <div className="liste">
-            {rezepte.map((lm) => (
-              <RezeptZeile
-                key={lm.id}
-                lm={lm}
-                onClick={() => setGewaehlt(lm)}
-                onPortion={() => {
-                  portionEintragen(lm, props.datum, props.mahlzeit)
-                  props.onZurueck()
-                }}
-              />
             ))}
           </div>
         </>

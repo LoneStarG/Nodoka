@@ -97,7 +97,7 @@ export function Rezepte(props: { datum: string }) {
       {!liste.length && (
         <p className="hinweis">
           Lege ein Rezept mit seinen Zutaten an. Die App rechnet die kcal pro Portion aus, und du findest das Rezept
-          danach beim Hinzufügen ganz oben. Mit „+ 1 Portion" trägst du es mit einem Tipp ins Tagebuch ein. Über „Rezept teilen" kannst du es per Link an ein anderes Handy
+          danach beim Hinzufügen unter „♨ Rezepte". Mit „+ 1 Portion" trägst du es mit einem Tipp ins Tagebuch ein. Über „Rezept teilen" kannst du es per Link an ein anderes Handy
           schicken.
         </p>
       )}
