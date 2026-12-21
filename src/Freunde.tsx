@@ -16,12 +16,10 @@ import {
   meinProfil,
   mitteilungLoeschen,
   posteingang,
-  useUngelesen,
 } from './freunde'
 import type { Freigabe, Freund, FreundDaten, MeinProfil, Mitteilung } from './freunde'
 import { RezeptEmpfangen } from './RezeptTeilen'
 import { useDaten } from './store'
-import { backendAktiv, useSync } from './sync'
 import { MAHLZEITEN } from './types'
 import { alsDatum, fmt, heute, tagVerschieben } from './util'
 
@@ -45,31 +43,6 @@ function wann(iso: string): string {
   if (min < 60) return `vor ${min} min`
   if (min < 24 * 60) return `vor ${Math.round(min / 60)} h`
   return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })
-}
-
-/** Karte im Reiter „Mehr“ */
-export function FreundeKarte(props: { onOeffnen: () => void }) {
-  const konto = useSync().konto
-  const neu = useUngelesen()
-  if (!backendAktiv) return null
-  return (
-    <section className="karte">
-      <h3>Freunde</h3>
-      {konto ? (
-        <>
-          <p className="hinweis">
-            Füge Freunde hinzu, schick ihnen Rezepte und entscheide pro Freund, was sie von dir sehen dürfen.
-          </p>
-          <button className="knopf zweit mit-zaehler" onClick={props.onOeffnen}>
-            Freunde &amp; Mitteilungen
-            {neu > 0 && <span className="zaehler">{neu > 99 ? '99+' : neu}</span>}
-          </button>
-        </>
-      ) : (
-        <p className="hinweis">Mit einem Konto (unten) kannst du Freunde hinzufügen und dir gegenseitig Rezepte schicken.</p>
-      )}
-    </section>
-  )
 }
 
 /** Hauptseite „Freunde“ */
@@ -136,7 +109,7 @@ export function Freunde(props: { onZurueck: () => void }) {
   const hinweise = post.filter((m) => m.art !== 'anfrage')
 
   return (
-    <Blatt titel="Freunde" onZurueck={props.onZurueck}>
+    <Blatt titel="Freunde & Mitteilungen" onZurueck={props.onZurueck}>
       {fehler && <p className="fehler">{fehler}</p>}
       {laedt && <p className="hinweis mitte">Lädt …</p>}
 

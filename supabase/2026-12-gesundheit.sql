@@ -1,6 +1,8 @@
 -- Kcal-Tracker: Erweiterung für den Gesundheits-Tab (Dezember 2026)
 -- Einmal im Supabase-Dashboard unter "SQL Editor" einfügen und "Run" drücken.
--- Darf mehrfach laufen. Ist auch in schema.sql enthalten (für neue Projekte).
+-- Danach immer 2026-12-vorschlaege.sql ausführen: Die ersetzt produkt_teilen() von hier
+-- durch die Fassung, bei der neue Produkte erst geprüft werden.
+-- Darf mehrfach laufen. Die Spalte ist auch in schema.sql enthalten (für neue Projekte).
 --
 -- Neu: Spalte produkte.mikro mit Nährstoffen vom Etikett (pro 100 g/ml), z. B.
 -- {"MG": 10.8, "CA": 34.8}. Wer ein Produkt anlegt, kann alles ändern; alle anderen

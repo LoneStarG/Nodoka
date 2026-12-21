@@ -1,69 +1,13 @@
 import { useState } from 'react'
-import { Blatt, LmZeile } from './Blatt'
+import { Blatt } from './Blatt'
 import { portionEintragen, RezeptZeile } from './Favoriten'
 import { Hinzufuegen, leeresLm } from './Hinzufuegen'
-import { LmEditor } from './LmEditor'
 import { lmLoeschen, lmSpeichern, useDaten } from './store'
 import type { Lebensmittel, Zutat } from './types'
 import { rezeptAlsLm, rezeptSummen } from './rezept'
 import { RezeptEinfuegen, RezeptEmpfangen, TeilenKnopf } from './RezeptTeilen'
-import { datumAnzeige, fmt, heute, mahlzeitJetzt, passt, zahl } from './util'
+import { datumAnzeige, fmt, heute, mahlzeitJetzt, zahl } from './util'
 import { MAHLZEITEN } from './types'
-
-/** Reiter „Lebensmittel": alles, was schon einmal eingetragen oder angelegt wurde */
-export function MeineLebensmittel() {
-  const daten = useDaten()
-  const [suche, setSuche] = useState('')
-  const [offen, setOffen] = useState<{ lm: Lebensmittel; neu: boolean } | null>(null)
-
-  if (offen)
-    return (
-      <LmEditor
-        lm={offen.lm}
-        titel={offen.neu ? 'Neues Lebensmittel' : 'Lebensmittel bearbeiten'}
-        onZurueck={() => setOffen(null)}
-        onSpeichern={(lm) => {
-          lmSpeichern(lm)
-          setOffen(null)
-        }}
-        onLoeschen={
-          offen.neu
-            ? undefined
-            : () => {
-                if (confirm(`„${offen.lm.name}" löschen? Bereits eingetragene Tage bleiben erhalten.`)) {
-                  lmLoeschen(offen.lm.id)
-                  setOffen(null)
-                }
-              }
-        }
-      />
-    )
-
-  const liste = daten.lebensmittel
-    .filter((x) => x.quelle !== 'rezept' && (!suche.trim() || passt(`${x.name} ${x.marke ?? ''}`, suche)))
-    .sort((a, b) => a.name.localeCompare(b.name, 'de'))
-
-  return (
-    <div className="seite">
-      <h1>Meine Lebensmittel</h1>
-      <input className="suche" type="search" placeholder="Filtern" value={suche} onChange={(e) => setSuche(e.target.value)} />
-      <button className="knopf zweit" onClick={() => setOffen({ lm: leeresLm(), neu: true })}>
-        + Neues Lebensmittel
-      </button>
-      {!liste.length && (
-        <p className="hinweis">
-          Hier landet alles, was du einmal gescannt, gesucht oder selbst angelegt hast. Tippe einen Eintrag an, um kcal
-          oder Einheiten (z. B. „Scheibe" = 12 g) zu ändern.
-        </p>
-      )}
-      <div className="liste">
-        {liste.map((lm) => (
-          <LmZeile key={lm.id} lm={lm} onClick={() => setOffen({ lm, neu: false })} />
-        ))}
-      </div>
-    </div>
-  )
-}
 
 /** Reiter „Rezepte" */
 export function Rezepte(props: { datum: string }) {

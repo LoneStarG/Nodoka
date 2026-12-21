@@ -35,6 +35,16 @@ export function datumAnzeige(s: string): string {
   return alsDatum(s).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' })
 }
 
+/** Text als Datei herunterladen */
+export function dateiSpeichern(name: string, inhalt: string) {
+  const url = URL.createObjectURL(new Blob([inhalt], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+}
+
 /** Zahl aus Eingabe lesen, Komma erlaubt. Ungültig → NaN */
 export function zahl(s: string): number {
   const t = s.trim().replace(',', '.')

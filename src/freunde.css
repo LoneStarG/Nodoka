@@ -186,9 +186,3 @@
   letter-spacing: 0.04em;
   margin-top: 6px;
 }
-
-.mit-zaehler {
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-}

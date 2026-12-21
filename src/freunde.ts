@@ -75,7 +75,7 @@ function text(e: unknown): string {
 
 async function rufen<T>(fn: string, args?: Record<string, unknown>): Promise<Antwort<T>> {
   const sb = await angemeldeterClient()
-  if (!sb) return { ok: false, fehler: 'Bitte melde dich zuerst unter „Mehr“ → „Konto“ an.' }
+  if (!sb) return { ok: false, fehler: 'Bitte melde dich zuerst im Reiter „Konto“ an.' }
   try {
     const { data, error } = await sb.rpc(fn, args)
     if (error) return { ok: false, fehler: text(error) }
@@ -115,7 +115,7 @@ async function nachher<T>(p: Promise<Antwort<T>>): Promise<Antwort<T>> {
 }
 
 // ---------------------------------------------------------------------------
-// Zähler für ungelesene Mitteilungen (Badge am Reiter „Mehr“)
+// Zähler für ungelesene Mitteilungen (Badge am Reiter „Konto“)
 // ---------------------------------------------------------------------------
 
 let zaehler = 0

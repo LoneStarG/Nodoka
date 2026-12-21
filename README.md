@@ -11,9 +11,10 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Schnelleintrag (nur Name und kcal)
 - Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet
 - Gewicht pro Tag eintragen; Reiter „Verlauf" mit Gewichts- und kcal-Diagramm samt Statistiken über 7, 30 oder 90 Tage
-- Bedarfsrechner, Sicherung herunterladen und einspielen
+- Reiter „Konto": anmelden, danach ein Menü mit Freunden & Mitteilungen, Bedarf & Tagesziel, eigenen Lebensmitteln, Sicherung und Konto-Verwaltung (ohne Konto weiter nutzbar)
+- Bedarfsrechner, Sicherung herunterladen und einspielen (alles oder nur die eigenen Lebensmittel)
 - Konto (E-Mail + Passwort): Abgleich von Tagebuch, Gewicht, Rezepten, eigenen Lebensmitteln und Einstellungen zwischen Geräten; beim ersten Anmelden werden die Daten des Geräts übernommen
-- Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, finden alle anderen Konten bei Suche und Scan
+- Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, wird zuerst nur ein Vorschlag. Erst nach Prüfung durch die Verwaltung (Konto → „Neue Lebensmittel prüfen") finden es alle anderen bei Suche und Scan
 - Reiter „Gesundheit": Ernährungs-Feedback im Wochenschnitt zu Ballaststoffen, Mineralstoffen, Vitaminen und Omega-3 (Referenzwerte DGE/ÖGE 2025), mit Spanne („realistisch 70–120 %“), Erfassungsgrad, Liste „Nicht mitgerechnet“, Nachtragen vom Etikett (z. B. Mineralwasser) und Lebensmittel-Ideen. Täglich zeigt das Tagebuch nur kcal und die Aufteilung auf Eiweiß, Fett und Kohlenhydrate. Ausblendbar. Keine Diagnose.
 
 ## Entwickeln
@@ -30,23 +31,24 @@ npm run dev
 - `src/store.ts` – Datenspeicher (localStorage). Nur hierüber wird auf Daten zugegriffen.
 - `src/sync.ts` – Konto und Abgleich mit Supabase. Jeder Datensatz (Eintrag, Lebensmittel, Gewicht eines Tages, Einstellungen …) ist eine Zeile in der Tabelle `daten`; die neueste Änderung gewinnt. Neue Felder in `Daten` werden automatisch mit abgeglichen (Listen mit `id` je Element, sonst als Ganzes).
 - `src/gemeinsam.ts` – gemeinsame Produktdatenbank (Supabase-Tabelle `produkte`, nur mit Konto)
+- `supabase/2026-12-vorschlaege.sql`, `src/Vorschlaege.tsx` – Vorschläge für die gemeinsame Datenbank und ihre Prüfung
 - `supabase/schema.sql` – Tabellen, Zugriffsregeln (Row Level Security) und Funktionen
 - `src/freunde.ts`, `src/Freunde.tsx`, `supabase/freunde.sql` – Freunde (per Benutzername oder Freundescode), Rezepte an Freunde schicken, Mitteilungen mit Zähler und Freigaben pro Freund (Gewicht, Abnahme-Verlauf, Tagebuch; Standard aus). Freigegebene Daten liest der Server bei jedem Abruf frisch, nach Prüfung von Freundschaft und Freigabe.
-- `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql`)
+- `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql` und `vorschlaege_test.sql`)
 - `src/off.ts` – Anbindung an Open Food Facts
 - `src/produkte.ts` + `public/produkte.txt` – Markenprodukte aus dem Datenexport von Open Food Facts (Lizenz [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), nur Produkte aus DE/AT mit stimmigen Nährwerten, sortiert nach Beliebtheit. Wird erst beim ersten Suchen geladen (ca. 7 MB komprimiert) und dann offline vorgehalten. Neu erzeugen mit `tools/produkte_bauen.py` (Anleitung in der Datei), danach `PRODUKTE_STAND` anpassen.
 - `src/gerichte.ts` – eingebaute Liste mit Durchschnittswerten
 - `src/bls.ts` + `public/bls.json` – Bundeslebensmittelschlüssel (BLS) 4.0 mit 7.140 Lebensmitteln und Gerichten (Name, kcal, Eiweiß, Fett, Kohlenhydrate je 100 g). Quelle: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), heruntergeladen von https://blsdb.de/download
 - `public/bls-mikro.json` – 23 Mikronährstoffe je BLS-Lebensmittel samt Herkunft (gemessen/berechnet oder übernommen), erzeugt mit `tools/bls_bauen.py` aus `BLS_4_0_Daten_2025_DE.xlsx` (gleiche Quelle und Lizenz wie oben)
 - Gesundheits-Tab: `src/naehrstoffe.ts` (Nährstoffe, Referenzwerte), `src/mikro.ts` (Werte je Lebensmittel, Herkunft und Spanne), `src/offwerte.ts` (Werte und Kategorien von Open Food Facts), `src/kategorien.ts` (Zuordnung Open-Food-Facts-Kategorie bzw. Listen-Gericht → BLS, erzeugt mit `tools/kategorien/bauen.py` aus `tools/kategorien/zuordnung.txt`), `src/auswertung.ts` (Wochenbericht), `src/tipps.ts`, `src/Gesundheit.tsx`, `src/Nachtragen.tsx`. Hintergrund: `docs/naehrstoffe.md`
-- `src/Heute.tsx`, `Hinzufuegen.tsx`, `Menge.tsx`, `Scanner.tsx`, `LmEditor.tsx`, `Meine.tsx`, `Mehr.tsx` – Oberfläche
+- `src/Heute.tsx`, `Hinzufuegen.tsx`, `Menge.tsx`, `Scanner.tsx`, `LmEditor.tsx`, `Meine.tsx` (Rezepte), `KontoTab.tsx`, `EigeneLebensmittel.tsx` – Oberfläche
 
 ## Backend (Supabase) einrichten
 
 Ohne Einträge in `.env` läuft die App wie früher nur lokal. So kommt das Konto dazu:
 
 1. Auf [supabase.com](https://supabase.com/dashboard) ein Projekt anlegen (Region Central EU / Frankfurt).
-2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`. Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
+2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql` und zuletzt `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt). Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
 3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/kcal-tracker/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links).
 4. Unter **Project Settings → API Keys** die Project URL und den **Publishable key** (`sb_publishable_…`, bei älteren Projekten `anon`) in `.env` eintragen. Diese beiden sind öffentlich und dürfen ins Repository. Den Secret- bzw. `service_role`-Schlüssel niemals eintragen.
 

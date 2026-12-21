@@ -163,7 +163,7 @@ export function Sport(props: { datum: string; bearbeite?: SportEintrag; onFertig
         </label>
       </div>
       {opt(puls) !== undefined && (!profil?.geburtsjahr || !profil.geschlecht) && (
-        <p className="hinweis">Für die Puls-Formel braucht die App Geschlecht und Geburtsjahr aus dem Bedarfsrechner (Reiter „Mehr").</p>
+        <p className="hinweis">Für die Puls-Formel braucht die App Geschlecht und Geburtsjahr aus dem Bedarfsrechner (Reiter „Konto").</p>
       )}
 
       {erg ? (
