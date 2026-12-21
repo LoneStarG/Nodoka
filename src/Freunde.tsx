@@ -263,14 +263,14 @@ function NameWaehlen(props: { onFertig: (p: MeinProfil) => void }) {
     <section className="karte">
       <h3>Benutzername wählen</h3>
       <p className="hinweis">
-        Unter diesem Namen finden dich deine Freunde, und sie sehen ihn statt deiner E-Mail-Adresse. 3 bis 20 Zeichen:
-        Kleinbuchstaben, Ziffern, Punkt oder Unterstrich.
+        Unter diesem Namen finden dich deine Freunde, und sie sehen ihn statt deiner E-Mail-Adresse. 3 bis 20 Zeichen,
+        groß und klein, auch mit Ziffern und Sonderzeichen wie . _ - ! (keine Leerzeichen oder Emojis).
       </p>
       <div className="reihe">
         <input
           value={n}
-          onChange={(e) => setN(e.target.value.toLowerCase().replace(/\s/g, ''))}
-          placeholder="z. B. michel_k"
+          onChange={(e) => setN(e.target.value.replace(/\s/g, ''))}
+          placeholder="z. B. Koch-Fan_92"
           autoCapitalize="none"
           autoCorrect="off"
           maxLength={20}
