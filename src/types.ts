@@ -83,6 +83,23 @@ export interface Eintrag {
   zeit: number
 }
 
+/** Ein Teil einer Favoriten-Gruppe: so wie er eingetragen würde (ohne Tag und Mahlzeit) */
+export type GruppenTeil = Omit<Eintrag, 'id' | 'datum' | 'mahlzeit' | 'zeit'> & {
+  /** Grundeinheit des Lebensmittels (für den Mengen-Text beim Ändern der Anzahl) */
+  basis?: 'g' | 'ml'
+}
+
+/** Favorit: mehrere Lebensmittel, die oft zusammen gegessen werden (z. B. „Mein Frühstück") */
+export interface Gruppe {
+  id: string
+  name: string
+  /** Mahlzeit, aus der die Gruppe gespeichert wurde */
+  mahlzeit?: Mahlzeit
+  teile: GruppenTeil[]
+  genutzt: number
+  zuletzt: number
+}
+
 export interface Einstellungen {
   ziel: number
   /** Angaben aus dem Bedarfsrechner (fehlt in älteren Daten) */
@@ -126,4 +143,6 @@ export interface Daten {
   einstellungen: Einstellungen
   /** Sport-Einträge (fehlt in Sicherungen vor Dezember 2026) */
   sport: SportEintrag[]
+  /** Favoriten-Gruppen (fehlt in Sicherungen vor Dezember 2026) */
+  gruppen: Gruppe[]
 }

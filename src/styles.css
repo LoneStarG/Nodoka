@@ -1170,3 +1170,123 @@ details summary {
 .n-profil h3 {
   margin-top: 14px;
 }
+
+/* ── Favoriten-Gruppen und Rezepte schnell eintragen ── */
+.zeile.mit-knopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 0;
+}
+
+.zeile-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 12px 14px;
+}
+
+.zeile-text:active {
+  background: var(--gruen-hell);
+}
+
+.portion-knopf {
+  flex: none;
+  background: var(--gruen-hell);
+  color: var(--gruen-dunkel);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.g-teil {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 4px;
+  border-bottom: 1px solid var(--linie);
+}
+
+.g-teil:last-child {
+  border-bottom: none;
+}
+
+.g-teil.aus .eintrag-name {
+  color: var(--grau);
+  text-decoration: line-through;
+}
+
+.g-wahl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0 4px 6px;
+}
+
+.g-wahl input,
+.haken input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--gruen);
+}
+
+.g-menge {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.g-menge button {
+  width: 30px;
+  height: 34px;
+  font-size: 1.2rem;
+  color: var(--gruen-dunkel);
+}
+
+.g-menge input {
+  width: 46px;
+  text-align: center;
+  padding: 6px 2px;
+}
+
+.g-teil .eintrag-kcal {
+  min-width: 34px;
+  text-align: right;
+}
+
+.g-text {
+  text-align: left;
+}
+
+.g-text:disabled {
+  color: inherit;
+  opacity: 1;
+}
+
+.haken {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 0;
+  font-size: 0.95rem;
+}
+
+.favorit-knopf {
+  display: block;
+  margin: 0 0 4px auto;
+  font-size: 0.85rem;
+}
+
+.g-hinweis {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 0 0 12px;
+  color: var(--gruen-dunkel);
+  font-size: 0.9rem;
+}

@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Blatt, LmZeile } from './Blatt'
+import { portionEintragen, RezeptZeile } from './Favoriten'
 import { Hinzufuegen, leeresLm } from './Hinzufuegen'
 import { LmEditor } from './LmEditor'
 import { lmLoeschen, lmSpeichern, useDaten } from './store'
 import type { Lebensmittel, Zutat } from './types'
 import { rezeptAlsLm, rezeptSummen } from './rezept'
 import { RezeptEinfuegen, RezeptEmpfangen, TeilenKnopf } from './RezeptTeilen'
-import { fmt, heute, passt, zahl } from './util'
+import { datumAnzeige, fmt, heute, mahlzeitJetzt, passt, zahl } from './util'
+import { MAHLZEITEN } from './types'
 
 /** Reiter „Lebensmittel": alles, was schon einmal eingetragen oder angelegt wurde */
 export function MeineLebensmittel() {
@@ -64,8 +66,9 @@ export function MeineLebensmittel() {
 }
 
 /** Reiter „Rezepte" */
-export function Rezepte() {
+export function Rezepte(props: { datum: string }) {
   const daten = useDaten()
+  const [eingetragen, setEingetragen] = useState('')
   const [offen, setOffen] = useState<{ lm: Lebensmittel; neu: boolean } | null>(null)
   const [code, setCode] = useState<string | null>(null)
 
@@ -86,16 +89,31 @@ export function Rezepte() {
         + Neues Rezept
       </button>
       <RezeptEinfuegen onCode={setCode} />
+      {eingetragen && (
+        <button className="kasten g-hinweis" onClick={() => setEingetragen('')}>
+          ✓ {eingetragen} Antippen zum Ausblenden.
+        </button>
+      )}
       {!liste.length && (
         <p className="hinweis">
           Lege ein Rezept mit seinen Zutaten an. Die App rechnet die kcal pro Portion aus, und du findest das Rezept
-          danach beim Hinzufügen über die Suche. Über „Rezept teilen" kannst du es per Link an ein anderes Handy
+          danach beim Hinzufügen ganz oben. Mit „+ 1 Portion" trägst du es mit einem Tipp ins Tagebuch ein. Über „Rezept teilen" kannst du es per Link an ein anderes Handy
           schicken.
         </p>
       )}
       <div className="liste">
         {liste.map((lm) => (
-          <LmZeile key={lm.id} lm={lm} onClick={() => setOffen({ lm, neu: false })} />
+          <RezeptZeile
+            key={lm.id}
+            lm={lm}
+            onClick={() => setOffen({ lm, neu: false })}
+            onPortion={() => {
+              const mz = mahlzeitJetzt()
+              portionEintragen(lm, props.datum, mz)
+              const name = MAHLZEITEN.find((m) => m.id === mz)?.name ?? ''
+              setEingetragen(`1 Portion „${lm.name}" ist im Tagebuch (${datumAnzeige(props.datum)}, ${name}).`)
+            }}
+          />
         ))}
       </div>
     </div>

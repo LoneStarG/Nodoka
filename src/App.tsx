@@ -72,7 +72,7 @@ export function App() {
         </Suspense>
       )}
       {reiter === 'lm' && <MeineLebensmittel />}
-      {reiter === 'rezepte' && <Rezepte />}
+      {reiter === 'rezepte' && <Rezepte datum={datum} />}
       {(reiter === 'mehr' || (reiter === 'gesundheit' && gesundheitAus)) && <Mehr />}
       <nav className={reiterListe.length > 5 ? 'reiter eng' : 'reiter'}>
         {reiterListe.map((r) => (
