@@ -103,6 +103,9 @@ export function Heute(props: Props) {
   const anteil = Math.min(1, summe / ziel)
   const makro = (k: 'e' | 'f' | 'kh') => tag.reduce((s, e) => s + (e[k] ?? 0), 0)
   const hatMakros = tag.some((e) => e.e !== undefined || e.f !== undefined || e.kh !== undefined)
+  // Aufteilung der Energie auf die drei Makros (Eiweiß und Kohlenhydrate 4 kcal/g, Fett 9 kcal/g)
+  const makroKcal = makro('e') * 4 + makro('f') * 9 + makro('kh') * 4
+  const anteilText = (kcal: number) => (makroKcal > 0 ? ` · ${Math.round((kcal / makroKcal) * 100)} %` : '')
 
   // Woche (Mo–So) des angezeigten Tages
   const wochentag = (alsDatum(datum).getDay() + 6) % 7
@@ -179,9 +182,9 @@ export function Heute(props: Props) {
           </div>
           {hatMakros && (
             <div className="makros">
-              <span>Eiweiß {fmt(makro('e'), 0)} g</span>
-              <span>Fett {fmt(makro('f'), 0)} g</span>
-              <span>Kohlenh. {fmt(makro('kh'), 0)} g</span>
+              <span>Eiweiß {fmt(makro('e'), 0)} g{anteilText(makro('e') * 4)}</span>
+              <span>Fett {fmt(makro('f'), 0)} g{anteilText(makro('f') * 9)}</span>
+              <span>Kohlenh. {fmt(makro('kh'), 0)} g{anteilText(makro('kh') * 4)}</span>
             </div>
           )}
         </div>

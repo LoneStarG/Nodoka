@@ -1013,6 +1013,7 @@ h4 {
 
 details summary {
   cursor: pointer;
+}
 
 /* ── Rezept teilen ── */
 .link-feld {
@@ -1026,4 +1027,146 @@ details summary {
 
 .rezept-titel {
   margin: 4px 0 12px;
+}
+
+/* ── Gesundheits-Tab ── */
+.reiter.eng button {
+  font-size: 0.62rem;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.n-zeile {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'name status' 'balken balken';
+  gap: 4px 8px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 0;
+  border-top: 1px solid var(--linie);
+}
+
+.karte > h3 + div > .n-zeile,
+.karte > .n-zeile:first-child {
+  border-top: none;
+}
+
+.n-name {
+  grid-area: name;
+  font-weight: 500;
+}
+
+.n-status {
+  grid-area: status;
+  font-size: 0.85rem;
+  color: var(--grau);
+}
+
+.n-status.gut,
+.n-status.rahmen {
+  color: var(--gruen-dunkel);
+}
+
+.n-status.oefter,
+.n-status.viel {
+  color: #b7791f;
+}
+
+@media (prefers-color-scheme: dark) {
+  .n-status.oefter,
+  .n-status.viel {
+    color: #e0b25c;
+  }
+}
+
+.n-balken {
+  grid-area: balken;
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--linie);
+  overflow: hidden;
+}
+
+.n-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--gruen-hell);
+  border-radius: 4px;
+}
+
+.n-balken.gut .n-band,
+.n-balken.rahmen .n-band {
+  background: color-mix(in srgb, var(--gruen) 45%, transparent);
+}
+
+.n-balken.oefter .n-band,
+.n-balken.blick .n-band,
+.n-balken.viel .n-band {
+  background: color-mix(in srgb, #d69e2e 45%, transparent);
+}
+
+.n-mitte {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1px;
+  background: var(--text);
+  border-radius: 2px;
+}
+
+.n-ziel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--grau);
+  opacity: 0.6;
+}
+
+.n-details {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  padding: 0 0 10px;
+}
+
+.n-details p {
+  margin: 6px 0;
+}
+
+.n-tipp ul {
+  margin: 6px 0 4px;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.n-tipp + .n-tipp {
+  margin-top: 12px;
+}
+
+.n-schon {
+  font-size: 0.75rem;
+  color: var(--gruen-dunkel);
+  background: var(--gruen-hell);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+.n-offen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--linie);
+}
+
+.n-offen .eintrag-name {
+  flex: 1;
+}
+
+.n-profil h3 {
+  margin-top: 14px;
 }

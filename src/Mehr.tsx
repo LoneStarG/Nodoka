@@ -2,7 +2,7 @@ import { PRODUKTE_STAND } from './produkte'
 import { useRef, useState } from 'react'
 import { Bedarf } from './Bedarf'
 import { KontoKarte } from './Konto'
-import { exportText, importText, useDaten, zielSetzen } from './store'
+import { exportText, gesundheitSetzen, importText, useDaten, zielSetzen } from './store'
 import { useSync } from './sync'
 import { fmt, heute, tagVerschieben, zahl } from './util'
 
@@ -64,6 +64,19 @@ export function Mehr() {
     <div className="seite">
       <h1>Mehr</h1>
       {meldung && <p className="hinweis kasten">{meldung}</p>}
+
+      {daten.einstellungen.gesundheit?.aus && (
+        <section className="karte">
+          <h3>Gesundheits-Tab</h3>
+          <p className="hinweis">Der Tab mit dem Wochenbericht zu Vitaminen und Mineralstoffen ist ausgeblendet.</p>
+          <button
+            className="knopf zweit"
+            onClick={() => gesundheitSetzen({ ...daten.einstellungen.gesundheit, aus: false })}
+          >
+            Wieder einblenden
+          </button>
+        </section>
+      )}
 
       <section className="karte">
         <h3>Tagesziel</h3>

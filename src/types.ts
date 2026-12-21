@@ -1,4 +1,5 @@
 import type { Profil, Radtyp, SportArt } from './energie'
+import type { GesundheitsProfil, NId } from './naehrstoffe'
 
 export type Mahlzeit = 'frueh' | 'mittag' | 'abend' | 'snack'
 
@@ -22,7 +23,18 @@ export interface Zutat {
   e100?: number
   f100?: number
   kh100?: number
+  /** Lebensmittel, aus dem die Zutat stammt (für Mikronährstoffe; fehlt bei älteren Rezepten) */
+  lmId?: string
 }
+
+/**
+ * Herkunft eines Nährstoffwerts: n = nachgetragen, e = Etikett/Hersteller,
+ * o = Open-Food-Facts-Schätzung (siehe docs/naehrstoffe.md, Abschnitt 8)
+ */
+export type MikroHerkunft = 'n' | 'e' | 'o'
+
+/** Vitamine, Mineralstoffe usw. pro 100 g/ml mit Herkunft */
+export type Mikro = Partial<Record<NId, [wert: number, herkunft: MikroHerkunft]>>
 
 export interface Lebensmittel {
   id: string
@@ -42,6 +54,10 @@ export interface Lebensmittel {
   /** kcal wurden pro Portion (erste Einheit) angegeben – Bearbeiten zeigt es so an */
   proPortion?: boolean
   rezept?: { portionen: number; zutaten: Zutat[] }
+  /** Vitamine, Mineralstoffe usw. (fehlt bei älteren Daten) */
+  mikro?: Mikro
+  /** Kategorien bei Open Food Facts, z. B. „en:rolled-oats" (für die Zuordnung zu BLS) */
+  kategorien?: string[]
   genutzt: number
   zuletzt: number
   letzteMenge?: { einheit: string; anzahl: number }
@@ -59,6 +75,8 @@ export interface Eintrag {
   e?: number
   f?: number
   kh?: number
+  /** Gegessene Menge in g/ml (fehlt bei älteren Einträgen) */
+  gramm?: number
   lmId?: string
   einheit?: string
   anzahl?: number
@@ -69,6 +87,8 @@ export interface Einstellungen {
   ziel: number
   /** Angaben aus dem Bedarfsrechner (fehlt in älteren Daten) */
   profil?: Profil
+  /** Freiwillige Angaben für den Gesundheits-Tab */
+  gesundheit?: GesundheitsProfil
 }
 
 /** Sport an einem Tag. kcal (zusätzlicher Verbrauch) erhöht das Tagesziel. */

@@ -1,9 +1,10 @@
 // Anbindung an Open Food Facts (https://world.openfoodfacts.org) – offene
 // Lebensmittel-Datenbank, Lizenz ODbL. Kein Konto und kein Schlüssel nötig.
+import { kategorienKuerzen, offMikro } from './offwerte'
 import type { Einheit, Lebensmittel } from './types'
 
 const FELDER =
-  'code,product_name,product_name_de,brands,nutriments,serving_size,serving_quantity,quantity,product_quantity'
+  'code,product_name,product_name_de,brands,nutriments,serving_size,serving_quantity,quantity,product_quantity,categories_tags'
 
 interface OffProdukt {
   code?: string
@@ -15,6 +16,7 @@ interface OffProdukt {
   serving_quantity?: number | string
   quantity?: string
   product_quantity?: number | string
+  categories_tags?: string[]
 }
 
 function num(v: unknown): number | undefined {
@@ -53,6 +55,8 @@ function umwandeln(p: OffProdukt): Lebensmittel | null {
     f100: runde(num(n['fat_100g'])),
     kh100: runde(num(n['carbohydrates_100g'])),
     einheiten,
+    mikro: offMikro(n),
+    kategorien: kategorienKuerzen(p.categories_tags),
     quelle: 'scan',
     genutzt: 0,
     zuletzt: 0,

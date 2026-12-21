@@ -265,14 +265,25 @@ Die Gründe sind meist unterschiedliche Methoden (Biomarker, Bilanzstudien oder 
 
 ## 12. Offen vor dem Bau
 
-1. **BLS-Füllquote messen** (Jod, Vitamin D, Vitamin K, B12, Einzelfettsäuren). Die BLS-Excel-Datei muss dafür von einem Rechner mit Zugang zu blsdb.de geladen werden; dann `python3 -I tools/recherche/bls_fuellquote.py BLS_4_0_Daten_2025_DE.xlsx`.
+1. ~~**BLS-Füllquote messen**~~ erledigt, siehe Abschnitt 13. (Jod, Vitamin D, Vitamin K, B12, Einzelfettsäuren). Die BLS-Excel-Datei muss dafür von einem Rechner mit Zugang zu blsdb.de geladen werden; dann `python3 -I tools/recherche/bls_fuellquote.py BLS_4_0_Daten_2025_DE.xlsx`.
 2. **OFF-API v3 prüfen:** Liefert sie je Nährstoff die Quelle (Packung, Hersteller, geschätzt)?
 3. **DGE-Erratum Mai 2026** einsehen und Werte abgleichen.
 4. Einige EFSA-Bedarfswerte sind nur über Sekundärquellen belegt (siehe `referenzwerte.md`, Abschnitt 9). Für die App unkritisch, weil DGE die Hauptquelle ist.
 5. Prüfen, ob BLS-Werte für Brot und Wurst schon Jodsalz annehmen.
 6. Spannen je Herkunft an echten Daten kalibrieren (z. B. Etikett gegen BLS bei Produkten, die beides haben).
 
-## 13. Wichtigste Quellen
+## 13. Umsetzung (Gesundheits-Tab, Dezember 2026)
+
+- **BLS-Füllquote gemessen** (BLS_4_0_Daten_2025_DE.xlsx von blsdb.de/download): fast alle Nährstoffe bei 94–100 % der Lebensmittel gefüllt, Jod 87 %, EPA+DHA 91 %. Datenherkunft: Rezeptberechnung, Formelberechnung, Analyse, Aggregation, Literatur, Musterberechnung, Labelangabe und logische Null zählen als `b` (±25 %), übernommene Werte, andere Nährstoffdatenbanken und Reskalierung als `u` (±40 %).
+- Mikronährstoffe stehen in `public/bls-mikro.json` (ca. 380 KB komprimiert), verknüpft über den Namen, damit `public/bls.json` und alte Einträge mit `bls:<Name>` unverändert bleiben.
+- **Kein Schnappschuss je Eintrag**: Abweichend von Abschnitt 8 rechnet die App die Werte beim Öffnen aus dem Lebensmittel aus. Vorteil: alte Einträge bekommen sofort Werte, auch rückwirkend. Nachteil: Ändert man später ein Lebensmittel, ändern sich auch alte Wochen. Neue Einträge speichern die Grammzahl (`gramm`), damit die Menge auch bei 0-kcal-Getränken stimmt.
+- **OFF-Kategorien → BLS**: 452 Kategorien von Hand zugeordnet (`tools/kategorien/zuordnung.txt`), dazu 140 Gerichte der eingebauten Liste. Gemessen am OFF-Export: 45 % der DE/AT-Produkte haben Kategorien, davon werden 62 % zugeordnet (Güte 1: 43 %, 2: 30 %, 3: 27 %). Mineralwasser wird bewusst nicht zugeordnet, sondern als „wahrscheinlich enthalten, Werte fehlen“ geführt.
+- **OFF-Werte**: Ballaststoffe, Salz, gesättigte Fette, Zucker gelten als Etikett. Mineralstoffe und Vitamine gelten als Etikett, wenn sie höchstens 4 gültige Stellen haben, sonst als OFF-Schätzung. Für Produkte aus der Offline-Liste holt der Tab Kategorien und Werte beim Öffnen von der OFF-API nach (höchstens 25 je Öffnen, nur auf dem Gerät gespeichert). Ob die API v3 die Quelle je Nährstoff liefert, ist weiter offen.
+- **Rechnung**: Ein Tag zählt ab 60 % des Tagesziels. Mitte = erfasste Menge plus Hochrechnung der Einträge ohne Wert (gleiche Dichte pro kcal). Spanne = Wurzel der Quadratsumme der Einzelspannen plus 10 % für Portionsgrößen; nach oben zusätzlich die halbe Hochrechnung und für Wasser ohne Werte der typische Höchstwert. Jodsalz: „ja“ +30 µg (Spanne +60), „weiß nicht“ nur Spanne +60.
+- **Stufen**: ab 90 % „gut abgedeckt“, 67–90 % „im Blick behalten“, darunter „öfter einbauen“ (aber „im Blick behalten“, wenn die Spanne 100 % erreicht). Obergrenzen: „im Rahmen“, bis 130 % „im Blick behalten“, darüber „eher viel“. Unter 50 % Erfassung keine Bewertung.
+- **Gemeinsame Datenbank**: Spalte `produkte.mikro` (Nachrüsten mit `supabase/2026-12-gesundheit.sql`). Geteilt werden nur Etikett- und nachgetragene Werte. Fremde Produkte darf jeder um fehlende Nährstoffe ergänzen, vorhandene Werte bleiben.
+
+## 14. Wichtigste Quellen
 
 - DGE/ÖGE-Referenzwerte, 3. Auflage 2025: https://www.dge.de/wissenschaft/referenzwerte/ und Erläuterungen https://www.dge.de/fileadmin/dok/wissenschaft/referenzwerte/DGE_Referenzwerte_Erlaeuterungen_zur_3._Auflage_2025.pdf
 - EFSA, Overview on Tolerable Upper Intake Levels, Version 11 (2025): https://www.efsa.europa.eu/sites/default/files/2024-05/ul-summary-report.pdf
