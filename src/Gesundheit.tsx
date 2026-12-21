@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { bericht, TAG_MIN_ANTEIL, type Ergebnis, type Offen, type Status } from './auswertung'
 import { blsGeladen, blsMikroLaden, HERKUNFT_TEXT, offNachladen, type Herkunft } from './mikro'
+import { ErnaehrungFrage, JodsalzFrage, PhaseFrage, PraeparateFrage, RaucherFrage, RegelFrage } from './Fragen'
 import { GRUPPEN, mengeText, NDEF, person, type GesundheitsProfil, type NId } from './naehrstoffe'
 import { Nachtragen } from './Nachtragen'
 import { gesundheitSetzen, useDaten } from './store'
@@ -158,8 +159,6 @@ function ProfilKarte(props: { gp: GesundheitsProfil; brauchtBasis: boolean; frau
       {text}
     </button>
   )
-  const praep = gp.praeparate ?? []
-  const umPraep = (id: NId) => setze({ praeparate: praep.includes(id) ? praep.filter((x) => x !== id) : [...praep, id] })
   return (
     <div className="n-profil">
       {props.brauchtBasis && (
@@ -186,48 +185,18 @@ function ProfilKarte(props: { gp: GesundheitsProfil; brauchtBasis: boolean; frau
       )}
       {props.frau && (
         <>
-          <h3>Regelblutung</h3>
-          <div className="chips">
-            {wahl(true, gp.menstruation, 'ja', { menstruation: true })}
-            {wahl(false, gp.menstruation, 'nein', { menstruation: false })}
-          </div>
-          <h3>Schwanger oder stillend</h3>
-          <div className="chips">
-            {wahl(undefined, gp.phase, 'nein', { phase: undefined })}
-            {wahl('schwanger', gp.phase, 'schwanger', { phase: 'schwanger' })}
-            {wahl('stillend', gp.phase, 'stillend', { phase: 'stillend' })}
-          </div>
+          <PhaseFrage gp={gp} setze={setze} />
+          <RegelFrage gp={gp} setze={setze} />
         </>
       )}
-      <h3>Rauchst du?</h3>
-      <div className="chips">
-        {wahl(false, gp.raucher ?? false, 'nein', { raucher: false })}
-        {wahl(true, gp.raucher ?? false, 'ja', { raucher: true })}
-      </div>
-      <h3>Ernährung</h3>
-      <div className="chips">
-        {wahl('alles', gp.ernaehrung ?? 'alles', 'alles', { ernaehrung: 'alles' })}
-        {wahl('vegetarisch', gp.ernaehrung ?? 'alles', 'vegetarisch', { ernaehrung: 'vegetarisch' })}
-        {wahl('vegan', gp.ernaehrung ?? 'alles', 'vegan', { ernaehrung: 'vegan' })}
-      </div>
-      <h3>Jodsalz zu Hause</h3>
-      <div className="chips">
-        {wahl('ja', gp.jodsalz ?? 'unbekannt', 'ja', { jodsalz: 'ja' })}
-        {wahl('nein', gp.jodsalz ?? 'unbekannt', 'nein', { jodsalz: 'nein' })}
-        {wahl('unbekannt', gp.jodsalz ?? 'unbekannt', 'weiß nicht', { jodsalz: 'unbekannt' })}
-      </div>
-      <h3>Präparate (werden nicht bewertet)</h3>
-      <div className="chips">
-        {(['VITB12', 'VITD', 'ID', 'FE', 'MG'] as NId[]).map((id) => (
-          <button key={id} className={praep.includes(id) ? 'chip an' : 'chip'} onClick={() => umPraep(id)}>
-            {NDEF[id].name}
-          </button>
-        ))}
-      </div>
+      <RaucherFrage gp={gp} setze={setze} />
+      <ErnaehrungFrage gp={gp} setze={setze} />
+      <JodsalzFrage gp={gp} setze={setze} />
+      <PraeparateFrage gp={gp} setze={setze} />
       <button className="knopf zweit" onClick={() => setze({ aus: true })}>
         Gesundheits-Tab ausblenden
       </button>
-      <p className="hinweis">Wieder einblenden kannst du ihn unter „Konto“.</p>
+      <p className="hinweis">Wieder einschalten kannst du ihn unter „Konto“.</p>
     </div>
   )
 }

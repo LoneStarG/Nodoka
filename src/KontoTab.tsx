@@ -1,24 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bedarf } from './Bedarf'
 import { Blatt } from './Blatt'
+import { Einrichtung, EinrichtungKarte, type Umfang } from './Einrichtung'
 import { EigeneLebensmittel } from './EigeneLebensmittel'
 import { Freunde } from './Freunde'
 import { useUngelesen } from './freunde'
 import { vorschlaegeAnzahl } from './gemeinsam'
 import { Anmelden, KontoVerwalten, syncText } from './Konto'
+import { gesundheitSichtbar } from './naehrstoffe'
 import { PRODUKTE_STAND } from './produkte'
 import { exportText, gesundheitSetzen, importText, useDaten, zielSetzen } from './store'
 import { backendAktiv, useSync } from './sync'
 import { dateiSpeichern, fmt, heute, tagVerschieben, zahl } from './util'
 import { Vorschlaege } from './Vorschlaege'
 
-type Seite = 'freunde' | 'bedarf' | 'lebensmittel' | 'sicherung' | 'teilen' | 'konto' | 'pruefen' | 'info'
+type Seite = 'einrichtung' | 'freunde' | 'bedarf' | 'lebensmittel' | 'sicherung' | 'teilen' | 'konto' | 'pruefen' | 'info'
 
 /** Diese Unterseiten gibt es nur mit angemeldetem Konto */
 const NUR_MIT_KONTO: Seite[] = ['freunde', 'konto', 'pruefen']
 
 /** Reiter „Konto": erst anmelden, danach ein Menü mit Unterseiten */
-export function KontoTab() {
+export function KontoTab(props: { onGesundheit: () => void }) {
   const sync = useSync()
   const daten = useDaten()
   const ungelesen = useUngelesen()
@@ -41,6 +43,7 @@ export function KontoTab() {
 
   const zurueck = () => setSeite(null)
   if (seite === 'freunde') return <Freunde onZurueck={zurueck} />
+  if (seite === 'einrichtung') return <Einrichtung umfang="alles" onZurueck={zurueck} onGesundheit={props.onGesundheit} />
   if (seite === 'bedarf') return <BedarfSeite onZurueck={zurueck} />
   if (seite === 'lebensmittel') return <EigeneLebensmittel onZurueck={zurueck} />
   if (seite === 'sicherung') return <Sicherung onZurueck={zurueck} />
@@ -82,6 +85,7 @@ export function KontoTab() {
   return (
     <div className="seite">
       <h1>Konto</h1>
+      <EinrichtungKarte einstellungen={daten.einstellungen} onClick={() => setSeite('einrichtung')} />
       {sync.konto ? (
         <section className="karte">
           <b className="konto-name">{sync.konto}</b>
@@ -134,7 +138,7 @@ export function KontoTab() {
         {sync.konto && (
           <MenueZeile bild="⚙" name="Konto verwalten" info="Abgleichen, abmelden, Konto löschen" onClick={() => setSeite('konto')} />
         )}
-        {daten.einstellungen.gesundheit?.aus && (
+        {daten.einstellungen.gesundheit?.eingerichtet && !gesundheitSichtbar(daten.einstellungen.gesundheit) && (
           <MenueZeile
             bild="♡"
             name="Gesundheits-Tab einblenden"
@@ -171,6 +175,7 @@ function BedarfSeite(props: { onZurueck: () => void }) {
   const daten = useDaten()
   const [zielText, setZielText] = useState(String(daten.einstellungen.ziel))
   const [meldung, setMeldung] = useState('')
+  const [gefuehrt, setGefuehrt] = useState<Umfang | null>(null)
 
   const zielSpeichern = (n: number) => {
     if (!(n >= 500 && n <= 10000)) return setMeldung('Das Ziel sollte zwischen 500 und 10 000 kcal liegen.')
@@ -185,6 +190,17 @@ function BedarfSeite(props: { onZurueck: () => void }) {
     .map((d) => daten.eintraege.reduce((s, e) => (e.datum === d ? s + e.kcal : s), 0))
     .filter((k) => k > 0)
   const schnitt = tage.length ? tage.reduce((s, k) => s + k, 0) / tage.length : null
+
+  if (gefuehrt)
+    return (
+      <Einrichtung
+        umfang={gefuehrt}
+        onZurueck={() => {
+          setGefuehrt(null)
+          setZielText(String(daten.einstellungen.ziel))
+        }}
+      />
+    )
 
   return (
     <Blatt titel="Bedarf & Tagesziel" onZurueck={props.onZurueck}>
@@ -203,6 +219,9 @@ function BedarfSeite(props: { onZurueck: () => void }) {
           </p>
         )}
       </section>
+      <button className="knopf zweit" onClick={() => setGefuehrt('bedarf')}>
+        Schritt für Schritt ausrechnen
+      </button>
       <Bedarf onZiel={zielSpeichern} />
     </Blatt>
   )
