@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { GruppeEditor, gruppeAusEintraegen } from './Favoriten'
 import { Menge } from './Menge'
 import { Sport } from './Sport'
+import { SportFavoritenListe } from './SportFavoriten'
 import { gewichtSetzen, sportKcal, useDaten } from './store'
 import { MAHLZEITEN } from './types'
-import type { Eintrag, Gruppe, Lebensmittel, Mahlzeit, SportEintrag } from './types'
+import type { Eintrag, Gruppe, Lebensmittel, Mahlzeit, SportEintrag, SportFavorit } from './types'
 import { alsDatum, datumAnzeige, fmt, heute, tagVerschieben, zahl } from './util'
 
 interface Props {
@@ -90,7 +91,7 @@ function GewichtKarte({ datum }: { datum: string }) {
 export function Heute(props: Props) {
   const daten = useDaten()
   const [bearbeite, setBearbeite] = useState<Eintrag | null>(null)
-  const [sport, setSport] = useState<{ eintrag?: SportEintrag } | null>(null)
+  const [sport, setSport] = useState<{ eintrag?: SportEintrag; favorit?: SportFavorit; favoritAendern?: boolean } | null>(null)
   const [favorit, setFavorit] = useState<Gruppe | null>(null)
   const [gespeichert, setGespeichert] = useState('')
   const { datum } = props
@@ -132,7 +133,18 @@ export function Heute(props: Props) {
       />
     )
 
-  if (sport) return <Sport datum={datum} bearbeite={sport.eintrag} onFertig={() => setSport(null)} />
+  if (sport)
+    return (
+      <Sport
+        key={sport.favoritAendern ? 'aendern' : 'eintragen'}
+        datum={datum}
+        bearbeite={sport.eintrag}
+        favorit={sport.favorit}
+        favoritAendern={sport.favoritAendern}
+        onFavoritAendern={() => setSport({ ...sport, favoritAendern: true })}
+        onFertig={() => setSport(null)}
+      />
+    )
 
   if (bearbeite) {
     const lm = daten.lebensmittel.find((x) => x.id === bearbeite.lmId) ?? ersatzLm(bearbeite)
@@ -269,6 +281,7 @@ export function Heute(props: Props) {
             +
           </button>
         </header>
+        <SportFavoritenListe key={datum} datum={datum} onOeffnen={(f) => setSport({ favorit: f })} />
         {sportHeute.map((x) => (
           <button className="eintrag" key={x.id} onClick={() => setSport({ eintrag: x })}>
             <span className="eintrag-name">

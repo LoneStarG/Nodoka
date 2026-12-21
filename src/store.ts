@@ -4,12 +4,21 @@
 import { useSyncExternalStore } from 'react'
 import type { Profil } from './energie'
 import type { GesundheitsProfil } from './naehrstoffe'
-import type { Daten, Eintrag, Gruppe, Lebensmittel, SportEintrag } from './types'
+import type { Daten, Eintrag, Gruppe, Lebensmittel, SportEintrag, SportFavorit } from './types'
 
 const SCHLUESSEL = 'kcal-tracker-daten-v1'
 
 function leer(): Daten {
-  return { version: 1, lebensmittel: [], eintraege: [], gewichte: {}, einstellungen: { ziel: 2000 }, sport: [], gruppen: [] }
+  return {
+    version: 1,
+    lebensmittel: [],
+    eintraege: [],
+    gewichte: {},
+    einstellungen: { ziel: 2000 },
+    sport: [],
+    gruppen: [],
+    sportFavoriten: [],
+  }
 }
 
 function pruefen(roh: unknown): Daten | null {
@@ -34,6 +43,8 @@ function pruefen(roh: unknown): Daten | null {
     sport: Array.isArray(d.sport) ? d.sport : [],
     // fehlt in Sicherungen vor den Favoriten-Gruppen
     gruppen: Array.isArray(d.gruppen) ? d.gruppen : [],
+    // fehlt in Sicherungen vor den Sport-Favoriten
+    sportFavoriten: Array.isArray(d.sportFavoriten) ? d.sportFavoriten : [],
   }
 }
 
@@ -166,6 +177,20 @@ export function sportSpeichern(s: SportEintrag) {
 
 export function sportLoeschen(id: string) {
   aendern((d) => ({ ...d, sport: d.sport.filter((x) => x.id !== id) }))
+}
+
+export function sportFavoritSpeichern(f: SportFavorit) {
+  aendern((d) => {
+    const gibt = d.sportFavoriten.some((x) => x.id === f.id)
+    return {
+      ...d,
+      sportFavoriten: gibt ? d.sportFavoriten.map((x) => (x.id === f.id ? f : x)) : [...d.sportFavoriten, f],
+    }
+  })
+}
+
+export function sportFavoritLoeschen(id: string) {
+  aendern((d) => ({ ...d, sportFavoriten: d.sportFavoriten.filter((x) => x.id !== id) }))
 }
 
 /** Sport-kcal (zusätzlicher Verbrauch) eines Tages */
