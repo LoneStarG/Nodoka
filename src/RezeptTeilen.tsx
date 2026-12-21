@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Blatt } from './Blatt'
 import { Menge } from './Menge'
-import { codeAusText, rezeptAlsLm, rezeptLesen, rezeptLink, rezeptSummen } from './rezept'
+import { codeAusText, rezeptAlsLm, rezeptCode, rezeptLesen, rezeptLink, rezeptSummen } from './rezept'
 import type { GeteiltesRezept } from './rezept'
 import { lmSpeichern, useDaten } from './store'
 import type { Lebensmittel } from './types'
 import { fmt, heute, mahlzeitJetzt } from './util'
 import { leeresLm } from './Hinzufuegen'
+import { freundeListe, rezeptSenden } from './freunde'
+import type { Freund } from './freunde'
+import { useSync } from './sync'
 
 /** Läuft die App vom Home-Bildschirm (eigener Speicher auf dem iPhone)? */
 function alsApp(): boolean {
@@ -47,6 +50,7 @@ export function TeilenKnopf(props: { lm: Lebensmittel }) {
       <button className="knopf zweit" onClick={teilen}>
         Rezept teilen
       </button>
+      <AnFreundSchicken lm={props.lm} />
       {meldung && <p className="hinweis kasten">{meldung}</p>}
       {link && <textarea className="link-feld" readOnly value={link} onFocus={(e) => e.target.select()} />}
     </>
@@ -94,7 +98,7 @@ export function RezeptEinfuegen(props: { onCode: (code: string) => void }) {
 }
 
 /** Vorschau eines geteilten Rezepts mit „Übernehmen" */
-export function RezeptEmpfangen(props: { code: string; onFertig: () => void }) {
+export function RezeptEmpfangen(props: { code: string; onFertig: () => void; ohneLinkHinweis?: boolean }) {
   const daten = useDaten()
   const [rezept, setRezept] = useState<GeteiltesRezept | null | undefined>(undefined)
   const [gespeichert, setGespeichert] = useState<Lebensmittel | null>(null)
@@ -219,12 +223,67 @@ export function RezeptEmpfangen(props: { code: string; onFertig: () => void }) {
         </button>
       )}
 
-      {!alsApp() && (
+      {!alsApp() && !props.ohneLinkHinweis && (
         <p className="hinweis">
           Nutzt du den Kcal-Tracker als App vom Home-Bildschirm? Auf dem iPhone hat die App einen eigenen Speicher. Dann
           kopiere den Link und füge ihn in der App unter „Rezepte" → „Geteiltes Rezept einfügen" ein.
         </p>
       )}
     </Blatt>
+  )
+}
+
+/** Rezept über den Server direkt an einen Freund schicken (nur mit Konto) */
+function AnFreundSchicken(props: { lm: Lebensmittel }) {
+  const konto = useSync().konto
+  const [freunde, setFreunde] = useState<Freund[] | null>(null)
+  const [meldung, setMeldung] = useState('')
+  const [fehler, setFehler] = useState('')
+  const [warte, setWarte] = useState(false)
+
+  if (!konto) return null
+
+  const oeffnen = async () => {
+    setMeldung('')
+    setFehler('')
+    const r = await freundeListe()
+    if (!r.ok) return setFehler(r.fehler)
+    setFreunde((r.wert ?? []).filter((f) => f.status === 'freund'))
+  }
+
+  const schicken = async (f: Freund) => {
+    setWarte(true)
+    const r = await rezeptSenden(f.id, props.lm.name, await rezeptCode(props.lm))
+    setWarte(false)
+    if (!r.ok) return setFehler(r.fehler)
+    setFreunde(null)
+    setMeldung(`„${props.lm.name}“ ist bei ${f.benutzername ?? 'deinem Freund'} im Posteingang.`)
+  }
+
+  return (
+    <>
+      {freunde === null ? (
+        <button className="knopf zweit" onClick={oeffnen}>
+          An Freund schicken
+        </button>
+      ) : (
+        <div className="karte liste-karte">
+          <h3>An wen?</h3>
+          {freunde.length === 0 && (
+            <p className="hinweis">Du hast noch keine Freunde in der App. Unter „Mehr“ → „Freunde“ kannst du welche hinzufügen.</p>
+          )}
+          {freunde.map((f) => (
+            <button className="zeile" key={f.id} disabled={warte} onClick={() => schicken(f)}>
+              <span className="zeile-name">{f.benutzername ?? 'Freund'}</span>
+            </button>
+          ))}
+          <button className="text-knopf" onClick={() => setFreunde(null)}>
+            Abbrechen
+          </button>
+        </div>
+      )}
+      {fehler && <p className="fehler">{fehler}</p>}
+      {meldung && <p className="hinweis kasten">{meldung}</p>}
+    </>
   )
 }

@@ -1,0 +1,194 @@
+/* Freunde, Mitteilungen, gemeinsam abnehmen */
+:root {
+  --blau: #3b78d8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blau: #6ea2f0;
+  }
+}
+
+.zaehler {
+  display: inline-block;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 9px;
+  background: var(--rot);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  vertical-align: middle;
+  font-style: normal;
+}
+
+.reiter-bild {
+  position: relative;
+}
+
+.reiter-bild .zaehler {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  margin-left: 6px;
+}
+
+.knopf.klein {
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.text-knopf.rot {
+  color: var(--rot);
+}
+
+.liste-karte {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.liste-karte > h3:first-child {
+  margin-top: 10px;
+}
+
+.liste-karte .eintrag.fest:last-child {
+  border-bottom: none;
+}
+
+.eintrag.neu .eintrag-name {
+  font-weight: 600;
+}
+
+.eintrag.neu .eintrag-name::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rot);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.05em;
+}
+
+.schalter-zeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.schalter-zeile > span {
+  flex: 1;
+}
+
+.schalter-zeile small {
+  display: block;
+  color: var(--grau);
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+
+.schalter-zeile input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--linie);
+  position: relative;
+  transition: background 0.15s;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.schalter-zeile input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  transition: transform 0.15s;
+}
+
+.schalter-zeile input[type='checkbox']:checked {
+  background: var(--gruen);
+}
+
+.schalter-zeile input[type='checkbox']:checked::after {
+  transform: translateX(20px);
+}
+
+.zwei-linien {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.linie-b .d-linie {
+  stroke: var(--blau);
+}
+
+.linie-b .d-punkt {
+  fill: var(--blau);
+}
+
+.legende {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.legende span::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.leg-a::before {
+  background: var(--gruen);
+}
+
+.leg-b::before {
+  background: var(--blau);
+}
+
+.tb-mahlzeit {
+  padding-left: 10px;
+}
+
+.tb-mahlzeit > small {
+  display: block;
+  color: var(--grau);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 6px;
+}
+
+.mit-zaehler {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
