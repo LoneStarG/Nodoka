@@ -31,7 +31,7 @@ npm run dev
 - `src/store.ts` – Datenspeicher (localStorage). Nur hierüber wird auf Daten zugegriffen.
 - `src/sync.ts` – Konto und Abgleich mit Supabase. Jeder Datensatz (Eintrag, Lebensmittel, Gewicht eines Tages, Einstellungen …) ist eine Zeile in der Tabelle `daten`; die neueste Änderung gewinnt. Neue Felder in `Daten` werden automatisch mit abgeglichen (Listen mit `id` je Element, sonst als Ganzes).
 - `src/gemeinsam.ts` – gemeinsame Produktdatenbank (Supabase-Tabelle `produkte`, nur mit Konto)
-- `supabase/2026-12-vorschlaege.sql`, `src/Vorschlaege.tsx` – Vorschläge für die gemeinsame Datenbank und ihre Prüfung
+- `supabase/2026-12-vorschlaege.sql`, `src/Vorschlaege.tsx` – Vorschläge für die gemeinsame Datenbank und ihre Prüfung. `src/pruefdatei.ts` macht daraus eine CSV-Tabelle (Excel, KI) und liest sie geprüft wieder ein.
 - `supabase/schema.sql` – Tabellen, Zugriffsregeln (Row Level Security) und Funktionen
 - `src/freunde.ts`, `src/Freunde.tsx`, `supabase/freunde.sql` – Freunde (per Benutzername oder Freundescode), Rezepte an Freunde schicken, Mitteilungen mit Zähler und Freigaben pro Freund (Gewicht, Abnahme-Verlauf, Tagebuch; Standard aus). Freigegebene Daten liest der Server bei jedem Abruf frisch, nach Prüfung von Freundschaft und Freigabe.
 - `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql` und `vorschlaege_test.sql`)

@@ -39,10 +39,32 @@ $$;
 -- ---------------------------------------------------------------------------
 create table if not exists public.profile (
   user_id      uuid        primary key default auth.uid() references auth.users (id) on delete cascade,
-  benutzername text        unique check (benutzername ~ '^[a-z0-9_.]{3,20}$'),
+  benutzername text,
   freundescode text        not null unique default public.neuer_freundescode() check (freundescode ~ '^[A-Z0-9]{8}$'),
   erstellt     timestamptz not null default now()
 );
+
+-- Benutzername: 3 bis 20 Zeichen. Groß- und Kleinschreibung bleibt erhalten, zählt aber
+-- nicht als Unterschied (sonst gäbe es „Michel“ und „michel“). Erlaubt sind Buchstaben
+-- (auch ä, ö, ü, ß, é …), Ziffern und . _ - + ! ? # $ & * = ~, aber keine Leerzeichen
+-- und Emojis und keine Schriften mit gleich aussehenden Buchstaben.
+create or replace function public.name_gleich(n text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select lower(normalize(n, nfc) collate "und-x-icu");
+$$;
+revoke all on function public.name_gleich(text) from public, anon, authenticated;
+
+-- Früher waren nur Kleinbuchstaben erlaubt
+alter table public.profile drop constraint if exists profile_benutzername_check;
+alter table public.profile drop constraint if exists profile_benutzername_key;
+alter table public.profile add constraint profile_benutzername_check check (
+  benutzername ~ '^[A-Za-z0-9À-ÖØ-öø-ÿ._+!?#$&*=~-]{3,20}$' and benutzername ~ '[A-Za-z0-9À-ÖØ-öø-ÿ]'
+);
+create unique index if not exists profile_benutzername_gleich on public.profile (public.name_gleich(benutzername));
 
 -- Ein Paar je Freundschaft (a < b), von = wer angefragt hat
 create table if not exists public.freundschaften (
@@ -178,10 +200,10 @@ set search_path = ''
 as $$
 declare
   me uuid := public.ich();
-  n text := lower(trim(coalesce(name, '')));
+  n text := normalize(trim(coalesce(name, '')), nfc);
 begin
-  if n !~ '^[a-z0-9_.]{3,20}$' then
-    raise exception 'Benutzername: 3 bis 20 Zeichen, nur a–z, 0–9, Punkt und Unterstrich.';
+  if n !~ '^[A-Za-z0-9À-ÖØ-öø-ÿ._+!?#$&*=~-]{3,20}$' or n !~ '[A-Za-z0-9À-ÖØ-öø-ÿ]' then
+    raise exception 'Benutzername: 3 bis 20 Zeichen. Buchstaben, Ziffern und . _ - + ! ? # $ & * = ~ sind erlaubt, Leerzeichen und Emojis nicht.';
   end if;
   insert into public.profile (user_id) values (me) on conflict (user_id) do nothing;
   begin
@@ -217,7 +239,9 @@ begin
   end if;
 
   select user_id into ziel from public.profile
-  where benutzername = lower(ltrim(s, '@')) or (char_length(code) = 8 and freundescode = code)
+  where public.name_gleich(benutzername) = public.name_gleich(ltrim(s, '@')) or (char_length(code) = 8 and freundescode = code)
+  -- der Code gewinnt, falls jemand einen fremden Code als Namen gewählt hat
+  order by (freundescode = code) desc
   limit 1;
   if ziel is null then
     raise exception 'Niemand mit diesem Namen oder Code gefunden.';
