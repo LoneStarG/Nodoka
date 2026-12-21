@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useUngelesen } from './freunde'
 import { Heute } from './Heute'
 import { Hinzufuegen } from './Hinzufuegen'
 import { PasswortNeu } from './Konto'
@@ -26,6 +27,7 @@ export function App() {
   const [datum, setDatum] = useState(heute())
   const [hinzu, setHinzu] = useState<{ mahlzeit: Mahlzeit } | null>(null)
   const { passwortNeu } = useSync()
+  const ungelesen = useUngelesen()
   // Über einen Rezept-Link geöffnet? Dann zuerst das Rezept zeigen
   const [rezeptCode, setRezeptCode] = useState(codeAusAdresse)
 
@@ -63,7 +65,14 @@ export function App() {
       <nav className="reiter">
         {REITER.map((r) => (
           <button key={r.id} className={r.id === reiter ? 'an' : ''} onClick={() => setReiter(r.id)}>
-            <span className="reiter-bild">{r.bild}</span>
+            <span className="reiter-bild">
+              {r.bild}
+              {r.id === 'mehr' && ungelesen > 0 && (
+                <span className="zaehler" aria-label={`${ungelesen} neue Mitteilungen`}>
+                  {ungelesen > 99 ? '99+' : ungelesen}
+                </span>
+              )}
+            </span>
             {r.name}
           </button>
         ))}

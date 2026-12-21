@@ -30,6 +30,8 @@ npm run dev
 - `src/sync.ts` – Konto und Abgleich mit Supabase. Jeder Datensatz (Eintrag, Lebensmittel, Gewicht eines Tages, Einstellungen …) ist eine Zeile in der Tabelle `daten`; die neueste Änderung gewinnt. Neue Felder in `Daten` werden automatisch mit abgeglichen (Listen mit `id` je Element, sonst als Ganzes).
 - `src/gemeinsam.ts` – gemeinsame Produktdatenbank (Supabase-Tabelle `produkte`, nur mit Konto)
 - `supabase/schema.sql` – Tabellen, Zugriffsregeln (Row Level Security) und Funktionen
+- `src/freunde.ts`, `src/Freunde.tsx`, `supabase/freunde.sql` – Freunde (per Benutzername oder Freundescode), Rezepte an Freunde schicken, Mitteilungen mit Zähler und Freigaben pro Freund (Gewicht, Abnahme-Verlauf, Tagebuch; Standard aus). Freigegebene Daten liest der Server bei jedem Abruf frisch, nach Prüfung von Freundschaft und Freigabe.
+- `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql`)
 - `src/off.ts` – Anbindung an Open Food Facts
 - `src/produkte.ts` + `public/produkte.txt` – Markenprodukte aus dem Datenexport von Open Food Facts (Lizenz [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), nur Produkte aus DE/AT mit stimmigen Nährwerten, sortiert nach Beliebtheit. Wird erst beim ersten Suchen geladen (ca. 7 MB komprimiert) und dann offline vorgehalten. Neu erzeugen mit `tools/produkte_bauen.py` (Anleitung in der Datei), danach `PRODUKTE_STAND` anpassen.
 - `src/gerichte.ts` – eingebaute Liste mit Durchschnittswerten
@@ -41,7 +43,7 @@ npm run dev
 Ohne Einträge in `.env` läuft die App wie früher nur lokal. So kommt das Konto dazu:
 
 1. Auf [supabase.com](https://supabase.com/dashboard) ein Projekt anlegen (Region Central EU / Frankfurt).
-2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken.
+2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`.
 3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/kcal-tracker/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links).
 4. Unter **Project Settings → API Keys** die Project URL und den **Publishable key** (`sb_publishable_…`, bei älteren Projekten `anon`) in `.env` eintragen. Diese beiden sind öffentlich und dürfen ins Repository. Den Secret- bzw. `service_role`-Schlüssel niemals eintragen.
 
