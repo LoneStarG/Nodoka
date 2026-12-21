@@ -127,7 +127,7 @@ export function Heute(props: Props) {
         onZurueck={() => setFavorit(null)}
         onGespeichert={(g) => {
           setFavorit(null)
-          setGespeichert(`Favorit „${g.name}" gespeichert. Du findest ihn beim Hinzufügen ganz oben.`)
+          setGespeichert(`Favorit „${g.name}" gespeichert. Du findest ihn beim Hinzufügen unter „★ Favoriten".`)
         }}
       />
     )
