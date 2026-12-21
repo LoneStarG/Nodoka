@@ -1,6 +1,7 @@
 import { PRODUKTE_STAND } from './produkte'
 import { useRef, useState } from 'react'
 import { Bedarf } from './Bedarf'
+import { Freunde, FreundeKarte } from './Freunde'
 import { KontoKarte } from './Konto'
 import { exportText, gesundheitSetzen, importText, useDaten, zielSetzen } from './store'
 import { useSync } from './sync'
@@ -12,6 +13,7 @@ export function Mehr() {
   const [meldung, setMeldung] = useState('')
   const datei = useRef<HTMLInputElement>(null)
   const konto = useSync().konto
+  const [freundeOffen, setFreundeOffen] = useState(false)
 
   const zielSpeichern = (n: number) => {
     if (!(n >= 500 && n <= 10000)) return setMeldung('Das Ziel sollte zwischen 500 und 10 000 kcal liegen.')
@@ -60,10 +62,14 @@ export function Mehr() {
     }
   }
 
+  if (freundeOffen) return <Freunde onZurueck={() => setFreundeOffen(false)} />
+
   return (
     <div className="seite">
       <h1>Mehr</h1>
       {meldung && <p className="hinweis kasten">{meldung}</p>}
+
+      {konto && <FreundeKarte onOeffnen={() => setFreundeOffen(true)} />}
 
       {daten.einstellungen.gesundheit?.aus && (
         <section className="karte">
@@ -94,6 +100,8 @@ export function Mehr() {
       </section>
 
       <Bedarf onZiel={zielSpeichern} />
+
+      {!konto && <FreundeKarte onOeffnen={() => setFreundeOffen(true)} />}
 
       <KontoKarte />
 

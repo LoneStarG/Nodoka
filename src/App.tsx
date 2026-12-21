@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { useUngelesen } from './freunde'
 import { Heute } from './Heute'
 import { Hinzufuegen } from './Hinzufuegen'
 import { PasswortNeu } from './Konto'
@@ -33,6 +34,7 @@ export function App() {
   const { passwortNeu } = useSync()
   const gesundheitAus = !!useDaten().einstellungen.gesundheit?.aus
   const reiterListe = REITER.filter((r) => r.id !== 'gesundheit' || !gesundheitAus)
+  const ungelesen = useUngelesen()
   // Über einen Rezept-Link geöffnet? Dann zuerst das Rezept zeigen
   const [rezeptCode, setRezeptCode] = useState(codeAusAdresse)
 
@@ -75,7 +77,14 @@ export function App() {
       <nav className={reiterListe.length > 5 ? 'reiter eng' : 'reiter'}>
         {reiterListe.map((r) => (
           <button key={r.id} className={r.id === reiter ? 'an' : ''} onClick={() => setReiter(r.id)}>
-            <span className="reiter-bild">{r.bild}</span>
+            <span className="reiter-bild">
+              {r.bild}
+              {r.id === 'mehr' && ungelesen > 0 && (
+                <span className="zaehler" aria-label={`${ungelesen} neue Mitteilungen`}>
+                  {ungelesen > 99 ? '99+' : ungelesen}
+                </span>
+              )}
+            </span>
             {r.name}
           </button>
         ))}

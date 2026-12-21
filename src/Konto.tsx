@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   abmelden,
   anmelden,
@@ -30,6 +30,10 @@ export function KontoKarte() {
   const [meldung, setMeldung] = useState('')
   const [fehler, setFehler] = useState('')
   const [warte, setWarte] = useState(false)
+  // Werte direkt aus den Feldern lesen: Passwort-Manager füllen sie manchmal aus,
+  // ohne dass die App davon erfährt
+  const mailFeld = useRef<HTMLInputElement>(null)
+  const pwFeld = useRef<HTMLInputElement>(null)
 
   if (!backendAktiv) return null
 
@@ -54,8 +58,25 @@ export function KontoKarte() {
     )
 
   if (!sync.konto) {
-    const pwOk = passwort.length >= 8
-    const mailOk = /.+@.+\..+/.test(email.trim())
+    /** Prüft die Eingaben; gibt die Werte zurück oder zeigt, was fehlt */
+    const eingaben = (pwPflicht: boolean, neu = false): { mail: string; pw: string } | null => {
+      const mail = (mailFeld.current?.value ?? email).trim()
+      const pw = pwFeld.current?.value ?? passwort
+      setMeldung('')
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
+        setFehler('Bitte eine gültige E-Mail-Adresse eingeben.')
+        return null
+      }
+      if (pwPflicht && !pw) {
+        setFehler('Bitte das Passwort eingeben.')
+        return null
+      }
+      if (neu && pw.length < 8) {
+        setFehler('Das Passwort braucht mindestens 8 Zeichen.')
+        return null
+      }
+      return { mail, pw }
+    }
     return (
       <section className="karte">
         <h3>Konto</h3>
@@ -66,11 +87,12 @@ export function KontoKarte() {
         </p>
         <label className="feld">
           <span>E-Mail</span>
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input ref={mailFeld} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="feld">
           <span>Passwort (mind. 8 Zeichen)</span>
           <input
+            ref={pwFeld}
             type="password"
             autoComplete="current-password"
             value={passwort}
@@ -80,23 +102,35 @@ export function KontoKarte() {
         {fehler && <p className="fehler">{fehler}</p>}
         {meldung && <p className="hinweis kasten">{meldung}</p>}
         <div className="reihe">
-          <button className="knopf" disabled={warte || !mailOk || !passwort} onClick={() => los(() => anmelden(email, passwort))}>
+          <button
+            className="knopf"
+            disabled={warte}
+            onClick={() => {
+              const w = eingaben(true)
+              if (w) los(() => anmelden(w.mail, w.pw))
+            }}
+          >
             Anmelden
           </button>
           <button
             className="knopf zweit"
-            disabled={warte || !mailOk || !pwOk}
-            onClick={() => los(() => registrieren(email, passwort))}
+            disabled={warte}
+            onClick={() => {
+              const w = eingaben(true, true)
+              if (w) los(() => registrieren(w.mail, w.pw))
+            }}
           >
             Konto erstellen
           </button>
         </div>
         <button
           className="knopf zweit"
-          disabled={warte || !mailOk}
-          onClick={() =>
-            los(() => passwortVergessen(email), 'Falls es das Konto gibt, kommt gleich eine E-Mail mit einem Link zum Zurücksetzen.')
-          }
+          disabled={warte}
+          onClick={() => {
+            const w = eingaben(false)
+            if (w)
+              los(() => passwortVergessen(w.mail), 'Falls es das Konto gibt, kommt gleich eine E-Mail mit einem Link zum Zurücksetzen.')
+          }}
         >
           Passwort vergessen
         </button>
@@ -169,8 +203,9 @@ export function PasswortNeu() {
       {fehler && <p className="fehler">{fehler}</p>}
       <button
         className="knopf gross"
-        disabled={warte || pw.length < 8}
+        disabled={warte}
         onClick={async () => {
+          if (pw.length < 8) return setFehler('Das Passwort braucht mindestens 8 Zeichen.')
           setWarte(true)
           const r = await passwortSetzen(pw)
           setWarte(false)
