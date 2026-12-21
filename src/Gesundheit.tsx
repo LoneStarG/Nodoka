@@ -164,7 +164,7 @@ function ProfilKarte(props: { gp: GesundheitsProfil; brauchtBasis: boolean; frau
     <div className="n-profil">
       {props.brauchtBasis && (
         <>
-          <p className="hinweis">Für passende Referenzwerte braucht die App Geschlecht und Geburtsjahr (oder fülle den Bedarfsrechner unter „Mehr“ aus).</p>
+          <p className="hinweis">Für passende Referenzwerte braucht die App Geschlecht und Geburtsjahr (oder fülle den Bedarfsrechner unter „Konto“ aus).</p>
           <div className="chips">
             {wahl('w', gp.geschlecht, 'Frau', { geschlecht: 'w' })}
             {wahl('m', gp.geschlecht, 'Mann', { geschlecht: 'm' })}
@@ -227,7 +227,7 @@ function ProfilKarte(props: { gp: GesundheitsProfil; brauchtBasis: boolean; frau
       <button className="knopf zweit" onClick={() => setze({ aus: true })}>
         Gesundheits-Tab ausblenden
       </button>
-      <p className="hinweis">Wieder einblenden kannst du ihn unter „Mehr“.</p>
+      <p className="hinweis">Wieder einblenden kannst du ihn unter „Konto“.</p>
     </div>
   )
 }

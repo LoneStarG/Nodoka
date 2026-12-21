@@ -270,7 +270,7 @@ function AnFreundSchicken(props: { lm: Lebensmittel }) {
         <div className="karte liste-karte">
           <h3>An wen?</h3>
           {freunde.length === 0 && (
-            <p className="hinweis">Du hast noch keine Freunde in der App. Unter „Mehr“ → „Freunde“ kannst du welche hinzufügen.</p>
+            <p className="hinweis">Du hast noch keine Freunde in der App. Unter „Konto“ → „Freunde & Mitteilungen“ kannst du welche hinzufügen.</p>
           )}
           {freunde.map((f) => (
             <button className="zeile" key={f.id} disabled={warte} onClick={() => schicken(f)}>

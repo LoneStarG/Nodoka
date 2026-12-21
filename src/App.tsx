@@ -3,8 +3,8 @@ import { useUngelesen } from './freunde'
 import { Heute } from './Heute'
 import { Hinzufuegen } from './Hinzufuegen'
 import { PasswortNeu } from './Konto'
-import { Mehr } from './Mehr'
-import { MeineLebensmittel, Rezepte } from './Meine'
+import { KontoTab } from './KontoTab'
+import { Rezepte } from './Meine'
 import { adresseAufraeumen, codeAusAdresse } from './rezept'
 import { RezeptEmpfangen } from './RezeptTeilen'
 import { useDaten } from './store'
@@ -13,7 +13,7 @@ import { Verlauf } from './Verlauf'
 import type { Mahlzeit } from './types'
 import { heute, mahlzeitJetzt } from './util'
 
-type Reiter = 'heute' | 'verlauf' | 'gesundheit' | 'lm' | 'rezepte' | 'mehr'
+type Reiter = 'heute' | 'verlauf' | 'gesundheit' | 'rezepte' | 'konto'
 
 // Erst beim Öffnen laden (Kategorien-Zuordnung, Auswertung)
 const Gesundheit = lazy(() => import('./Gesundheit'))
@@ -22,9 +22,8 @@ const REITER: { id: Reiter; name: string; bild: string }[] = [
   { id: 'heute', name: 'Tagebuch', bild: '◔' },
   { id: 'verlauf', name: 'Verlauf', bild: '↗' },
   { id: 'gesundheit', name: 'Gesundheit', bild: '♡' },
-  { id: 'lm', name: 'Lebensmittel', bild: '☰' },
   { id: 'rezepte', name: 'Rezepte', bild: '♨' },
-  { id: 'mehr', name: 'Mehr', bild: '⚙' },
+  { id: 'konto', name: 'Konto', bild: '☺' },
 ]
 
 export function App() {
@@ -71,15 +70,14 @@ export function App() {
           <Gesundheit />
         </Suspense>
       )}
-      {reiter === 'lm' && <MeineLebensmittel />}
       {reiter === 'rezepte' && <Rezepte datum={datum} />}
-      {(reiter === 'mehr' || (reiter === 'gesundheit' && gesundheitAus)) && <Mehr />}
-      <nav className={reiterListe.length > 5 ? 'reiter eng' : 'reiter'}>
+      {(reiter === 'konto' || (reiter === 'gesundheit' && gesundheitAus)) && <KontoTab />}
+      <nav className="reiter">
         {reiterListe.map((r) => (
           <button key={r.id} className={r.id === reiter ? 'an' : ''} onClick={() => setReiter(r.id)}>
             <span className="reiter-bild">
               {r.bild}
-              {r.id === 'mehr' && ungelesen > 0 && (
+              {r.id === 'konto' && ungelesen > 0 && (
                 <span className="zaehler" aria-label={`${ungelesen} neue Mitteilungen`}>
                   {ungelesen > 99 ? '99+' : ungelesen}
                 </span>

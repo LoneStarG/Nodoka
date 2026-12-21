@@ -4,8 +4,8 @@
 --
 -- Zugriffsschutz: Row Level Security (RLS) ist auf allen Tabellen an.
 -- Jede Person sieht und ändert nur ihre eigenen Tagebuch-Daten.
--- Die gemeinsame Produktdatenbank lesen alle angemeldeten Konten;
--- ändern darf ein Produkt nur, wer es angelegt hat.
+-- Die gemeinsame Produktdatenbank lesen alle angemeldeten Konten; hinein kommt
+-- nur, was geprüft wurde. Dafür danach 2026-12-vorschlaege.sql ausführen.
 
 create extension if not exists pg_trgm with schema extensions;
 
@@ -78,7 +78,7 @@ revoke all on function public.daten_hochladen(jsonb) from public, anon;
 grant execute on function public.daten_hochladen(jsonb) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 2) Gemeinsame Produktdatenbank: wächst durch Einträge aller Konten
+-- 2) Gemeinsame Produktdatenbank: wächst durch geprüfte Vorschläge aller Konten
 -- ---------------------------------------------------------------------------
 create table if not exists public.produkte (
   id          uuid        primary key default gen_random_uuid(),
@@ -105,22 +105,16 @@ create index if not exists produkte_suche on public.produkte using gin (suchtext
 
 alter table public.produkte enable row level security;
 revoke all on public.produkte from anon;
-revoke insert, update on public.produkte from authenticated;
-grant select, delete on public.produkte to authenticated;
+revoke insert, update, delete on public.produkte from authenticated;
+grant select on public.produkte to authenticated;
 
 drop policy if exists "Produkte lesen" on public.produkte;
 create policy "Produkte lesen" on public.produkte
   for select to authenticated using (true);
 
-drop policy if exists "eigene Produkte löschen" on public.produkte;
-create policy "eigene Produkte löschen" on public.produkte
-  for delete to authenticated using ((select auth.uid()) = erstellt_von);
--- Anlegen und Ändern nur über produkt_teilen() unten.
+-- Vorschlagen, Prüfen und Übernehmen: 2026-12-vorschlaege.sql
 
 -- Nährstoffe vom Etikett (Gesundheits-Tab, seit Dezember 2026; Nachrüsten: 2026-12-gesundheit.sql).
--- Produkt teilen: neu anlegen oder – wenn es von dir stammt – aktualisieren.
--- Gibt es den Strichcode schon von jemand anderem, bleibt dessen Eintrag stehen;
--- fehlende Nährstoffe darf trotzdem jeder ergänzen.
 alter table public.produkte add column if not exists mikro jsonb
   check (mikro is null or (jsonb_typeof(mikro) = 'object' and pg_column_size(mikro) < 4000));
 
@@ -142,61 +136,9 @@ $$;
 revoke all on function public.mikro_saeubern(jsonb) from public, anon;
 grant execute on function public.mikro_saeubern(jsonb) to authenticated;
 
-create or replace function public.produkt_teilen(p jsonb)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  ich uuid := auth.uid();
-  code text := nullif(regexp_replace(coalesce(p ->> 'barcode', ''), '\D', '', 'g'), '');
-  m jsonb := public.mikro_saeubern(p -> 'mikro');
-begin
-  if ich is null then
-    raise exception 'nicht angemeldet';
-  end if;
-
-  if code is not null then
-    insert into public.produkte (barcode, name, marke, basis, kcal100, e100, f100, kh100, einheiten, mikro, lokale_id, erstellt_von)
-    values (code, p ->> 'name', p ->> 'marke', coalesce(p ->> 'basis', 'g'), (p ->> 'kcal100')::real,
-            (p ->> 'e100')::real, (p ->> 'f100')::real, (p ->> 'kh100')::real,
-            coalesce(p -> 'einheiten', '[]'::jsonb), m, p ->> 'lokale_id', ich)
-    on conflict (barcode) where barcode is not null do update
-      set name = excluded.name, marke = excluded.marke, basis = excluded.basis,
-          kcal100 = excluded.kcal100, e100 = excluded.e100, f100 = excluded.f100, kh100 = excluded.kh100,
-          einheiten = excluded.einheiten,
-          mikro = nullif(coalesce(public.produkte.mikro, '{}'::jsonb) || coalesce(excluded.mikro, '{}'::jsonb), '{}'::jsonb),
-          geaendert = now()
-      where public.produkte.erstellt_von = ich;
-    -- Produkt von jemand anderem: nur fehlende Nährstoffe ergänzen
-    if m is not null then
-      update public.produkte
-        set mikro = m || coalesce(mikro, '{}'::jsonb), geaendert = now()
-        where barcode = code and erstellt_von is distinct from ich
-          and not (coalesce(mikro, '{}'::jsonb) ?& array(select jsonb_object_keys(m)));
-    end if;
-  else
-    insert into public.produkte (barcode, name, marke, basis, kcal100, e100, f100, kh100, einheiten, mikro, lokale_id, erstellt_von)
-    values (null, p ->> 'name', p ->> 'marke', coalesce(p ->> 'basis', 'g'), (p ->> 'kcal100')::real,
-            (p ->> 'e100')::real, (p ->> 'f100')::real, (p ->> 'kh100')::real,
-            coalesce(p -> 'einheiten', '[]'::jsonb), m, p ->> 'lokale_id', ich)
-    on conflict (erstellt_von, lokale_id) where barcode is null do update
-      set name = excluded.name, marke = excluded.marke, basis = excluded.basis,
-          kcal100 = excluded.kcal100, e100 = excluded.e100, f100 = excluded.f100, kh100 = excluded.kh100,
-          einheiten = excluded.einheiten,
-          mikro = nullif(coalesce(public.produkte.mikro, '{}'::jsonb) || coalesce(excluded.mikro, '{}'::jsonb), '{}'::jsonb),
-          geaendert = now();
-  end if;
-end;
-$$;
-
-revoke all on function public.produkt_teilen(jsonb) from public, anon;
-grant execute on function public.produkt_teilen(jsonb) to authenticated;
-
 -- ---------------------------------------------------------------------------
 -- 3) Konto löschen (Recht auf Löschung). Löscht das Konto samt aller eigenen
---    Daten; geteilte Produkte bleiben ohne Namensbezug erhalten.
+--    Daten; geteilte Produkte und Vorschläge bleiben ohne Namensbezug erhalten.
 -- ---------------------------------------------------------------------------
 create or replace function public.konto_loeschen()
 returns void

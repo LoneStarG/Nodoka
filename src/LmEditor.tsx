@@ -8,6 +8,8 @@ interface Props {
   lm: Lebensmittel
   titel: string
   hinweis?: string
+  /** Beim Prüfen von Vorschlägen: nicht selbst wieder als Vorschlag einreichen */
+  nichtTeilen?: boolean
   onSpeichern: (lm: Lebensmittel) => void
   onLoeschen?: () => void
   onZurueck: () => void
@@ -19,9 +21,9 @@ function txt(n: number | undefined, stellen = 1): string {
 
 /** Lebensmittel anlegen/bearbeiten: kcal, Nährwerte und eigene Einheiten */
 export function LmEditor(props: Props) {
-  /** Speichern und – mit Konto – in die gemeinsame Produktdatenbank geben */
+  /** Speichern und – mit Konto – für die gemeinsame Produktdatenbank vorschlagen */
   const fertig = (lm: Lebensmittel) => {
-    produktTeilen(lm)
+    if (!props.nichtTeilen) produktTeilen(lm)
     props.onSpeichern(lm)
   }
   const { lm } = props

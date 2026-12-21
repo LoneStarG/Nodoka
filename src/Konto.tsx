@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import {
   abmelden,
   anmelden,
-  backendAktiv,
   kontoLoeschen,
   offeneNachAbgleich,
   passwortHinweisSchliessen,
@@ -12,6 +11,7 @@ import {
   abgleichen,
   useSync,
 } from './sync'
+import type { SyncInfo } from './sync'
 import { Blatt } from './Blatt'
 
 function zeitText(ms: number | null): string {
@@ -22,9 +22,17 @@ function zeitText(ms: number | null): string {
   return new Date(ms).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
-/** Karte „Konto“ im Reiter „Mehr“ */
-export function KontoKarte() {
-  const sync = useSync()
+/** Stand des Abgleichs in einem Satz */
+export function syncText(sync: SyncInfo): string {
+  if (sync.laeuft) return 'Gleicht ab …'
+  if (sync.fehler) return sync.fehler
+  if (sync.offen > 0) return `${sync.offen} Änderungen warten aufs Hochladen.`
+  return `Alles gesichert · letzter Abgleich ${zeitText(sync.zuletzt)}`
+}
+
+/** Startseite im Reiter „Konto“: anmelden oder Konto erstellen */
+export function Anmelden() {
+  const [neu, setNeu] = useState(false)
   const [email, setEmail] = useState('')
   const [passwort, setPasswort] = useState('')
   const [meldung, setMeldung] = useState('')
@@ -34,8 +42,6 @@ export function KontoKarte() {
   // ohne dass die App davon erfährt
   const mailFeld = useRef<HTMLInputElement>(null)
   const pwFeld = useRef<HTMLInputElement>(null)
-
-  if (!backendAktiv) return null
 
   const los = async (fn: () => Promise<string | null | 'bestaetigen'>, ok?: string) => {
     setWarte(true)
@@ -49,93 +55,108 @@ export function KontoKarte() {
     else if (ok) setMeldung(ok)
   }
 
-  if (sync.startet)
-    return (
-      <section className="karte">
-        <h3>Konto</h3>
-        <p className="hinweis">Lädt …</p>
-      </section>
-    )
-
-  if (!sync.konto) {
-    /** Prüft die Eingaben; gibt die Werte zurück oder zeigt, was fehlt */
-    const eingaben = (pwPflicht: boolean, neu = false): { mail: string; pw: string } | null => {
-      const mail = (mailFeld.current?.value ?? email).trim()
-      const pw = pwFeld.current?.value ?? passwort
-      setMeldung('')
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
-        setFehler('Bitte eine gültige E-Mail-Adresse eingeben.')
-        return null
-      }
-      if (pwPflicht && !pw) {
-        setFehler('Bitte das Passwort eingeben.')
-        return null
-      }
-      if (neu && pw.length < 8) {
-        setFehler('Das Passwort braucht mindestens 8 Zeichen.')
-        return null
-      }
-      return { mail, pw }
+  /** Prüft die Eingaben; gibt die Werte zurück oder zeigt, was fehlt */
+  const eingaben = (pwPflicht: boolean): { mail: string; pw: string } | null => {
+    const mail = (mailFeld.current?.value ?? email).trim()
+    const pw = pwFeld.current?.value ?? passwort
+    setMeldung('')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
+      setFehler('Bitte eine gültige E-Mail-Adresse eingeben.')
+      return null
     }
-    return (
-      <section className="karte">
-        <h3>Konto</h3>
-        <p className="hinweis">
-          Mit einem Konto werden Tagebuch, Gewicht, Rezepte und eigene Lebensmittel gesichert und auf allen deinen Geräten
-          abgeglichen. Was du schon eingetragen hast, wird beim ersten Anmelden übernommen. Selbst angelegte Produkte kommen
-          in die gemeinsame Datenbank, damit alle sie finden. Die App geht auch ohne Internet weiter.
-        </p>
+    if (pwPflicht && !pw) {
+      setFehler('Bitte das Passwort eingeben.')
+      return null
+    }
+    if (pwPflicht && neu && pw.length < 8) {
+      setFehler('Das Passwort braucht mindestens 8 Zeichen.')
+      return null
+    }
+    return { mail, pw }
+  }
+
+  const wechseln = (n: boolean) => {
+    setNeu(n)
+    setFehler('')
+    setMeldung('')
+  }
+
+  return (
+    <section className="karte">
+      <div className="umschalter">
+        <button type="button" className={neu ? '' : 'an'} onClick={() => wechseln(false)}>
+          Anmelden
+        </button>
+        <button type="button" className={neu ? 'an' : ''} onClick={() => wechseln(true)}>
+          Konto erstellen
+        </button>
+      </div>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          const w = eingaben(true)
+          if (w) void los(() => (neu ? registrieren(w.mail, w.pw) : anmelden(w.mail, w.pw)))
+        }}
+      >
         <label className="feld">
           <span>E-Mail</span>
           <input ref={mailFeld} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="feld">
-          <span>Passwort (mind. 8 Zeichen)</span>
+          <span>{neu ? 'Passwort (mind. 8 Zeichen)' : 'Passwort'}</span>
           <input
             ref={pwFeld}
             type="password"
-            autoComplete="current-password"
+            autoComplete={neu ? 'new-password' : 'current-password'}
             value={passwort}
             onChange={(e) => setPasswort(e.target.value)}
           />
         </label>
         {fehler && <p className="fehler">{fehler}</p>}
         {meldung && <p className="hinweis kasten">{meldung}</p>}
-        <div className="reihe">
-          <button
-            className="knopf"
-            disabled={warte}
-            onClick={() => {
-              const w = eingaben(true)
-              if (w) los(() => anmelden(w.mail, w.pw))
-            }}
-          >
-            Anmelden
-          </button>
-          <button
-            className="knopf zweit"
-            disabled={warte}
-            onClick={() => {
-              const w = eingaben(true, true)
-              if (w) los(() => registrieren(w.mail, w.pw))
-            }}
-          >
-            Konto erstellen
-          </button>
-        </div>
+        <button className="knopf gross" disabled={warte}>
+          {neu ? 'Konto erstellen' : 'Anmelden'}
+        </button>
+      </form>
+      {neu ? (
+        <p className="hinweis">
+          Deine Daten werden im Konto gesichert und auf allen deinen Geräten abgeglichen. Was du schon eingetragen hast, wird
+          übernommen. Selbst angelegte Lebensmittel gehen ohne deinen Namen als Vorschlag an die gemeinsame Datenbank.
+        </p>
+      ) : (
         <button
-          className="knopf zweit"
+          className="text-knopf mittig"
           disabled={warte}
           onClick={() => {
             const w = eingaben(false)
             if (w)
-              los(() => passwortVergessen(w.mail), 'Falls es das Konto gibt, kommt gleich eine E-Mail mit einem Link zum Zurücksetzen.')
+              void los(
+                () => passwortVergessen(w.mail),
+                'Falls es das Konto gibt, kommt gleich eine E-Mail mit einem Link zum Zurücksetzen.',
+              )
           }}
         >
           Passwort vergessen
         </button>
-      </section>
-    )
+      )}
+    </section>
+  )
+}
+
+/** Unterseite „Konto verwalten“ */
+export function KontoVerwalten(props: { onZurueck: () => void; onWeg: (text: string) => void }) {
+  const sync = useSync()
+  const [fehler, setFehler] = useState('')
+  const [warte, setWarte] = useState(false)
+
+  const los = async (fn: () => Promise<string | null>, ok: string) => {
+    setWarte(true)
+    setFehler('')
+    const r = await fn()
+    setWarte(false)
+    if (r) setFehler(r)
+    else props.onWeg(ok)
   }
 
   const raus = async () => {
@@ -148,44 +169,34 @@ export function KontoKarte() {
     )
       return
     if (!confirm('Abmelden? Die Daten werden von diesem Gerät entfernt und liegen weiter in deinem Konto.')) return
-    los(abmelden, 'Abgemeldet.')
+    void los(abmelden, 'Abgemeldet.')
   }
 
   const loeschen = () => {
     if (!confirm('Konto wirklich löschen? Alle Daten im Konto werden endgültig gelöscht. Auf diesem Gerät bleiben sie erhalten.'))
       return
-    los(kontoLoeschen, 'Das Konto wurde gelöscht. Deine Daten liegen jetzt nur noch auf diesem Gerät.')
+    void los(kontoLoeschen, 'Das Konto wurde gelöscht. Deine Daten liegen jetzt nur noch auf diesem Gerät.')
   }
 
   return (
-    <section className="karte">
-      <h3>Konto</h3>
-      <p>
-        Angemeldet als <b>{sync.konto}</b>
-      </p>
-      <p className="hinweis">
-        {sync.laeuft
-          ? 'Gleicht ab …'
-          : sync.fehler
-            ? sync.fehler
-            : sync.offen > 0
-              ? `${sync.offen} Änderungen warten aufs Hochladen.`
-              : `Alles gesichert · letzter Abgleich ${zeitText(sync.zuletzt)}`}
-      </p>
-      {fehler && <p className="fehler">{fehler}</p>}
-      {meldung && <p className="hinweis kasten">{meldung}</p>}
-      <div className="reihe">
+    <Blatt titel="Konto verwalten" onZurueck={props.onZurueck}>
+      <section className="karte">
+        <p>
+          Angemeldet als <b className="konto-name">{sync.konto}</b>
+        </p>
+        <p className="hinweis">{syncText(sync)}</p>
+        {fehler && <p className="fehler">{fehler}</p>}
         <button className="knopf zweit" disabled={sync.laeuft} onClick={() => void abgleichen()}>
           Jetzt abgleichen
         </button>
         <button className="knopf zweit" disabled={warte} onClick={raus}>
           Abmelden
         </button>
-      </div>
-      <button className="knopf zweit" disabled={warte} onClick={loeschen}>
+      </section>
+      <button className="knopf gefahr" disabled={warte} onClick={loeschen}>
         Konto löschen
       </button>
-    </section>
+    </Blatt>
   )
 }
 

@@ -1,6 +1,7 @@
 // Gemeinsame Produktdatenbank (Supabase-Tabelle „produkte“), nur mit Konto.
-// Was jemand mit Konto selbst anlegt oder korrigiert, landet hier und ist dann
-// für alle angemeldeten Konten bei Suche und Scan zu finden.
+// Geprüfte Produkte finden alle angemeldeten Konten bei Suche und Scan. Was jemand
+// selbst anlegt oder korrigiert, wird zuerst nur ein Vorschlag (Tabelle
+// „vorschlaege“, siehe supabase/2026-12-vorschlaege.sql).
 import { angemeldeterClient } from './sync'
 import { NDEF, type NId } from './naehrstoffe'
 import type { Einheit, Lebensmittel, Mikro } from './types'
@@ -97,7 +98,7 @@ export async function gemeinsamPerCode(code: string): Promise<Lebensmittel | nul
   return data ? alsLm(data as unknown as ProduktZeile) : null
 }
 
-/** Soll dieses Lebensmittel in die gemeinsame Datenbank? */
+/** Soll dieses Lebensmittel für die gemeinsame Datenbank vorgeschlagen werden? */
 function teilbar(lm: Lebensmittel): boolean {
   if (lm.nurPortion || lm.rezept || !Number.isFinite(lm.kcal100) || !lm.name.trim()) return false
   if (lm.quelle === 'rezept' || lm.quelle === 'schnell') return false
@@ -106,32 +107,85 @@ function teilbar(lm: Lebensmittel): boolean {
   return lm.quelle === 'eigen' && !/^(p|bls|liste|off):/.test(lm.id)
 }
 
-/** Nach dem Speichern im Editor aufrufen. Fehler werden nur protokolliert. */
+/** Werte so, wie der Server sie erwartet */
+function alsZeile(lm: Lebensmittel) {
+  const r1 = (n: number | undefined) => (n === undefined || !Number.isFinite(n) ? null : Math.round(n * 10) / 10)
+  return {
+    barcode: lm.barcode ?? null,
+    name: lm.name.trim().slice(0, 200),
+    marke: lm.marke?.trim().slice(0, 100) || null,
+    basis: lm.basis,
+    kcal100: r1(lm.kcal100),
+    e100: r1(lm.e100),
+    f100: r1(lm.f100),
+    kh100: r1(lm.kh100),
+    einheiten: lm.einheiten.slice(0, 20),
+    mikro: mikroTeilen(lm.mikro),
+    lokale_id: lm.id,
+  }
+}
+
+/** Als Vorschlag einreichen; nach dem Speichern im Editor aufrufen. Fehler werden nur protokolliert. */
 export function produktTeilen(lm: Lebensmittel) {
   if (!teilbar(lm)) return
   void (async () => {
     try {
       const sb = await angemeldeterClient()
       if (!sb) return
-      const r1 = (n: number | undefined) => (n === undefined || !Number.isFinite(n) ? null : Math.round(n * 10) / 10)
-      const { error } = await sb.rpc('produkt_teilen', {
-        p: {
-          barcode: lm.barcode ?? null,
-          name: lm.name.trim().slice(0, 200),
-          marke: lm.marke?.trim().slice(0, 100) || null,
-          basis: lm.basis,
-          kcal100: r1(lm.kcal100),
-          e100: r1(lm.e100),
-          f100: r1(lm.f100),
-          kh100: r1(lm.kh100),
-          einheiten: lm.einheiten.slice(0, 20),
-          mikro: mikroTeilen(lm.mikro),
-          lokale_id: lm.id,
-        },
-      })
+      const { error } = await sb.rpc('produkt_teilen', { p: alsZeile(lm) })
       if (error) console.warn('Produkt nicht geteilt', error.message)
     } catch (e) {
       console.warn('Produkt nicht geteilt', e)
     }
   })()
 }
+
+// ---------------------------------------------------------------------------
+// Vorschläge prüfen (nur Verwaltung; der Server prüft das bei jedem Aufruf)
+// ---------------------------------------------------------------------------
+
+export interface Vorschlag {
+  id: string
+  geaendert: string
+  lm: Lebensmittel
+  /** Schon in der Datenbank: gleicher Strichcode bzw. gleicher Name */
+  vorhanden: Lebensmittel | null
+}
+
+type Antwort<T> = { ok: true; wert: T } | { ok: false; fehler: string }
+
+async function rufen<T>(fn: string, args?: Record<string, unknown>): Promise<Antwort<T>> {
+  try {
+    const sb = await angemeldeterClient()
+    if (!sb) return { ok: false, fehler: 'Bitte melde dich zuerst an.' }
+    const { data, error } = await sb.rpc(fn, args)
+    return error ? { ok: false, fehler: error.message } : { ok: true, wert: data as T }
+  } catch {
+    return { ok: false, fehler: 'Keine Verbindung zum Server.' }
+  }
+}
+
+/** Anzahl offener Vorschläge; null = darf nicht prüfen oder Server noch nicht umgestellt */
+export async function vorschlaegeAnzahl(): Promise<number | null> {
+  const r = await rufen<number | null>('vorschlaege_anzahl')
+  return r.ok && typeof r.wert === 'number' ? r.wert : null
+}
+
+export async function vorschlaegeListe(): Promise<Antwort<Vorschlag[]>> {
+  const r = await rufen<(ProduktZeile & { geaendert: string; vorhanden: ProduktZeile | null })[]>('vorschlaege_liste')
+  if (!r.ok) return r
+  return {
+    ok: true,
+    wert: r.wert.map((z) => ({
+      id: z.id,
+      geaendert: z.geaendert,
+      lm: alsLm(z),
+      vorhanden: z.vorhanden ? alsLm(z.vorhanden) : null,
+    })),
+  }
+}
+
+/** Für alle übernehmen, „lm“ enthält die evtl. korrigierten Werte */
+export const vorschlagUebernehmen = (v: Vorschlag, lm: Lebensmittel) =>
+  rufen<null>('vorschlag_uebernehmen', { vorschlag: v.id, stand: v.geaendert, p: alsZeile(lm) })
+export const vorschlagAblehnen = (id: string) => rufen<null>('vorschlag_ablehnen', { vorschlag: id })
