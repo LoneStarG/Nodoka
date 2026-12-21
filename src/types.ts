@@ -1,3 +1,5 @@
+import type { Profil, Radtyp, SportArt } from './energie'
+
 export type Mahlzeit = 'frueh' | 'mittag' | 'abend' | 'snack'
 
 export const MAHLZEITEN: { id: Mahlzeit; name: string }[] = [
@@ -65,6 +67,34 @@ export interface Eintrag {
 
 export interface Einstellungen {
   ziel: number
+  /** Angaben aus dem Bedarfsrechner (fehlt in älteren Daten) */
+  profil?: Profil
+}
+
+/** Sport an einem Tag. kcal (zusätzlicher Verbrauch) erhöht das Tagesziel. */
+export interface SportEintrag {
+  id: string
+  /** JJJJ-MM-TT */
+  datum: string
+  art: SportArt
+  name: string
+  minuten: number
+  km?: number
+  hm?: number
+  watt?: number
+  stufe?: number
+  rad?: Radtyp
+  puls?: number
+  uhrKcal?: number
+  /** Gewicht, mit dem gerechnet wurde */
+  kg: number
+  /** Zusätzlich zum Alltag verbraucht (erhöht das Tagesziel) */
+  kcal: number
+  /** Gesamtverbrauch in der Zeit inkl. Ruheumsatz */
+  kcalGesamt: number
+  /** Anzeige, z. B. „6 km in 35 min · 10,3 km/h" */
+  details: string
+  zeit: number
 }
 
 export interface Daten {
@@ -74,4 +104,6 @@ export interface Daten {
   /** Gewicht in kg je Tag (JJJJ-MM-TT) */
   gewichte: Record<string, number>
   einstellungen: Einstellungen
+  /** Sport-Einträge (fehlt in Sicherungen vor Dezember 2026) */
+  sport: SportEintrag[]
 }

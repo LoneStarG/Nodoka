@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Menge } from './Menge'
-import { gewichtSetzen, useDaten } from './store'
+import { Sport } from './Sport'
+import { gewichtSetzen, sportKcal, useDaten } from './store'
 import { MAHLZEITEN } from './types'
-import type { Eintrag, Lebensmittel, Mahlzeit } from './types'
+import type { Eintrag, Lebensmittel, Mahlzeit, SportEintrag } from './types'
 import { alsDatum, datumAnzeige, fmt, heute, tagVerschieben, zahl } from './util'
 
 interface Props {
@@ -88,8 +89,13 @@ function GewichtKarte({ datum }: { datum: string }) {
 export function Heute(props: Props) {
   const daten = useDaten()
   const [bearbeite, setBearbeite] = useState<Eintrag | null>(null)
+  const [sport, setSport] = useState<{ eintrag?: SportEintrag } | null>(null)
   const { datum } = props
-  const ziel = daten.einstellungen.ziel
+  const grundziel = daten.einstellungen.ziel
+  const sportHeute = daten.sport.filter((x) => x.datum === datum).sort((a, b) => a.zeit - b.zeit)
+  const sportPlus = sportKcal(daten, datum)
+  // Sport erhöht das Ziel des Tages
+  const ziel = grundziel + sportPlus
 
   const tag = daten.eintraege.filter((e) => e.datum === datum).sort((a, b) => a.zeit - b.zeit)
   const summe = tag.reduce((s, e) => s + e.kcal, 0)
@@ -104,8 +110,10 @@ export function Heute(props: Props) {
   const woche = Array.from({ length: 7 }, (_, i) => {
     const d = tagVerschieben(montag, i)
     const kcal = daten.eintraege.reduce((s, e) => (e.datum === d ? s + e.kcal : s), 0)
-    return { d, kcal }
+    return { d, kcal, ziel: grundziel + sportKcal(daten, d) }
   })
+
+  if (sport) return <Sport datum={datum} bearbeite={sport.eintrag} onFertig={() => setSport(null)} />
 
   if (bearbeite) {
     const lm = daten.lebensmittel.find((x) => x.id === bearbeite.lmId) ?? ersatzLm(bearbeite)
@@ -167,7 +175,7 @@ export function Heute(props: Props) {
           </div>
           <div>
             <b>{fmt(ziel, 0)}</b>
-            <span>Tagesziel</span>
+            <span>{sportPlus ? `Tagesziel inkl. ${fmt(sportPlus, 0)} Sport` : 'Tagesziel'}</span>
           </div>
           {hatMakros && (
             <div className="makros">
@@ -184,8 +192,8 @@ export function Heute(props: Props) {
           <button key={w.d} className={w.d === datum ? 'wtag an' : 'wtag'} onClick={() => props.setDatum(w.d)}>
             <span className="balken">
               <span
-                className={w.kcal > ziel ? 'fuellung drueber' : 'fuellung'}
-                style={{ height: `${Math.min(100, (w.kcal / ziel) * 100)}%` }}
+                className={w.kcal > w.ziel ? 'fuellung drueber' : 'fuellung'}
+                style={{ height: `${Math.min(100, (w.kcal / w.ziel) * 100)}%` }}
               />
             </span>
             <span>{alsDatum(w.d).toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</span>
@@ -219,6 +227,25 @@ export function Heute(props: Props) {
           </section>
         )
       })}
+
+      <section className="karte mahlzeit">
+        <header>
+          <h3>Sport</h3>
+          <span className="mahlzeit-kcal">{sportPlus ? `+${fmt(sportPlus, 0)} kcal` : ''}</span>
+          <button className="plus" onClick={() => setSport({})} aria-label="Sport eintragen">
+            +
+          </button>
+        </header>
+        {sportHeute.map((x) => (
+          <button className="eintrag" key={x.id} onClick={() => setSport({ eintrag: x })}>
+            <span className="eintrag-name">
+              {x.name}
+              <small>{x.details}</small>
+            </span>
+            <span className="eintrag-kcal">+{fmt(x.kcal, 0)}</span>
+          </button>
+        ))}
+      </section>
 
       <button className="fab" onClick={() => props.onHinzu()} aria-label="Essen hinzufügen">
         +

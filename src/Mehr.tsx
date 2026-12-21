@@ -1,35 +1,13 @@
 import { useRef, useState } from 'react'
+import { Bedarf } from './Bedarf'
 import { exportText, importText, useDaten, zielSetzen } from './store'
 import { fmt, heute, tagVerschieben, zahl } from './util'
-
-const AKTIV = [
-  { wert: 1.2, name: 'Kaum Bewegung (Bürojob)' },
-  { wert: 1.375, name: 'Etwas aktiv (1–3× Sport pro Woche)' },
-  { wert: 1.55, name: 'Aktiv (3–5× Sport pro Woche)' },
-  { wert: 1.725, name: 'Sehr aktiv (täglich Sport / körperliche Arbeit)' },
-]
 
 export function Mehr() {
   const daten = useDaten()
   const [zielText, setZielText] = useState(String(daten.einstellungen.ziel))
   const [meldung, setMeldung] = useState('')
   const datei = useRef<HTMLInputElement>(null)
-
-  // Bedarfsrechner (Angaben werden nicht gespeichert)
-  const [geschlecht, setGeschlecht] = useState<'m' | 'w'>('m')
-  const [alter, setAlter] = useState('')
-  const [groesse, setGroesse] = useState('')
-  const [gewicht, setGewicht] = useState('')
-  const [aktiv, setAktiv] = useState(1.375)
-  const [plan, setPlan] = useState(0)
-
-  const a = zahl(alter)
-  const g = zahl(groesse)
-  const w = zahl(gewicht)
-  const bedarf =
-    a > 0 && g > 0 && w > 0
-      ? Math.round(((10 * w + 6.25 * g - 5 * a + (geschlecht === 'm' ? 5 : -161)) * aktiv + plan) / 10) * 10
-      : null
 
   const zielSpeichern = (n: number) => {
     if (!(n >= 500 && n <= 10000)) return setMeldung('Das Ziel sollte zwischen 500 und 10 000 kcal liegen.')
@@ -98,61 +76,7 @@ export function Mehr() {
         )}
       </section>
 
-      <section className="karte">
-        <h3>Bedarf ausrechnen</h3>
-        <p className="hinweis">Grobe Schätzung nach der Mifflin-St.-Jeor-Formel. Die Angaben werden nicht gespeichert.</p>
-        <div className="umschalter">
-          <button className={geschlecht === 'm' ? 'an' : ''} onClick={() => setGeschlecht('m')}>
-            Mann
-          </button>
-          <button className={geschlecht === 'w' ? 'an' : ''} onClick={() => setGeschlecht('w')}>
-            Frau
-          </button>
-        </div>
-        <div className="reihe">
-          <label className="feld">
-            <span>Alter</span>
-            <input inputMode="numeric" value={alter} onChange={(e) => setAlter(e.target.value)} />
-          </label>
-          <label className="feld">
-            <span>Größe (cm)</span>
-            <input inputMode="decimal" value={groesse} onChange={(e) => setGroesse(e.target.value)} />
-          </label>
-          <label className="feld">
-            <span>Gewicht (kg)</span>
-            <input inputMode="decimal" value={gewicht} onChange={(e) => setGewicht(e.target.value)} />
-          </label>
-        </div>
-        <label className="feld">
-          <span>Bewegung</span>
-          <select value={aktiv} onChange={(e) => setAktiv(Number(e.target.value))}>
-            {AKTIV.map((x) => (
-              <option key={x.wert} value={x.wert}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="feld">
-          <span>Ziel</span>
-          <select value={plan} onChange={(e) => setPlan(Number(e.target.value))}>
-            <option value={-500}>Abnehmen (−500 kcal)</option>
-            <option value={-250}>Langsam abnehmen (−250 kcal)</option>
-            <option value={0}>Gewicht halten</option>
-            <option value={300}>Zunehmen (+300 kcal)</option>
-          </select>
-        </label>
-        {bedarf !== null && (
-          <div className="reihe">
-            <p className="ergebnis">
-              <b>{fmt(bedarf, 0)} kcal</b> pro Tag
-            </p>
-            <button className="knopf" onClick={() => zielSpeichern(bedarf)}>
-              Als Ziel übernehmen
-            </button>
-          </div>
-        )}
-      </section>
+      <Bedarf onZiel={zielSpeichern} />
 
       <section className="karte">
         <h3>Deine Daten</h3>
@@ -195,7 +119,9 @@ export function Mehr() {
       <p className="fuss">
         Produktdaten beim Scannen und bei der Online-Suche: Open Food Facts (openfoodfacts.org), Lizenz ODbL. Nährwertdatenbank: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0,
         Lizenz CC BY 4.0, blsdb.de. Die Werte
-        der eingebauten Gerichte-Liste sind Durchschnittswerte.
+        der eingebauten Gerichte-Liste sind Durchschnittswerte. Bedarf und Sport: Formeln nach Mifflin-St Jeor, Harris-Benedict,
+        Müller, Katch-McArdle, FAO/WHO/UNU 2004, ACSM, Keytel und dem Compendium of Physical Activities 2024 (Quellen beim
+        Bedarfsrechner und beim Sport).
       </p>
     </div>
   )

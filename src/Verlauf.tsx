@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { PointerEvent } from 'react'
-import { useDaten } from './store'
+import { sportKcal, useDaten } from './store'
 import { alsDatum, fmt, heute, tagVerschieben } from './util'
 
 const ZEITRAEUME = [7, 30, 90]
@@ -180,11 +180,17 @@ export function Verlauf() {
   const kcal = tage.map((d) => jeTag.get(d)?.kcal ?? null)
   const gewicht = tage.map((d) => daten.gewichte[d] ?? null)
 
-  const erfasst = tage.flatMap((d) => jeTag.get(d) ?? [])
+  // Sport erhöht das Ziel des jeweiligen Tages
+  const zielAm = (d: string) => ziel + sportKcal(daten, d)
+  const erfasst = tage.flatMap((d) => {
+    const t = jeTag.get(d)
+    return t ? [{ ...t, ziel: zielAm(d) }] : []
+  })
   const schnitt = (wert: (t: { kcal: number; e: number; f: number; kh: number }) => number) =>
     erfasst.length ? erfasst.reduce((s, t) => s + wert(t), 0) / erfasst.length : 0
   const kcalSchnitt = schnitt((t) => t.kcal)
-  const imZiel = erfasst.filter((t) => t.kcal <= ziel).length
+  const imZiel = erfasst.filter((t) => t.kcal <= t.ziel).length
+  const zielSchnitt = erfasst.length ? erfasst.reduce((s, t) => s + t.ziel, 0) / erfasst.length : ziel
   const hatMakros = erfasst.some((t) => t.e || t.f || t.kh)
 
   const gw = gewicht.flatMap((w) => (w === null ? [] : [w]))
@@ -254,10 +260,10 @@ export function Verlauf() {
               </div>
               <div className="stat">
                 <b>
-                  {kcalSchnitt - ziel > 0 ? '+' : '−'}
-                  {fmt(Math.abs(kcalSchnitt - ziel), 0)} kcal
+                  {kcalSchnitt - zielSchnitt > 0 ? '+' : '−'}
+                  {fmt(Math.abs(kcalSchnitt - zielSchnitt), 0)} kcal
                 </b>
-                <span>Durchschnitt gegenüber Ziel</span>
+                <span>Durchschnitt gegenüber Ziel{daten.sport.length ? ' (inkl. Sport)' : ''}</span>
               </div>
               <div className="stat">
                 <b>
