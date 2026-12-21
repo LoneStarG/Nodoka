@@ -5,6 +5,7 @@ import { GERICHTE } from './gerichte'
 import { LmEditor } from './LmEditor'
 import { Menge } from './Menge'
 import { produktPerCode, produktSuche } from './off'
+import { produkteGeladen, produkteLaden, produkteSuche, produktOffline } from './produkte'
 import { Scanner } from './Scanner'
 import { eintragSpeichern, lmSpeichern, useDaten } from './store'
 import { MAHLZEITEN } from './types'
@@ -82,6 +83,25 @@ export function Hinzufuegen(props: Props) {
     return blsSuche(s, new Set(eigene.map((x) => x.id)))
   }, [suche, eigene, blsBereit])
 
+  // Markenprodukte (Open Food Facts, offline) erst laden, wenn gesucht wird
+  const [prodStatus, setProdStatus] = useState<'aus' | 'laedt' | 'bereit' | 'fehler'>(
+    produkteGeladen() ? 'bereit' : 'aus',
+  )
+  const sucht = suche.trim().length >= 2
+  useEffect(() => {
+    if (!sucht || prodStatus !== 'aus') return
+    setProdStatus('laedt')
+    produkteLaden().then(
+      () => setProdStatus('bereit'),
+      () => setProdStatus('fehler'),
+    )
+  }, [sucht, prodStatus])
+  const produkte = useMemo(() => {
+    const s = suche.trim()
+    if (prodStatus !== 'bereit' || s.length < 2) return []
+    return produkteSuche(s, new Set(eigene.map((x) => x.id)))
+  }, [suche, eigene, prodStatus])
+
   const onlineSuchen = async () => {
     setLaedt(true)
     setFehler('')
@@ -100,7 +120,19 @@ export function Hinzufuegen(props: Props) {
     if (meins) return setGewaehlt(meins)
     setLaedt(true)
     try {
-      const lm = await produktPerCode(code)
+      let lm: Lebensmittel | null
+      try {
+        lm = await produktPerCode(code)
+      } catch (e) {
+        // ohne Internet: in der Offline-Liste nachsehen
+        await produkteLaden().catch(() => {})
+        lm = produktOffline(code)
+        if (!lm) throw e
+      }
+      if (!lm) {
+        await produkteLaden().catch(() => {})
+        lm = produktOffline(code)
+      }
       if (!lm)
         setEditor({
           lm: leeresLm({ barcode: code, quelle: 'scan' }),
@@ -217,9 +249,23 @@ export function Hinzufuegen(props: Props) {
         </>
       )}
 
+      {produkte.length > 0 && (
+        <>
+          <h3>Markenprodukte (Open Food Facts)</h3>
+          <div className="liste">
+            {produkte.map((lm) => (
+              <LmZeile key={lm.id} lm={lm} onClick={() => setGewaehlt(eigeneFassung(lm))} />
+            ))}
+          </div>
+        </>
+      )}
+      {s.length >= 2 && prodStatus === 'laedt' && (
+        <p className="hinweis">Produktliste wird geladen (einmalig ca. 7 MB, danach auch offline) …</p>
+      )}
+
       {s.length >= 2 && !online && !laedt && (
         <button className="knopf zweit" onClick={onlineSuchen}>
-          Produkte online suchen: „{s}"
+          Neueste Produkte online suchen: „{s}"
         </button>
       )}
       {online && (
