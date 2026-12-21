@@ -1,6 +1,6 @@
-// Datenspeicher: alles liegt lokal auf dem Gerät (localStorage).
-// Die App greift nur über die Funktionen hier auf die Daten zu – wenn später
-// ein Login mit Cloud-Abgleich dazukommt, muss nur diese Datei geändert werden.
+// Datenspeicher: alles liegt lokal auf dem Gerät (localStorage), auch mit Konto.
+// Die App greift nur über die Funktionen hier auf die Daten zu. Ist ein Konto
+// angemeldet, gleicht sync.ts die Änderungen im Hintergrund mit dem Server ab.
 import { useSyncExternalStore } from 'react'
 import type { Daten, Eintrag, Lebensmittel } from './types'
 
@@ -38,8 +38,16 @@ function laden(): Daten {
 let daten = laden()
 const hoerer = new Set<() => void>()
 
-function aendern(fn: (d: Daten) => Daten) {
+/** Wird bei jeder Änderung aus der App aufgerufen (für den Abgleich mit dem Server) */
+let beiAenderung: ((alt: Daten, neu: Daten) => void) | null = null
+export function aenderungenBeobachten(fn: (alt: Daten, neu: Daten) => void) {
+  beiAenderung = fn
+}
+
+function aendern(fn: (d: Daten) => Daten, vomServer = false) {
+  const alt = daten
   daten = fn(daten)
+  if (!vomServer) beiAenderung?.(alt, daten)
   try {
     localStorage.setItem(SCHLUESSEL, JSON.stringify(daten))
   } catch (e) {
@@ -100,6 +108,16 @@ export function gewichtSetzen(datum: string, kg: number | null) {
 
 export function zielSetzen(ziel: number) {
   aendern((d) => ({ ...d, einstellungen: { ...d.einstellungen, ziel } }))
+}
+
+/** Änderungen vom Server übernehmen (werden nicht wieder hochgeladen) */
+export function serverAenderungen(fn: (d: Daten) => Daten) {
+  aendern((d) => pruefen(fn(d)) ?? d, true)
+}
+
+/** Alle Daten auf diesem Gerät löschen (beim Abmelden) */
+export function lokalLeeren() {
+  aendern(() => leer(), true)
 }
 
 export function exportText(): string {

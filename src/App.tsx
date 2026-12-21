@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Heute } from './Heute'
 import { Hinzufuegen } from './Hinzufuegen'
+import { PasswortNeu } from './Konto'
 import { Mehr } from './Mehr'
 import { MeineLebensmittel, Rezepte } from './Meine'
+import { useSync } from './sync'
 import { Verlauf } from './Verlauf'
 import type { Mahlzeit } from './types'
 import { heute, mahlzeitJetzt } from './util'
@@ -21,6 +23,9 @@ export function App() {
   const [reiter, setReiter] = useState<Reiter>('heute')
   const [datum, setDatum] = useState(heute())
   const [hinzu, setHinzu] = useState<{ mahlzeit: Mahlzeit } | null>(null)
+  const { passwortNeu } = useSync()
+
+  if (passwortNeu) return <PasswortNeu />
 
   if (hinzu)
     return <Hinzufuegen modus="eintrag" datum={datum} mahlzeit={hinzu.mahlzeit} onZurueck={() => setHinzu(null)} />

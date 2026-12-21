@@ -1,6 +1,6 @@
 # Kcal-Tracker
 
-Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintragen. Ohne Konto – alle Daten liegen nur auf dem jeweiligen Gerät, jedes Handy hat sein eigenes Tagebuch.
+Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintragen. Die Daten liegen immer auf dem Gerät, die App geht also auch offline. Mit einem (freiwilligen) Konto werden sie zusätzlich bei Supabase gesichert und zwischen den eigenen Geräten abgeglichen.
 
 ## Was die App kann
 
@@ -12,6 +12,8 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet
 - Gewicht pro Tag eintragen; Reiter „Verlauf" mit Gewichts- und kcal-Diagramm samt Statistiken über 7, 30 oder 90 Tage
 - Bedarfsrechner, Sicherung herunterladen und einspielen
+- Konto (E-Mail + Passwort): Abgleich von Tagebuch, Gewicht, Rezepten, eigenen Lebensmitteln und Einstellungen zwischen Geräten; beim ersten Anmelden werden die Daten des Geräts übernommen
+- Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, finden alle anderen Konten bei Suche und Scan
 
 ## Entwickeln
 
@@ -24,11 +26,27 @@ npm run dev
 
 ## Aufbau
 
-- `src/store.ts` – Datenspeicher (localStorage). Nur hierüber wird auf Daten zugegriffen; ein späterer Login mit Cloud-Abgleich müsste nur diese Datei ändern.
+- `src/store.ts` – Datenspeicher (localStorage). Nur hierüber wird auf Daten zugegriffen.
+- `src/sync.ts` – Konto und Abgleich mit Supabase. Jeder Datensatz (Eintrag, Lebensmittel, Gewicht eines Tages, Einstellungen …) ist eine Zeile in der Tabelle `daten`; die neueste Änderung gewinnt. Neue Felder in `Daten` werden automatisch mit abgeglichen (Listen mit `id` je Element, sonst als Ganzes).
+- `src/produkte.ts` – gemeinsame Produktdatenbank (Tabelle `produkte`)
+- `supabase/schema.sql` – Tabellen, Zugriffsregeln (Row Level Security) und Funktionen
 - `src/off.ts` – Anbindung an Open Food Facts
 - `src/gerichte.ts` – eingebaute Liste mit Durchschnittswerten
 - `src/bls.ts` + `public/bls.json` – Bundeslebensmittelschlüssel (BLS) 4.0 mit 7.140 Lebensmitteln und Gerichten (Name, kcal, Eiweiß, Fett, Kohlenhydrate je 100 g). Quelle: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), heruntergeladen von https://blsdb.de/download
 - `src/Heute.tsx`, `Hinzufuegen.tsx`, `Menge.tsx`, `Scanner.tsx`, `LmEditor.tsx`, `Meine.tsx`, `Mehr.tsx` – Oberfläche
+
+## Backend (Supabase) einrichten
+
+Ohne Einträge in `.env` läuft die App wie früher nur lokal. So kommt das Konto dazu:
+
+1. Auf [supabase.com](https://supabase.com/dashboard) ein Projekt anlegen (Region Central EU / Frankfurt).
+2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken.
+3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/kcal-tracker/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links).
+4. Unter **Project Settings → API Keys** die Project URL und den **Publishable key** (`sb_publishable_…`, bei älteren Projekten `anon`) in `.env` eintragen. Diese beiden sind öffentlich und dürfen ins Repository. Den Secret- bzw. `service_role`-Schlüssel niemals eintragen.
+
+Der Ablauf `.github/workflows/supabase-wach.yml` ruft alle drei Tage die Funktion `lebenszeichen` auf, damit das Gratis-Projekt nicht nach 7 Tagen ohne Zugriff pausiert.
+
+Für eine spätere Veröffentlichung fehlen noch: Datenschutzerklärung (Gewicht und Ernährung sind Gesundheitsdaten, also Einwilligung nach Art. 9 DSGVO), Impressum, ein eigener E-Mail-Versand (SMTP; der eingebaute von Supabase schafft nur wenige Mails pro Stunde) und eine Möglichkeit, falsche Produkte in der gemeinsamen Datenbank zu melden. Konto löschen gibt es schon.
 
 ## Veröffentlichen
 

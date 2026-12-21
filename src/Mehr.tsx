@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
+import { KontoKarte } from './Konto'
 import { exportText, importText, useDaten, zielSetzen } from './store'
+import { useSync } from './sync'
 import { fmt, heute, tagVerschieben, zahl } from './util'
 
 const AKTIV = [
@@ -14,6 +16,7 @@ export function Mehr() {
   const [zielText, setZielText] = useState(String(daten.einstellungen.ziel))
   const [meldung, setMeldung] = useState('')
   const datei = useRef<HTMLInputElement>(null)
+  const konto = useSync().konto
 
   // Bedarfsrechner (Angaben werden nicht gespeichert)
   const [geschlecht, setGeschlecht] = useState<'m' | 'w'>('m')
@@ -154,12 +157,21 @@ export function Mehr() {
         )}
       </section>
 
+      <KontoKarte />
+
       <section className="karte">
         <h3>Deine Daten</h3>
+        {konto ? (
+          <p className="hinweis">
+            Deine Daten liegen auf diesem Gerät und in deinem Konto. Eine Sicherungsdatei kannst du zusätzlich herunterladen.
+            Beim Einspielen werden die Daten im Konto mit ersetzt.
+          </p>
+        ) : (
         <p className="hinweis">
           Alles liegt nur auf diesem Gerät – ohne Konto. Jedes Handy hat dadurch sein eigenes Tagebuch. Wenn du das Handy
           wechselst oder die Browserdaten löschst, sind die Daten weg: Lade deshalb ab und zu eine Sicherung herunter.
         </p>
+        )}
         <div className="reihe">
           <button className="knopf zweit" onClick={exportieren}>
             Sicherung herunterladen
