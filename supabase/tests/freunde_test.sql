@@ -38,7 +38,7 @@ select 'A name falsch', pg_temp.fehler($$select public.benutzername_setzen('a b'
 select 'A direkt insert profil', pg_temp.fehler($$insert into public.profile(user_id, benutzername) values ('00000000-0000-0000-0000-00000000000b','fake')$$);
 select 'A direkt update', pg_temp.fehler($$update public.profile set benutzername='x12' $$);
 select 'A direkt insert freundschaft', pg_temp.fehler($$insert into public.freundschaften(a,b,von,status) values ('00000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-00000000000a','freunde')$$);
-select 'A direkt insert freigabe', pg_temp.fehler($$insert into public.freigaben(besitzer,freund,gewicht) values ('00000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-00000000000a',true)$$);
+select 'A direkt insert freigabe', pg_temp.fehler($$insert into public.freigaben(besitzer,freund,arten) values ('00000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-00000000000a',array['gewicht'])$$);
 select 'A direkt insert mitteilung', pg_temp.fehler($$insert into public.mitteilungen(an,art) values ('00000000-0000-0000-0000-00000000000b','rezept')$$);
 select 'A interne fn', pg_temp.fehler($$select public.sind_freunde('00000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000b')$$);
 

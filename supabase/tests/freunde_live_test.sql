@@ -4,7 +4,7 @@
 -- Legt drei Test-Konten an, spielt alles durch und macht am Ende ALLES
 -- rückgängig (der Block endet absichtlich mit einer Fehlermeldung, dadurch
 -- bleibt nichts in der Datenbank). Das Ergebnis steht in der Fehlermeldung:
---   "TEST OK: 28 von 28 Prüfungen bestanden"  → alles gut
+--   "TEST OK: 47 von 47 Prüfungen bestanden"  → alles gut
 --   "TEST FEHLER: …"                            → Liste der fehlgeschlagenen Prüfungen
 do $test$
 declare
@@ -16,6 +16,7 @@ declare
   n int;
   j jsonb;
   t text;
+  x text;
 
 begin
   insert into auth.users (id, email, aud, role) values
@@ -25,7 +26,17 @@ begin
   insert into public.daten (user_id, art, schluessel, inhalt, geaendert) values
     (b, 'gewichte', to_char(current_date - 10, 'YYYY-MM-DD'), '82.4', 1),
     (b, 'gewichte', to_char(current_date - 1, 'YYYY-MM-DD'), '80.1', 1),
-    (b, 'eintraege', 'test1', jsonb_build_object('id', 'test1', 'datum', to_char(current_date, 'YYYY-MM-DD'), 'name', 'Müsli', 'kcal', 230), 1);
+    (b, 'eintraege', 'test1', jsonb_build_object('id', 'test1', 'datum', to_char(current_date, 'YYYY-MM-DD'), 'name', 'Müsli', 'menge', '60 g',
+      'mahlzeit', 'm1', 'kcal', 230, 'e', 8, 'f', 4, 'kh', 40), 1),
+    (b, 'mahlzeiten', 'm1', '{"id":"m1","name":"Vor dem Training","pos":1.5,"weg":"2026-12-01"}', 1),
+    (b, 'mahlzeiten', 'm2', '{"id":"m2","name":"Geheime Mahlzeit","pos":2.5}', 1),
+    (b, 'sport', 's1', jsonb_build_object('id', 's1', 'datum', to_char(current_date, 'YYYY-MM-DD'), 'name', 'Laufen',
+      'details', '6 km in 35 min', 'minuten', 35, 'km', 6, 'kcal', 400, 'kg', 80.1), 1),
+    (b, 'einstellungen', '_', '{"ziel":1800,"profil":{"geschlecht":"w","geburtsjahr":1990,"groesse":170,"gewicht":80.1,"plan":-500,"zielgewicht":70}}', 1),
+    (b, 'lebensmittel', 'l1', '{"id":"l1","name":"Privates Produkt","quelle":"eigen"}', 1),
+    (b, 'lebensmittel', 'r1', '{"id":"r1","name":"Chili","quelle":"rezept","einheiten":[{"name":"Portion","gramm":300}],"rezept":{"portionen":2,"zutaten":[{"name":"Bohnen","gramm":600,"kcal100":90,"lmId":"privat-1"}]}}', 1),
+    (b, 'gruppen', 'g1', '{"id":"g1","name":"Mein Frühstück","teile":[{"name":"Brot","kcal":100,"menge":"1","lmId":"privat-1"},{"name":"Apfel","kcal":50,"menge":"1","lmId":"bls:F110100"}]}', 1),
+    (b, 'sportFavoriten', 'f1', '{"id":"f1","name":"Abendrunde","art":"laufen","minuten":30,"kg":80.1,"genutzt":3,"zuletzt":1}', 1);
 
   execute 'set local role authenticated';
 
@@ -45,7 +56,7 @@ begin
   begin insert into public.freundschaften (a, b, von, status) values (least(b, c), greatest(b, c), c, 'freunde');
     fehl := fehl || 'C konnte Freundschaft direkt anlegen'::text;
   exception when insufficient_privilege then ok := ok + 1; end;
-  begin insert into public.freigaben (besitzer, freund, gewicht) values (b, c, true);
+  begin insert into public.freigaben (besitzer, freund, arten) values (b, c, array['gewicht']);
     fehl := fehl || 'C konnte Freigabe direkt anlegen'::text;
   exception when insufficient_privilege then ok := ok + 1; end;
   begin insert into public.mitteilungen (an, art) values (b, 'rezept');
@@ -90,11 +101,65 @@ begin
   if j -> 'gewicht' ->> 'kg' = '80.1' and jsonb_array_length(j -> 'tagebuch') = 1 then ok := ok + 1;
   else fehl := fehl || ('Voll-Freigabe falsch: ' || j::text); end if;
 
+  -- alte App-Version: „Tagebuch“ bringt den Sport mit, sonst nichts Neues
+  if j ? 'sport' and j ->> 'ziel' = '1800' and not j ?| array['koerper', 'ziele', 'kalorien', 'naehrwerte', 'rezepte', 'favoriten', 'gesundheit']
+     and not (j #> '{tagebuch,0}') ? 'e' then ok := ok + 1;
+  else fehl := fehl || ('Alte Schalter geben Neues frei: ' || coalesce(j::text, 'null')); end if;
+  if jsonb_array_length(j -> 'mahlzeiten') = 1 and j #>> '{mahlzeiten,0,name}' = 'Vor dem Training' then ok := ok + 1;
+  else fehl := fehl || ('Mahlzeiten-Namen falsch: ' || coalesce(j::text, 'null')); end if;
+
+  -- jeder Schalter einzeln: genau der eigene Teil wird sichtbar, kein anderer
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform public.freigaben_schalten(a, array['gewicht', 'verlauf', 'tagebuch', 'sport'], false);
+  foreach x in array array['gewicht', 'verlauf', 'koerper', 'ziele', 'kalorien', 'naehrwerte', 'tagebuch', 'rezepte', 'favoriten', 'sport', 'gesundheit'] loop
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', b, 'role', 'authenticated')::text, true);
+    perform public.freigaben_schalten(a, array[x], true);
+    if x = 'gesundheit' then perform public.bericht_setzen('{"werte":[{"id":"FE"}]}'); end if;
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', a, 'role', 'authenticated')::text, true);
+    j := public.freund_daten(b);
+    if j ? x and (select count(*) from jsonb_object_keys(j) k where k <> x
+         and not (k = 'verlauf_relativ' and x = 'verlauf')
+         and not (k = 'ziel' and x in ('ziele', 'kalorien', 'tagebuch'))
+         and not (k = 'mahlzeiten' and x = 'tagebuch')
+         and not (k = 'sport_favoriten' and x = 'favoriten')) = 0
+       and j::text not like '%80.1%' = (x <> 'gewicht') and j::text not like '%privat-1%' and j::text not like '%Privates%'
+       and jsonb_typeof(j -> x) <> 'null' then ok := ok + 1;
+    else fehl := fehl || ('Schalter ' || x || ' falsch: ' || j::text); end if;
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', b, 'role', 'authenticated')::text, true);
+    perform public.freigaben_schalten(a, array[x], false);
+  end loop;
+
+  -- Auswertung: nur solange sie jemand sehen darf, und nie direkt lesbar
+  perform public.bericht_setzen('{"werte":[]}');
+  perform public.freigaben_schalten(a, array['gesundheit'], true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', a, 'role', 'authenticated')::text, true);
+  j := public.freund_daten(b);
+  if j = '{"gesundheit": null}'::jsonb then ok := ok + 1;
+  else fehl := fehl || ('Auswertung blieb liegen: ' || coalesce(j::text, 'null')); end if;
+  begin select count(*) into n from public.berichte; fehl := fehl || 'Tabelle berichte ist direkt lesbar'::text;
+  exception when insufficient_privilege then ok := ok + 1; end;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', b, 'role', 'authenticated')::text, true);
+  begin perform public.freigaben_schalten(a, array['quatsch'], true); fehl := fehl || 'Unbekannte Freigabe ging durch'::text;
+  exception when others then ok := ok + 1; end;
+
+  -- ältere App-Version ändert nur ihre eigenen Schalter
+  perform public.freigaben_schalten(a, array['tagebuch', 'rezepte', 'gesundheit'], true);
+  perform public.freigabe_setzen(a, true, false, true);
+  select ich_teile into j from public.freunde_liste();
+  if (j ->> 'gewicht')::boolean and (j ->> 'tagebuch')::boolean and (j ->> 'rezepte')::boolean and not (j ->> 'sport')::boolean then ok := ok + 1;
+  else fehl := fehl || ('Alte App ändert fremde Schalter: ' || coalesce(j::text, 'null')); end if;
+  perform public.freigabe_setzen(a, false, false, false);
+  select ich_teile into j from public.freunde_liste();
+  if not (j ->> 'tagebuch')::boolean and (j ->> 'rezepte')::boolean then ok := ok + 1;
+  else fehl := fehl || ('Alte App schaltet falsch aus: ' || coalesce(j::text, 'null')); end if;
+
   -- C (kein Freund) sieht nichts
   perform set_config('request.jwt.claims', jsonb_build_object('sub', c, 'role', 'authenticated')::text, true);
   begin perform public.freund_daten(b); fehl := fehl || 'C sah Daten von B'::text;
   exception when others then ok := ok + 1; end;
   begin perform public.freigabe_setzen(b, true, true, true); fehl := fehl || 'C konnte Freigabe für B setzen'::text;
+  exception when others then ok := ok + 1; end;
+  begin perform public.freigaben_schalten(b, array['gewicht'], true); fehl := fehl || 'C konnte Schalter für B setzen'::text;
   exception when others then ok := ok + 1; end;
   begin perform public.rezept_senden(b, 'X', 'zABCDEF'); fehl := fehl || 'C konnte B ein Rezept schicken'::text;
   exception when others then ok := ok + 1; end;
@@ -121,7 +186,7 @@ begin
   if public.ungelesen() = 0 then ok := ok + 1; else fehl := fehl || 'Gelesen-Markieren geht nicht'::text; end if;
 
   -- Widerruf wirkt sofort
-  perform public.freigabe_setzen(a, false, false, false);
+  perform public.freigaben_schalten(a, array['rezepte', 'gesundheit'], false);
   perform set_config('request.jwt.claims', jsonb_build_object('sub', a, 'role', 'authenticated')::text, true);
   if public.freund_daten(b) = '{}'::jsonb then ok := ok + 1; else fehl := fehl || 'Widerruf wirkt nicht'::text; end if;
 
