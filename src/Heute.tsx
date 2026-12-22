@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GruppeEditor, gruppeAusEintraegen } from './Favoriten'
+import { SpeicherHinweis } from './Konto'
 import { MahlzeitenAnpassen } from './MahlzeitenAnpassen'
 import { tagesAbschnitte } from './mahlzeiten'
 import { Menge } from './Menge'
@@ -176,6 +177,7 @@ export function Heute(props: Props) {
 
   return (
     <div className="seite">
+      <SpeicherHinweis />
       <div className="datumleiste">
         <button onClick={() => props.setDatum(tagVerschieben(datum, -1))} aria-label="Tag zurück">
           ‹
