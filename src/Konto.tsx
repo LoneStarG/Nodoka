@@ -33,6 +33,10 @@ export function syncText(sync: SyncInfo): string {
   return `Alles gesichert · letzter Abgleich ${zeitText(sync.zuletzt)}`
 }
 
+/** Steht überall dort, wo die App eine E-Mail verschickt */
+const SPAM_HINWEIS =
+  'Nichts da? Die E-Mail kommt von „Nodoka“ und landet leider oft im Spam-Ordner. Markiere sie dort als „Kein Spam“, dann kommen die nächsten eher richtig an.'
+
 /** Startseite im Reiter „Konto“: anmelden oder Konto erstellen */
 export function Anmelden() {
   const [neu, setNeu] = useState(false)
@@ -60,7 +64,7 @@ export function Anmelden() {
     if (r === 'bestaetigen') {
       setOffeneMail(mail)
       setMeldung(
-        `Fast fertig: Wir haben eine E-Mail an ${mail} geschickt. Tippe innerhalb von ${LINK_GUELTIG} auf den Link darin und melde dich danach hier an. Schau auch im Spam-Ordner nach.`,
+        `Fast fertig: Wir haben eine E-Mail an ${mail} geschickt. Tippe innerhalb von ${LINK_GUELTIG} auf den Link darin und melde dich danach hier an. ${SPAM_HINWEIS}`,
       )
     } else if (r === 'unbestaetigt') {
       setOffeneMail(mail)
@@ -167,7 +171,7 @@ export function Anmelden() {
             void los(
               offeneMail,
               () => bestaetigungErneut(offeneMail),
-              `Neue E-Mail an ${offeneMail} ist unterwegs. Der Link gilt ${LINK_GUELTIG}. Nimm den aus der neuesten E-Mail.`,
+              `Neue E-Mail an ${offeneMail} ist unterwegs. Der Link gilt ${LINK_GUELTIG}. Nimm den aus der neuesten E-Mail. ${SPAM_HINWEIS}`,
             )
           }
         >
@@ -189,7 +193,7 @@ export function Anmelden() {
               void los(
                 w.mail,
                 () => passwortVergessen(w.mail),
-                `Falls es das Konto gibt, kommt gleich eine E-Mail mit einem Link zum Zurücksetzen. Er gilt ${LINK_GUELTIG}.`,
+                `Falls es das Konto gibt, kommt gleich eine E-Mail mit einem Link zum Zurücksetzen. Er gilt ${LINK_GUELTIG}. ${SPAM_HINWEIS}`,
               )
           }}
         >
