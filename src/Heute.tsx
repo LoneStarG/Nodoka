@@ -67,27 +67,26 @@ function GewichtKarte({ datum }: { datum: string }) {
         ;(document.activeElement as HTMLElement | null)?.blur()
       }}
     >
-      <label htmlFor="gewicht">Gewicht</label>
+      <label htmlFor="gewicht">
+        Gewicht <small>kg</small>
+      </label>
       <span className={fehler ? 'gewicht-info fehler' : 'gewicht-info'}>
         {fehler
           ? 'z. B. 82,45'
           : wert !== undefined && zahl(text) === wert
             ? 'gespeichert'
             : davor
-              ? `zuletzt ${fmt(daten.gewichte[davor], 2)} kg`
+              ? `zuletzt ${fmt(daten.gewichte[davor], 2)}`
               : ''}
       </span>
-      <span className="gewicht-feld">
-        <input
-          id="gewicht"
-          inputMode="decimal"
-          value={text}
-          placeholder="–"
-          onChange={(e) => setText(e.target.value)}
-          onBlur={speichern}
-        />
-        kg
-      </span>
+      <input
+        id="gewicht"
+        inputMode="decimal"
+        value={text}
+        placeholder="–"
+        onChange={(e) => setText(e.target.value)}
+        onBlur={speichern}
+      />
     </form>
   )
 }

@@ -801,7 +801,8 @@ h3 {
 /* ── Gewicht und „Mahlzeiten anpassen“ im Tagebuch ── */
 .halb {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* links mindestens so breit, dass „zuletzt 123,45“ neben das Feld passt */
+  grid-template-columns: minmax(182px, 1fr) 1fr;
   gap: 12px;
   margin-bottom: 12px;
 }
@@ -811,46 +812,60 @@ h3 {
   min-width: 0;
 }
 
+/* Beschriftung und Hinweis links übereinander, rechts das schmale Feld */
 .gewicht {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 1fr 68px;
+  align-content: center;
+  align-items: center;
+  column-gap: 6px;
+  padding: 7px 10px;
 }
 
 .gewicht label {
   font-weight: 600;
   font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.gewicht label small {
+  font-weight: 400;
+  color: var(--grau);
 }
 
 .gewicht-info {
-  font-size: 0.75rem;
-  color: var(--grau);
+  grid-row: 2;
   margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--grau);
+}
+
+.gewicht-info:empty {
+  display: none;
+}
+
+/* ohne Hinweis steht die Beschriftung mittig neben dem Feld */
+.gewicht label:has(+ .gewicht-info:empty) {
+  grid-row: 1 / span 2;
 }
 
 .gewicht-info.fehler {
   color: var(--rot);
 }
 
-.gewicht-feld {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-}
-
 .gewicht input {
-  flex: 1;
-  text-align: right;
-  padding: 9px 10px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  text-align: center;
+  padding: 6px 4px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .mz-anpassen {
+  padding: 7px 4px;
+  line-height: 1.2;
   color: var(--gruen-dunkel);
   font-weight: 600;
   font-size: 0.95rem;
