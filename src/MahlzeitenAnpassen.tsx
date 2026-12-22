@@ -1,7 +1,7 @@
 // Mahlzeiten anpassen (Tagebuch) und Auswahl der Mahlzeit beim Eintragen
 import { useState } from 'react'
 import { Blatt } from './Blatt'
-import { aktiveMahlzeiten, alleMahlzeiten, giltAm, mitNamen } from './mahlzeiten'
+import { alleMahlzeiten, giltAm, mitNamen } from './mahlzeiten'
 import { mahlzeitEntfernen, mahlzeitenSpeichern, useDaten } from './store'
 import type { Mahlzeit, MahlzeitDef } from './types'
 import { alsDatum, heute, neueId } from './util'
@@ -48,8 +48,8 @@ export function MahlzeitenAnpassen(props: { onZurueck: () => void }) {
   const [neu, setNeu] = useState('')
   const [fehler, setFehler] = useState('')
   const alle = alleMahlzeiten(daten)
-  const aktive = aktiveMahlzeiten(daten, heute())
-  const entfernte = alle.filter((m) => !aktive.includes(m))
+  const aktive = alle.filter((m) => giltAm(m, heute()))
+  const entfernte = alle.filter((m) => !giltAm(m, heute()))
   const hinten = () => Math.max(...alle.map((m) => m.pos)) + 1
 
   const schieben = (i: number, richtung: number) => {
