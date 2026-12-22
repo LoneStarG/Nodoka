@@ -237,9 +237,11 @@ h3 {
 
 .passwort-feld input {
   padding-right: 50px;
+  /* Firefox blendet sonst je nach Einstellung ein zweites, eigenes Auge ein */
+  appearance: textfield;
 }
 
-/* Edge blendet sonst ein zweites, eigenes Auge ein */
+/* dasselbe für Edge */
 .passwort-feld input::-ms-reveal {
   display: none;
 }
