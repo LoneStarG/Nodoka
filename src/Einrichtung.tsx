@@ -18,8 +18,8 @@ import {
   RegelFrage,
   TagFrage,
   WahlZeile,
-  ZielFrage,
 } from './Fragen'
+import { ZielFrage } from './ZielFrage'
 import { formelEmpfehlung, ruheStunden } from './energie'
 import { gesundheitSichtbar, type GesundheitsProfil } from './naehrstoffe'
 import { ARBEIT_VORLAGEN, FREI_VORLAGEN, useProfilEntwurf } from './profil'
@@ -132,8 +132,6 @@ export function Einrichtung(props: { umfang: Umfang; onZurueck: () => void; onGe
         return p.arbeitstage > 0 && ruheStunden(p.arbeitstag) < 0 ? 'Ein Tag hat höchstens 24 Stunden.' : ''
       case 'frei':
         return ruheStunden(p.freitag) < 0 ? 'Ein Tag hat höchstens 24 Stunden.' : ''
-      case 'ziel':
-        return frau && gp.phase && p.plan < 0 ? 'Bitte wähle ein Ziel ohne Abnehmen.' : ''
       case 'gesundheit':
         return mitGesundheit === null ? 'Bitte wähle eine der beiden Möglichkeiten.' : ''
       default:
@@ -161,7 +159,7 @@ export function Einrichtung(props: { umfang: Umfang; onZurueck: () => void; onGe
     gehe(schritte[nr + 1])
   }
 
-  const zielMoeglich = !!b && b.ziel >= 500 && b.ziel <= 10000
+  const zielMoeglich = !!b?.brauchbar
   const ergebnis = (uebernehmen: boolean) => {
     if (!b) return
     e.speichern()
@@ -222,10 +220,7 @@ export function Einrichtung(props: { umfang: Umfang; onZurueck: () => void; onGe
         {frau && (
           <PhaseFrage
             gp={gp}
-            setze={(x) => {
-              setze(x)
-              if (x.phase && p.plan < 0) e.aendern({ plan: 0 })
-            }}
+            setze={setze}
           />
         )}
         <ZielFrage e={e} phase={frau ? gp.phase : undefined} />
@@ -243,11 +238,12 @@ export function Einrichtung(props: { umfang: Umfang; onZurueck: () => void; onGe
             </p>
           }
         >
-          <p className="ergebnis-gross">
-            <b>{fmt(b.ziel, 0)}</b> kcal pro Tag
-          </p>
+          {b.brauchbar && (
+            <p className="ergebnis-gross">
+              <b>{fmt(b.ziel, 0)}</b> kcal pro Tag
+            </p>
+          )}
           <Rechnung e={e} />
-          {!zielMoeglich && <p className="fehler">Dieser Wert ist nicht plausibel. Bitte prüfe deine Angaben.</p>}
         </Frage>
       ),
     gesundheit: () => (

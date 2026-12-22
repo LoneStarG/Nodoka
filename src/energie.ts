@@ -28,6 +28,11 @@ export interface Profil {
   freitag: Tagesablauf
   /** kcal pro Tag zum Abnehmen (negativ) oder Zunehmen */
   plan: number
+  /** Freiwillig, für Dauer und Einschätzung (fehlt in älteren Daten) */
+  zielgewicht?: number
+  muskeln?: 'wenig' | 'normal' | 'viel'
+  /** Sporttage pro Woche, grob */
+  sportTage?: number
 }
 
 /**
@@ -110,14 +115,24 @@ export interface Bedarf {
   pal: number
   alltag: number
   ziel: number
+  /** kg pro Woche, die mit „ziel" zu erwarten sind (negativ = Abnahme) */
+  tempo: number
+  /** false: So wenig bleibt übrig, dass es kein Tagesziel mehr ist (auch null oder negativ möglich) */
+  brauchbar: boolean
 }
+
+/** Kleinstes Tagesziel, das die App als Zahl annimmt (auch bei eigener Eingabe) */
+export const ZIEL_MIN = 500
+export const ZIEL_MAX = 10000
 
 export function bedarf(p: Profil, kg: number): Bedarf | null {
   const gu = grundumsatz(p.formel, p.geschlecht, kg, p.groesse, alterAus(p.geburtsjahr), p.kfa)
   if (gu === null) return null
   const w = palWoche(p)
   const alltag = gu * w
-  return { grundumsatz: gu, pal: w, alltag, ziel: Math.round((alltag + p.plan) / 10) * 10 }
+  const ziel = Math.round((alltag + p.plan) / 10) * 10
+  // 1 kg ≈ 7000 kcal
+  return { grundumsatz: gu, pal: w, alltag, ziel, tempo: p.plan / 1000, brauchbar: ziel >= ZIEL_MIN && ziel <= ZIEL_MAX }
 }
 
 // ─────────────────────────── Sport ───────────────────────────

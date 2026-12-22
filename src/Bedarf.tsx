@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { QUELLEN } from './energie'
-import { ArbeitstageFrage, FormelFrage, GeschlechtFrage, JahrFrage, KfaFrage, KoerperFrage, Rechnung, TagFrage, ZielFrage } from './Fragen'
+import { ArbeitstageFrage, FormelFrage, GeschlechtFrage, JahrFrage, KfaFrage, KoerperFrage, Rechnung, TagFrage } from './Fragen'
+import { ZielFrage } from './ZielFrage'
 import { ARBEIT_VORLAGEN, FREI_VORLAGEN, useProfilEntwurf } from './profil'
 import { useDaten } from './store'
 import { fmt } from './util'
+import { ZIEL_QUELLEN } from './ziel'
 
 /** Bedarfsrechner: Grundumsatz × Bewegungsfaktor aus dem echten Tagesablauf (alles auf einer Seite) */
 export function Bedarf(props: { onZiel: (kcal: number) => void }) {
@@ -69,16 +71,20 @@ export function Bedarf(props: { onZiel: (kcal: number) => void }) {
 
       {e.zuViel ? (
         <p className="fehler">Bitte die Stunden prüfen: Ein Tag hat höchstens 24 Stunden.</p>
-      ) : phase && p.plan < 0 ? (
-        <p className="fehler">Bitte wähle ein Ziel ohne Abnehmen.</p>
       ) : b ? (
         <>
           <Rechnung e={e} />
           <div className="reihe">
             <p className="ergebnis">
-              <b>{fmt(b.ziel, 0)} kcal</b> pro Tag
+              {b.brauchbar ? (
+                <>
+                  <b>{fmt(b.ziel, 0)} kcal</b> pro Tag
+                </>
+              ) : (
+                'Noch kein Tagesziel'
+              )}
             </p>
-            <button className="knopf" onClick={uebernehmen}>
+            <button className="knopf" disabled={!b.brauchbar} onClick={uebernehmen}>
               Als Ziel übernehmen
             </button>
           </div>
@@ -90,7 +96,7 @@ export function Bedarf(props: { onZiel: (kcal: number) => void }) {
       <details>
         <summary className="hinweis">Quellen</summary>
         <ul className="quellen">
-          {QUELLEN.map((q) => (
+          {[...QUELLEN, ...ZIEL_QUELLEN].map((q) => (
             <li key={q}>{q}</li>
           ))}
         </ul>

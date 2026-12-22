@@ -1623,3 +1623,175 @@ details summary {
 .ergebnis-gross b {
   font-size: 2.2rem;
 }
+
+/* ── Ziel mit Tempo-Skala ── */
+.tempo-felder {
+  margin-top: 14px;
+}
+
+.skala {
+  margin: 20px 0 4px;
+}
+
+.skala-balken {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--linie);
+}
+
+.skala-balken span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.skala-balken span:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.skala-balken span:nth-last-child(2) {
+  border-radius: 0 7px 7px 0;
+}
+
+.skala-balken i {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  background: var(--karte);
+  border: 4px solid var(--text);
+  transition: left 0.25s;
+}
+
+.skala-text {
+  position: relative;
+  height: 1.2rem;
+  margin-top: 9px;
+  color: var(--grau);
+  font-size: 0.75rem;
+}
+
+.skala-text span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.skala-text span:first-child {
+  transform: none;
+}
+
+.skala-text span:last-child {
+  transform: translateX(-100%);
+}
+
+.skala-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+  color: var(--grau);
+  font-size: 0.78rem;
+}
+
+.skala-legende i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 3px;
+}
+
+.grad-0 {
+  background: #2e9e5b;
+}
+
+.grad-1 {
+  background: #a9c93f;
+}
+
+.grad-2 {
+  background: #eda62f;
+}
+
+.grad-3 {
+  background: #d9683c;
+}
+
+.einschaetzung {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--linie);
+  border-left: 5px solid #2e9e5b;
+  background: var(--feld);
+}
+
+.einschaetzung.rand-1 {
+  border-left-color: #a9c93f;
+}
+
+.einschaetzung.rand-2 {
+  border-left-color: #eda62f;
+}
+
+.einschaetzung.rand-3 {
+  border-left-color: #d9683c;
+}
+
+.einschaetzung p {
+  margin: 0;
+}
+
+.einschaetzung ul {
+  margin: 8px 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.einschaetzung li + li {
+  margin-top: 5px;
+}
+
+.einschaetzung .knopf {
+  margin: 10px 0 0;
+}
+
+.tempo-frage {
+  margin: 12px 0 8px;
+  font-size: 0.92rem;
+}
+
+.eigenes-ziel {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.ziel-weg {
+  flex: none;
+  width: 44px;
+  margin-bottom: 8px;
+  color: var(--grau);
+  font-size: 1.3rem;
+}
+
+.ziel-tipps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.ziel-tipps li + li {
+  margin-top: 10px;
+}
+
+.ziel-tipps b {
+  display: block;
+}
