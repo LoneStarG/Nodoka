@@ -4,7 +4,7 @@ import { FORMELN, alterAus, bedarf, kfaGueltig, ruheStunden, type Formel, type P
 import type { GesundheitsProfil } from './naehrstoffe'
 import { profilSetzen, useDaten } from './store'
 import { fmt, heute, zahl } from './util'
-import { MUSKELN, SPORT_TAGE, TEMPO_AB, TEMPO_ZU, planAus } from './ziel'
+import { MUSKELN, SPORT_TAGE } from './ziel'
 
 const ARBEITSTAG: Tagesablauf = { schlaf: 7.5, sitzen: 8, stehen: 2, gehen: 1, schwer: 0 }
 const FREITAG: Tagesablauf = { schlaf: 8.5, sitzen: 1, stehen: 3, gehen: 2, schwer: 0 }
@@ -39,7 +39,7 @@ function vollstaendig(p: Partial<Profil> | undefined, gp: GesundheitsProfil | un
     arbeitstage: zahlOder(p?.arbeitstage, 5),
     arbeitstag: tag(p?.arbeitstag, ARBEITSTAG),
     freitag: tag(p?.freitag, FREITAG),
-    plan: Math.min(planAus(TEMPO_ZU), Math.max(-planAus(TEMPO_AB), zahlOder(p?.plan, 0))),
+    plan: zahlOder(p?.plan, 0),
     zielgewicht: zahlOder(p?.zielgewicht, 0) || undefined,
     muskeln: MUSKELN.find((m) => m.wert === p?.muskeln)?.wert,
     sportTage: SPORT_TAGE.find((s) => s.wert === p?.sportTage)?.wert,

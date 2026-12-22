@@ -5,7 +5,7 @@ import { ZielFrage } from './ZielFrage'
 import { ARBEIT_VORLAGEN, FREI_VORLAGEN, useProfilEntwurf } from './profil'
 import { useDaten } from './store'
 import { fmt } from './util'
-import { ZIEL_QUELLEN, grenzen, zielFehler } from './ziel'
+import { ZIEL_QUELLEN } from './ziel'
 
 /** Bedarfsrechner: Grundumsatz × Bewegungsfaktor aus dem echten Tagesablauf (alles auf einer Seite) */
 export function Bedarf(props: { onZiel: (kcal: number) => void }) {
@@ -13,7 +13,6 @@ export function Bedarf(props: { onZiel: (kcal: number) => void }) {
   const entwurf = useProfilEntwurf()
   const { p, b } = entwurf
   const phase = p.geschlecht === 'w' ? gp?.phase : undefined
-  const planFehler = zielFehler(p.plan, grenzen(p, entwurf.kg, entwurf.alter, phase))
   const [tagArt, setTagArt] = useState<'arbeit' | 'frei'>('arbeit')
   const [gespeichert, setGespeichert] = useState(false)
 
@@ -72,16 +71,20 @@ export function Bedarf(props: { onZiel: (kcal: number) => void }) {
 
       {e.zuViel ? (
         <p className="fehler">Bitte die Stunden prüfen: Ein Tag hat höchstens 24 Stunden.</p>
-      ) : planFehler ? (
-        <p className="fehler">{planFehler}</p>
       ) : b ? (
         <>
           <Rechnung e={e} />
           <div className="reihe">
             <p className="ergebnis">
-              <b>{fmt(b.ziel, 0)} kcal</b> pro Tag
+              {b.brauchbar ? (
+                <>
+                  <b>{fmt(b.ziel, 0)} kcal</b> pro Tag
+                </>
+              ) : (
+                'Noch kein Tagesziel'
+              )}
             </p>
-            <button className="knopf" onClick={uebernehmen}>
+            <button className="knopf" disabled={!b.brauchbar} onClick={uebernehmen}>
               Als Ziel übernehmen
             </button>
           </div>

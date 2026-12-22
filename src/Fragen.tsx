@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import {
   FORMELN,
   TAETIGKEITEN,
+  ZIEL_MIN,
   formelEmpfehlung,
   grundumsatz,
   kfaGueltig,
@@ -356,20 +357,14 @@ function TagFelder(props: { tag: Tagesablauf; setTag: (t: Tagesablauf) => void }
   )
 }
 
-/** Erklärt, warum das Tagesziel nicht so tief geht wie gewünscht */
-export function Begrenzt({ b }: { b: Bedarf }) {
-  const t = Math.abs(b.tempo)
+/** Kein sinnvolles Tagesziel: ehrlich sagen, dass Essen allein nicht reicht */
+function Unbrauchbar({ b }: { b: Bedarf }) {
+  if (b.ziel > ZIEL_MIN) return <p className="hinweis kasten">Dieser Wert ist nicht plausibel. Bitte prüfe deine Angaben.</p>
   return (
     <p className="hinweis kasten">
-      Dein Tagesziel bleibt bei <b>{fmt(b.ziel, 0)} kcal</b>, damit du genug Nährstoffe bekommst. Noch weniger isst man
-      üblicherweise nur mit ärztlicher Begleitung. {t >= 0.05 ? (
-        <>
-          Damit nimmst du etwa <b>{fmt(t, 2)} kg pro Woche</b> ab.
-        </>
-      ) : (
-        'Dein Verbrauch liegt schon nahe an dieser Grenze.'
-      )}{' '}
-      Schneller geht es über mehr Bewegung: Sport erhöht dein Tagesziel, und was du davon nicht aufisst, kommt beim Abnehmen dazu.
+      Dieses Tempo geht allein übers Essen nicht auf: Du verbrauchst etwa <b>{fmt(b.alltag, 0)} kcal</b> am Tag,{' '}
+      {b.ziel > 0 ? `übrig blieben nur ${fmt(b.ziel, 0)} kcal.` : 'zum Essen bliebe also nichts übrig.'} Ein Tagesziel kann die App
+      daraus nicht machen.
     </p>
   )
 }
@@ -399,20 +394,20 @@ export function Rechnung({ e }: E) {
               <td>{p.plan < 0 ? 'Abnehmen' : 'Zunehmen'}</td>
               <td>
                 {p.plan > 0 ? '+' : '−'}
-                {fmt(b.begrenzt ? b.alltag - b.ziel : Math.abs(p.plan), 0)} kcal
+                {fmt(Math.abs(p.plan), 0)} kcal
               </td>
             </tr>
           )}
         </tbody>
       </table>
-      {b.begrenzt ? (
-        <Begrenzt b={b} />
+      {!b.brauchbar ? (
+        <Unbrauchbar b={b} />
       ) : (
         p.plan < 0 &&
         b.ziel < b.grundumsatz && (
           <p className="hinweis kasten">
-            Ein ehrgeiziges Ziel: Es liegt unter deinem Grundumsatz. Viel Eiweiß und Krafttraining helfen dir jetzt besonders.
-            Fühlst du dich länger schlapp, iss ruhig etwas mehr.
+            Dein Ziel liegt unter deinem Grundumsatz. Eiweiß und Krafttraining helfen dir jetzt besonders. Fühlst du dich länger
+            schlapp, schwindelig oder frierst viel, iss mehr und lass es ärztlich abklären.
           </p>
         )
       )}

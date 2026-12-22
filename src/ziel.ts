@@ -1,13 +1,12 @@
 // Ziele: Tempo, Grenzen, Einschätzung der Schwere und Tipps. Quellen: ZIEL_QUELLEN unten und docs/ziele.md.
-import { bedarf, kfaGueltig, palWoche, type Bedarf, type Profil } from './energie'
+import { bedarf, kfaGueltig, type Profil } from './energie'
 import type { GesundheitsProfil } from './naehrstoffe'
 import { fmt } from './util'
 
-/** Obergrenzen des Reglers in kg pro Woche */
+/** Enden der Skala in kg pro Woche. Eintippen lässt sich auch mehr. */
 export const TEMPO_AB = 2.5
 /** 1 kg/Woche wurde bei Überernährung im Versuch erreicht: 6 kg in 6 Wochen (docs/ziele.md) */
 export const TEMPO_ZU = 1
-export const TEMPO_SCHRITT = 0.05
 
 /** 1 kg Körpergewicht ≈ 7000 kcal, also 1 kg pro Woche ≈ 1000 kcal am Tag */
 export const planAus = (tempo: number) => Math.round(tempo * 1000)
@@ -37,30 +36,6 @@ export function bmi(kg: number, cm: number): number | null {
   return kg > 0 && cm > 0 ? kg / (cm / 100) ** 2 : null
 }
 
-export interface Grenzen {
-  /** Höchstes Tempo beim Abnehmen, 0 = gesperrt (kg pro Woche) */
-  ab: number
-  zu: number
-  grund?: 'phase' | 'untergewicht' | 'jung'
-}
-
-/** Wie weit darf der Regler gehen? */
-export function grenzen(p: Profil, kg: number, alter: number, phase?: GesundheitsProfil['phase']): Grenzen {
-  const b = bmi(kg, p.groesse)
-  if (phase) return { ab: 0, zu: 0.5, grund: 'phase' }
-  if (b !== null && b < 18.5) return { ab: 0, zu: TEMPO_ZU, grund: 'untergewicht' }
-  if (alter > 0 && alter < 18) return { ab: 0.5, zu: 0.5, grund: 'jung' }
-  return { ab: TEMPO_AB, zu: TEMPO_ZU }
-}
-
-/** Fehlertext, wenn das gewählte Ziel außerhalb der Grenzen liegt, sonst '' */
-export function zielFehler(plan: number, g: Grenzen): string {
-  if (plan < 0 && g.ab === 0) return 'Bitte wähle ein Ziel ohne Abnehmen.'
-  if (-plan > planAus(g.ab)) return `Bitte wähle höchstens ${fmt(g.ab, 2)} kg Abnahme pro Woche.`
-  if (plan > planAus(g.zu)) return `Bitte wähle höchstens ${fmt(g.zu, 2)} kg Zunahme pro Woche.`
-  return ''
-}
-
 /**
  * Wochen bis zum Zielgewicht. Rechnet Woche für Woche mit dem neuen Gewicht, weil ein
  * leichterer Körper weniger verbraucht. null = mit diesem Ziel nicht erreichbar.
@@ -69,100 +44,154 @@ export function wochenBis(p: Profil, kg: number, ziel: number): number | null {
   if (!p.plan || !(ziel > 0) || Math.sign(ziel - kg) !== Math.sign(p.plan)) return null
   let g = kg
   for (let w = 0; w < 520; w++) {
-    const t = bedarf(p, g)?.tempo ?? 0
-    if (Math.abs(t) < 0.05) return null
+    const b = bedarf(p, g)
+    if (!b?.brauchbar) return null
+    const t = b.tempo
     if (Math.abs(ziel - g) <= Math.abs(t)) return w + Math.abs((ziel - g) / t)
     g += t
   }
   return null
 }
 
-// ─────────────────────────── Wie schwer wird es? ───────────────────────────
+// ─────────────────────────── Einschätzung aus dem Gesamtprofil ───────────────────────────
 
-export const STUFEN = ['Locker', 'Gut machbar', 'Fordernd', 'Hart', 'Sehr hart'] as const
+/** 0 passt gut, 1 ehrgeizig, 2 sehr fordernd, 3 kritisch */
+export type Grad = 0 | 1 | 2 | 3
+export const GRADE = ['passt gut', 'ehrgeizig', 'sehr fordernd', 'kritisch'] as const
+
+export interface Person {
+  p: Profil
+  kg: number
+  alter: number
+  phase?: GesundheitsProfil['phase']
+}
 
 export interface Einschaetzung {
-  /** 0–4, Index in STUFEN */
-  stufe: number
+  grad: Grad
+  /** Wichtigstes zuerst */
   gruende: string[]
 }
 
-/** Körperfett: Angabe, sonst aus BMI, Alter und Geschlecht (Deurenberg 1991), nach Muskelstand verschoben */
-function kfaSchaetzen(p: Profil, kg: number, alter: number): number {
+/** Körperfett in %: Angabe, sonst aus BMI, Alter und Geschlecht (Deurenberg 1991), nach Muskeln und Sport verschoben */
+export function koerperfett({ p, kg, alter }: Person): number {
   if (kfaGueltig(p.kfa)) return p.kfa
   const roh = 1.2 * (bmi(kg, p.groesse) ?? 24) + 0.23 * alter - (p.geschlecht === 'm' ? 10.8 : 0) - 5.4
-  return roh + (p.muskeln === 'viel' ? -6 : p.muskeln === 'wenig' ? 3 : 0)
+  const muskeln = p.muskeln === 'viel' ? -6 : p.muskeln === 'wenig' ? 3 : 0
+  const sport = (p.sportTage ?? 0) >= 3 ? -2 : 0
+  return Math.min(60, Math.max(p.geschlecht === 'm' ? 6 : 13, roh + muskeln + sport))
 }
 
+/** So viel Energie kann 1 kg Körperfett am Tag höchstens liefern (Modell von Alpert 2005: 290 kJ) */
+const FETT_KCAL = 69
+
+const stufe = (x: number, grenzen: [number, number, number]) => grenzen.filter((g) => x > g).length as Grad
+
 /**
- * Grobe Einschätzung, eigene Heuristik: vor allem der Anteil am Verbrauch, dazu das Tempo
- * im Verhältnis zum Körpergewicht, Fettreserven, Muskelstand und Bewegung.
+ * Wie passt ein Tempo zu diesem Körper? Jede Regel gibt einen Grad, der höchste zählt.
+ * Quellen und Grenzwerte: docs/ziele.md. Orientierung, keine Diagnose.
  */
-export function einschaetzen(p: Profil, kg: number, alter: number, b: Bedarf): Einschaetzung | null {
-  const diff = Math.abs(b.ziel - b.alltag)
-  if (!p.plan || diff < 25) return null
-  const anteil = diff / b.alltag
-  const rate = (Math.abs(b.tempo) / kg) * 100
-  const ab = p.plan < 0
-  const gruende = [
-    ab
-      ? `Du isst etwa ${fmt(anteil * 100, 0)} % weniger, als du verbrauchst.`
-      : `Du isst etwa ${fmt(anteil * 100, 0)} % mehr, als du verbrauchst.`,
-  ]
-  let punkte = anteil * 10 + Math.max(0, rate - 0.5) * 1.5
+export function einschaetzen(person: Person, plan: number): Einschaetzung | null {
+  const { p, kg, alter, phase } = person
+  const b = bedarf({ ...p, plan }, kg)
+  const index = bmi(kg, p.groesse)
+  if (!b || index === null || !plan) return null
+  const regeln: { grad: Grad; text: string }[] = []
+  const regel = (grad: Grad, text: string) => regeln.push({ grad, text })
+  const tempo = Math.abs(plan) / 1000
+  const rate = (tempo / kg) * 100
+  const rateText = `${fmt(rate, 1)} % deines Gewichts pro Woche`
 
-  if (ab) {
-    const kfa = kfaSchaetzen(p, kg, alter)
-    const [wenig, viel] = p.geschlecht === 'm' ? [15, 25] : [23, 33]
-    if (kfa < wenig) {
-      punkte += 1
-      gruende.push('Du hast wenig Fettreserven. Dann meldet sich der Hunger früher und Muskeln brauchen mehr Schutz.')
-    } else if (kfa > viel) {
-      punkte -= 0.5
-      gruende.push('Dein Körper hat Reserven, aus denen er gut Energie holen kann. Das macht es leichter.')
-    }
-    if (p.muskeln === 'viel') gruende.push('Du bringst viele Muskeln mit. Mit Krafttraining und Eiweiß hältst du sie.')
-    if (p.muskeln === 'wenig') {
-      punkte += 0.3
-      gruende.push('Muskeln kannst du nebenbei aufbauen: Wer neu mit Krafttraining anfängt, macht schnell Fortschritte.')
-    }
+  if (plan < 0) {
+    if (index < 18.5)
+      regel(3, `Dein Gewicht ist für deine Größe schon niedrig (BMI ${fmt(index, 1)}). Weiter abzunehmen kann Herz, Knochen und Hormone belasten.`)
+    else if (index < 20) regel(2, `Du bist nah an der Grenze zum Untergewicht (BMI ${fmt(index, 1)}). Halten oder Muskeln aufbauen bringt dir wahrscheinlich mehr.`)
+    if (phase === 'schwanger') regel(3, 'In der Schwangerschaft kann eine Diät dem Kind schaden. Sprich dein Ziel bitte vorher ärztlich ab.')
+    const fett = (koerperfett(person) / 100) * kg
+    const anteil = -plan / (fett * FETT_KCAL)
+    const roh = stufe(anteil, [0.45, 0.7, 1])
+    // Bis 0,7 % pro Woche haben auch schlanke Sportler mit Training Muskeln gehalten (Garthe 2011)
+    const g = rate <= 0.7 && roh > 1 ? 1 : roh
+    regel(
+      g,
+      g === 0
+        ? `Du hast grob geschätzt ${fmt(fett, 0)} kg Fettreserven. Daraus kann dein Körper die fehlende Energie gut holen.`
+        : g === 1
+          ? `Deine Fettreserven (grob geschätzt ${fmt(fett, 0)} kg) können die fehlende Energie liefern, sind dabei aber gut gefordert.`
+          : g === 2
+            ? `Deine Fettreserven (grob geschätzt ${fmt(fett, 0)} kg) reichen für dieses Tempo nur knapp. Dann holt sich der Körper leichter Energie aus Muskeln.`
+            : `Aus deinen Fettreserven (grob geschätzt ${fmt(fett, 0)} kg) lässt sich so viel Energie am Tag wohl nicht holen. Der Rest käme aus Muskeln.`,
+    )
+    const r = stufe(rate, [1, 1.5, 2])
+    regel(r, r === 0 ? `Das sind ${rateText}, ein Tempo, das gut durchzuhalten ist.` : `Das sind ${rateText}. Bis etwa 1 % gelingt es am leichtesten, Muskeln zu halten.`)
+
+    const unten = p.geschlecht === 'm' ? 1500 : 1200
+    if (!b.brauchbar) regel(3, 'Allein übers Essen geht dieses Tempo nicht auf, es bliebe fast nichts zum Essen übrig.')
+    else if (b.ziel < 800)
+      regel(3, `Es bleiben ${b.ziel} kcal am Tag. Unter 800 kcal gehört das in ärztliche Hände, weil Nährstoffmangel und Kreislaufprobleme drohen.`)
+    else if (b.ziel < 1200)
+      regel(2, `Es bleiben ${b.ziel} kcal am Tag. Zwischen 800 und 1200 kcal wird sonst mit fachlicher Begleitung und höchstens 12 Wochen lang gegessen.`)
+    else if (b.ziel < unten) regel(1, `Es bleiben ${b.ziel} kcal am Tag. Da lohnt es sich, besonders nährstoffreich zu essen.`)
+
+    if (tempo > 1.5) regel(1, 'Bei mehr als 1,5 kg pro Woche entstehen leichter Gallensteine. Etwas Fett zu den Mahlzeiten hilft dagegen.')
+
+    if (phase === 'stillend')
+      regel(tempo > 1 ? 3 : tempo > 0.5 ? 2 : 1, 'In der Stillzeit ist langsames Abnehmen in Ordnung, dein Bedarf ist aber höher, als hier steht. Sprich es am besten kurz ärztlich ab.')
+    if (alter > 0 && alter < 18)
+      regel(tempo > 1 ? 3 : tempo > 0.5 ? 2 : 1, 'Dein Körper wächst noch und braucht dafür viel Energie. Strenge Diäten führen in jungen Jahren auch öfter zu Essstörungen. Hol dir am besten ärztlichen Rat dazu.')
+    if (alter >= 65)
+      regel(tempo > 1 ? 2 : tempo > 0.5 ? 1 : 0, 'Ab etwa 65 gehen Muskeln und Knochen schneller verloren. Empfohlen werden rund 500 kcal weniger am Tag, dazu Krafttraining und Eiweiß.')
+
+    const mager = Math.round((10.4 / (10.4 + fett)) * 10)
+    if (g < 2) regel(0, `Von 10 kg Abnahme wären ohne Training grob ${Math.max(1, mager)} kg kein Fett, sondern vor allem Muskeln und Wasser. Mit Krafttraining und Eiweiß wird es weniger.`)
   } else {
-    if (p.muskeln === 'viel') {
-      punkte += 1
-      gruende.push('Mit viel Muskeln wächst neue Muskelmasse langsamer. Hier zählt Geduld.')
-    } else if (p.muskeln === 'wenig') {
-      punkte -= 0.5
-      gruende.push('Am Anfang wachsen Muskeln am schnellsten. Das hilft dir.')
-    }
+    const r = stufe(rate, [p.muskeln === 'viel' ? 0.35 : 0.5, 1, Infinity])
+    regel(
+      r,
+      r === 0
+        ? `Das sind ${rateText}. So kann ein großer Teil davon Muskelmasse werden, wenn du trainierst.`
+        : `Das sind ${rateText}. Muskeln wachsen langsamer, deshalb kommt bei diesem Tempo auch mehr Fett dazu.`,
+    )
+    if (tempo > TEMPO_ZU) regel(2, 'Mehr als 1 kg pro Woche ist auch mit sehr viel Essen kaum zu schaffen.')
+    regel(0, `Dafür isst du etwa ${fmt((plan / b.alltag) * 100, 0)} % mehr, als du verbrauchst.`)
+    if (index < 16) regel(2, 'Nach langer Zeit mit wenig Essen muss sich der Körper langsam umgewöhnen. Starte bitte mit ärztlicher Begleitung.')
+    else if (index < 18.5) regel(0, 'Zunehmen tut dir bei deinem Gewicht gut.')
+    else if (index >= 30) regel(1, 'Muskeln kannst du mit Krafttraining auch aufbauen, ohne schwerer zu werden. Das wäre für dich oft der angenehmere Weg.')
+    if (p.sportTage === 0) regel(0, 'Mit Krafttraining wird aus dem Extra-Essen mehr Muskelmasse.')
   }
 
-  const sport = p.sportTage
-  if (sport !== undefined) {
-    if (sport >= 3) {
-      punkte += ab ? -0.5 : 0.3
-      gruende.push(
-        ab
-          ? 'Dein regelmäßiger Sport hilft: Er schützt Muskeln und du darfst an Sporttagen mehr essen.'
-          : 'Dein Sport verbraucht Energie, die du zusätzlich essen musst. Dafür landet mehr in den Muskeln.',
-      )
-    } else if (sport === 0) {
-      punkte += 0.4
-      gruende.push(
-        ab
-          ? 'Mit etwas Sport wird es leichter, schon zweimal pro Woche hilft.'
-          : 'Mit Krafttraining wird aus dem Extra-Essen mehr Muskelmasse.',
-      )
-    }
-  }
-  const pal = palWoche(p)
-  if (ab && pal < 1.5) gruende.push('Dein Alltag ist eher ruhig. Mehr Schritte geben dir Spielraum beim Essen.')
-  if (ab && pal >= 1.8 && anteil > 0.2) {
-    punkte += 0.4
-    gruende.push('Dein Alltag ist körperlich. Iss vor anstrengenden Stunden etwas, damit die Kraft reicht.')
-  }
+  const grad = Math.max(...regeln.map((x) => x.grad)) as Grad
+  // Wird es fordernd, würden beruhigende Sätze das Wichtige verwässern
+  const zeigen = regeln.filter((x) => grad < 2 || x.grad > 0).sort((x, y) => y.grad - x.grad)
+  return { grad, gruende: zeigen.map((x) => x.text).slice(0, 5) }
+}
 
-  const stufe = [1.3, 2.9, 4.1, 5.5].filter((g) => punkte >= g).length
-  return { stufe, gruende }
+export interface Zone {
+  von: number
+  bis: number
+  grad: Grad
+}
+
+/** Abschnitte der Skala von TEMPO_AB bis TEMPO_ZU, passend zu dieser Person (kg pro Woche, negativ = Abnahme) */
+export function zonen(person: Person): Zone[] {
+  const liste: Zone[] = []
+  for (let i = -TEMPO_AB * 20; i < TEMPO_ZU * 20; i++) {
+    // Jeder Abschnitt von 0,05 kg zählt nach seinem äußeren Ende
+    const grad = einschaetzen(person, (i < 0 ? i : i + 1) * 50)?.grad
+    if (grad === undefined) return []
+    const letzte = liste[liste.length - 1]
+    if (letzte && letzte.grad === grad && i !== 0) letzte.bis = (i + 1) / 20
+    else liste.push({ von: i / 20, bis: (i + 1) / 20, grad })
+  }
+  return liste
+}
+
+/** Schnellstes Tempo in dieser Richtung, das höchstens „ehrgeizig" ist (kg pro Woche, 0 = lieber halten) */
+export function vorschlag(person: Person, ab: boolean): number {
+  for (let i = (ab ? TEMPO_AB : TEMPO_ZU) * 20; i > 0; i--) {
+    const e = einschaetzen(person, (ab ? -i : i) * 50)
+    if (e && e.grad <= 1) return i / 20
+  }
+  return 0
 }
 
 // ─────────────────────────── Tipps ───────────────────────────
@@ -180,8 +209,8 @@ export interface Tipp {
   text: string
 }
 
-/** Passende Tipps. tempo = Tempo, das mit dem Tagesziel wirklich herauskommt; wunsch = am Regler gewählt */
-export function tippsFuer(p: Profil, kg: number, tempo: number, wunsch: number): Tipp[] {
+/** Passende Tipps zum gewählten Tempo (kg pro Woche, negativ = Abnahme) */
+export function tippsFuer(p: Profil, kg: number, wunsch: number): Tipp[] {
   if (!wunsch) return []
   const [von, bis] = eiweiss(p, kg, wunsch)
   const t: Tipp[] = []
@@ -220,7 +249,7 @@ export function tippsFuer(p: Profil, kg: number, tempo: number, wunsch: number):
     if (w > 1.5)
       t.push({
         titel: 'Hol dir Rückenwind aus der Arztpraxis',
-        text: 'Bei mehr als 1,5 kg pro Woche empfehlen wir vorab einen kurzen Check, zum Beispiel mit Blutwerten. Bei diesem Tempo entstehen auch leichter Gallensteine. Etwas gesundes Fett am Tag, zum Beispiel Öl oder Nüsse, wirkt dem entgegen.',
+        text: 'Bei mehr als 1,5 kg pro Woche empfehlen wir vorab einen kurzen Check, zum Beispiel mit Blutwerten. Etwas Öl oder Nüsse zu den Mahlzeiten beugt außerdem Gallensteinen vor.',
       })
   } else {
     t.push({
@@ -240,7 +269,7 @@ export function tippsFuer(p: Profil, kg: number, tempo: number, wunsch: number):
         titel: 'Kalorien trinken',
         text: 'Shakes aus Milch, Haferflocken, Banane und Nussmus sättigen weniger als festes Essen. Am besten zwischen den Mahlzeiten.',
       })
-    if ((tempo / kg) * 100 > 0.5)
+    if ((wunsch / kg) * 100 > 0.5)
       t.push({
         titel: 'Gut zu wissen',
         text: 'Muskeln wachsen nur in ihrem eigenen Tempo. Bei so schneller Zunahme kommt deshalb auch mehr Fett dazu. Geht es dir vor allem um Muskeln, sind 0,25–0,5 % deines Gewichts pro Woche ideal.',
@@ -268,7 +297,7 @@ export const SPORT_TAGE: { wert: number; name: string }[] = [
 ]
 
 export const ZIEL_QUELLEN = [
-  'Jensen MD u. a. (2014): 2013 AHA/ACC/TOS Guideline for the Management of Overweight and Obesity in Adults. Circulation 129 (Untergrenze 1200 kcal für Frauen, 1500 kcal für Männer; unter 800 kcal nur mit medizinischer Aufsicht).',
+  'Jensen MD u. a. (2014): 2013 AHA/ACC/TOS Guideline for the Management of Overweight and Obesity in Adults. Circulation 129 (übliche Ziele ab 1200 kcal für Frauen, 1500 kcal für Männer; unter 800 kcal nur mit medizinischer Aufsicht).',
   'NICE NG246 (2025): Overweight and obesity management (800–1200 kcal nur mit fachlicher Begleitung, höchstens 12 Wochen).',
   'Stokes CS, Lammert F (2021): Visc Med 37:254–260 (mehr Gallensteine bei über 1,5 kg Abnahme pro Woche, etwas Fett beugt vor).',
   'Longland TM u. a. (2016): Am J Clin Nutr 103:738–746 (2,4 g Eiweiß je kg mit Training: mehr Muskeln trotz starkem Defizit).',
@@ -277,5 +306,14 @@ export const ZIEL_QUELLEN = [
   'Iraki J u. a. (2019): Sports 7:154 (Zunahme 0,25–0,5 % pro Woche, 1,6–2,2 g Eiweiß je kg).',
   'Helms ER u. a. (2023): Sports Med Open 9:102 (schnellere Zunahme bringt vor allem mehr Fett).',
   'Norgan NG, Durnin JV (1980): Am J Clin Nutr 33:978–988 (6 kg Zunahme in 6 Wochen bei etwa 1500 kcal extra am Tag).',
+  'Alpert SS (2005): J Theor Biol 233:1–13 (Modell: 1 kg Körperfett liefert höchstens etwa 69 kcal am Tag).',
+  'Hall KD (2007): Br J Nutr 97:1059–1063 (Forbes-Formel: je weniger Fett, desto größer der Muskelanteil an der Abnahme).',
+  'Purcell K u. a. (2014): Lancet Diabetes Endocrinol 2:954–962 (200 Menschen mit BMI 30–45: schnell und langsam abgenommen, später gleich viel wieder zugenommen).',
+  'Ashtary-Larky D u. a. (2020): Br J Nutr 124:1121–1132 (Meta-Analyse: langsames Abnehmen baut etwas mehr Fett ab und schont den Grundumsatz).',
+  'Astbury NM u. a. (2018): BMJ 362:k3760 (278 Menschen mit BMI ab 30: 810 kcal am Tag mit Begleitung, meist leichte Nebenwirkungen).',
+  'Johansson K u. a. (2014): Int J Obes 38:279–284 (6640 Menschen: bei 500 kcal am Tag dreimal so oft Gallensteine wie bei 1200–1500 kcal).',
+  'Patton GC u. a. (1999): BMJ 318:765–768 (rund 1900 Jugendliche: strenge Diäten gehen deutlich öfter mit Essstörungen einher).',
+  'NICE PH27 (2010): Weight management before, during and after pregnancy.',
+  'EASO: Position Statement on Obesity in Older Adults (rund 500 kcal Defizit, Eiweiß und Krafttraining).',
   'Deurenberg P u. a. (1991): Br J Nutr 65:105–114 (Körperfett aus BMI, Alter und Geschlecht geschätzt).',
 ]
