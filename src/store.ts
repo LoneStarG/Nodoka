@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Profil } from './energie'
 import type { GesundheitsProfil } from './naehrstoffe'
+import { istEigenesZiel, type EigenesZiel } from './ziel'
 import type { Daten, Eintrag, Gruppe, Lebensmittel, SportEintrag, SportFavorit } from './types'
 
 const SCHLUESSEL = 'kcal-tracker-daten-v1'
@@ -38,6 +39,7 @@ function pruefen(roh: unknown): Daten | null {
       ...(d.einstellungen?.gesundheit && typeof d.einstellungen.gesundheit === 'object'
         ? { gesundheit: d.einstellungen.gesundheit }
         : {}),
+      ...(Array.isArray(d.einstellungen?.ziele) ? { ziele: d.einstellungen.ziele.filter(istEigenesZiel) } : {}),
     },
     // fehlt in Sicherungen vor dem Sport-Tagebuch
     sport: Array.isArray(d.sport) ? d.sport : [],
@@ -166,6 +168,20 @@ export function profilSetzen(profil: Profil) {
 
 export function gesundheitSetzen(gesundheit: GesundheitsProfil) {
   aendern((d) => ({ ...d, einstellungen: { ...d.einstellungen, gesundheit } }))
+}
+
+export function eigenesZielSpeichern(z: EigenesZiel) {
+  aendern((d) => {
+    const alt = d.einstellungen.ziele ?? []
+    return { ...d, einstellungen: { ...d.einstellungen, ziele: [...alt.filter((x) => x.id !== z.id), z] } }
+  })
+}
+
+export function eigenesZielLoeschen(id: string) {
+  aendern((d) => ({
+    ...d,
+    einstellungen: { ...d.einstellungen, ziele: (d.einstellungen.ziele ?? []).filter((x) => x.id !== id) },
+  }))
 }
 
 export function sportSpeichern(s: SportEintrag) {

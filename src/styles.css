@@ -1589,3 +1589,130 @@ details summary {
 .ergebnis-gross b {
   font-size: 2.2rem;
 }
+
+/* ── Ziel mit Tempo-Regler ── */
+.tempo {
+  margin-top: 14px;
+}
+
+.tempo-wert {
+  text-align: center;
+  margin: 0 0 8px;
+}
+
+.tempo-wert b {
+  font-size: 1.7rem;
+}
+
+.tempo-wert small {
+  display: block;
+  color: var(--grau);
+}
+
+.tempo-regler {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tempo-regler button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--linie);
+  background: var(--karte);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.tempo-regler input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--gruen);
+}
+
+.tempo-skala {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 54px 12px;
+  color: var(--grau);
+  font-size: 0.75rem;
+}
+
+.tempo-frage {
+  margin: 12px 0 8px;
+  font-size: 0.92rem;
+}
+
+.eigenes-ziel {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.ziel-weg {
+  flex: none;
+  width: 44px;
+  margin-bottom: 8px;
+  color: var(--grau);
+  font-size: 1.3rem;
+}
+
+.schwere {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--gruen-hell);
+}
+
+.schwere p {
+  margin: 0;
+}
+
+.schwere p small {
+  display: block;
+  color: var(--grau);
+}
+
+.schwere-balken {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0;
+}
+
+.schwere-balken span {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--linie);
+}
+
+.schwere-balken span.an {
+  background: var(--gruen);
+}
+
+.schwere ul,
+.ziel-tipps {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.ziel-tipps {
+  list-style: none;
+  padding: 0;
+}
+
+.ziel-tipps li + li {
+  margin-top: 10px;
+}
+
+.ziel-tipps b {
+  display: block;
+}

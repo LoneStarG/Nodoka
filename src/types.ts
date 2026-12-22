@@ -1,5 +1,6 @@
 import type { Profil, Radtyp, SportArt } from './energie'
 import type { GesundheitsProfil, NId } from './naehrstoffe'
+import type { EigenesZiel } from './ziel'
 
 export type Mahlzeit = 'frueh' | 'mittag' | 'abend' | 'snack'
 
@@ -106,6 +107,8 @@ export interface Einstellungen {
   profil?: Profil
   /** Freiwillige Angaben für den Gesundheits-Tab */
   gesundheit?: GesundheitsProfil
+  /** Selbst angelegte Ziele (fehlt in älteren Daten) */
+  ziele?: EigenesZiel[]
 }
 
 /** Sport an einem Tag. kcal (zusätzlicher Verbrauch) erhöht das Tagesziel. */

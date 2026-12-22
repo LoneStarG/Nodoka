@@ -28,6 +28,11 @@ export interface Profil {
   freitag: Tagesablauf
   /** kcal pro Tag zum Abnehmen (negativ) oder Zunehmen */
   plan: number
+  /** Freiwillig, für Dauer und Einschätzung (fehlt in älteren Daten) */
+  zielgewicht?: number
+  muskeln?: 'wenig' | 'normal' | 'viel'
+  /** Sporttage pro Woche, grob */
+  sportTage?: number
 }
 
 /**
@@ -110,6 +115,20 @@ export interface Bedarf {
   pal: number
   alltag: number
   ziel: number
+  /** Kleinstes Tagesziel beim Abnehmen */
+  mindest: number
+  /** true: Das gewünschte Tempo hätte unter „mindest" geführt */
+  begrenzt: boolean
+  /** kg pro Woche, die mit „ziel" zu erwarten sind (negativ = Abnahme) */
+  tempo: number
+}
+
+/**
+ * Unter diesen Wert geht ein Tagesziel zum Abnehmen nie: 1200 kcal (Frauen) und 1500 kcal (Männer)
+ * nach der US-Leitlinie AHA/ACC/TOS 2013. Weniger ist nur mit ärztlicher Begleitung üblich.
+ */
+export function mindestKcal(g: Geschlecht): number {
+  return g === 'm' ? 1500 : 1200
 }
 
 export function bedarf(p: Profil, kg: number): Bedarf | null {
@@ -117,7 +136,21 @@ export function bedarf(p: Profil, kg: number): Bedarf | null {
   if (gu === null) return null
   const w = palWoche(p)
   const alltag = gu * w
-  return { grundumsatz: gu, pal: w, alltag, ziel: Math.round((alltag + p.plan) / 10) * 10 }
+  const mindest = mindestKcal(p.geschlecht)
+  // Wer ohnehin weniger verbraucht als die Untergrenze, bekommt den eigenen Verbrauch
+  const unten = Math.min(mindest, alltag)
+  const begrenzt = p.plan < 0 && alltag + p.plan < unten
+  const roh = begrenzt ? unten : alltag + p.plan
+  return {
+    grundumsatz: gu,
+    pal: w,
+    alltag,
+    ziel: Math.round(roh / 10) * 10,
+    mindest,
+    begrenzt,
+    // 1 kg ≈ 7000 kcal
+    tempo: (roh - alltag) / 1000,
+  }
 }
 
 // ─────────────────────────── Sport ───────────────────────────

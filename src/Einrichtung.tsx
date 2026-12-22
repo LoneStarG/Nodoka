@@ -18,14 +18,15 @@ import {
   RegelFrage,
   TagFrage,
   WahlZeile,
-  ZielFrage,
 } from './Fragen'
+import { ZielFrage } from './ZielFrage'
 import { formelEmpfehlung, ruheStunden } from './energie'
 import { gesundheitSichtbar, type GesundheitsProfil } from './naehrstoffe'
 import { ARBEIT_VORLAGEN, FREI_VORLAGEN, useProfilEntwurf } from './profil'
 import { gesundheitSetzen, holeDaten, useDaten, zielSetzen } from './store'
 import type { Einstellungen } from './types'
 import { fmt } from './util'
+import { grenzen, zielFehler } from './ziel'
 
 export type Umfang = 'alles' | 'bedarf' | 'gesundheit'
 
@@ -133,7 +134,7 @@ export function Einrichtung(props: { umfang: Umfang; onZurueck: () => void; onGe
       case 'frei':
         return ruheStunden(p.freitag) < 0 ? 'Ein Tag hat höchstens 24 Stunden.' : ''
       case 'ziel':
-        return frau && gp.phase && p.plan < 0 ? 'Bitte wähle ein Ziel ohne Abnehmen.' : ''
+        return zielFehler(p.plan, grenzen(p, e.kg, e.alter, frau ? gp.phase : undefined))
       case 'gesundheit':
         return mitGesundheit === null ? 'Bitte wähle eine der beiden Möglichkeiten.' : ''
       default:

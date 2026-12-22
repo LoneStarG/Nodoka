@@ -9,6 +9,7 @@ import {
   kfaGueltig,
   pal,
   ruheStunden,
+  type Bedarf,
   type Tagesablauf,
 } from './energie'
 import { NDEF, type GesundheitsProfil, type NId } from './naehrstoffe'
@@ -40,7 +41,7 @@ export function Frage(props: { titel: string; kurz: ReactNode; info?: ReactNode;
   )
 }
 
-function Chips<T extends string | number | boolean | undefined>(props: {
+export function Chips<T extends string | number | boolean | undefined>(props: {
   wahl: { wert: T; name: string; gesperrt?: boolean }[]
   aktuell: T | null
   onWahl: (w: T) => void
@@ -355,44 +356,21 @@ function TagFelder(props: { tag: Tagesablauf; setTag: (t: Tagesablauf) => void }
   )
 }
 
-const PLAENE = [
-  { wert: -500, name: 'Abnehmen', info: 'ca. 0,5 kg pro Woche (−500 kcal)' },
-  { wert: -250, name: 'Langsam abnehmen', info: 'ca. 0,25 kg pro Woche (−250 kcal), leichter durchzuhalten' },
-  { wert: 0, name: 'Gewicht halten', info: 'So viel essen, wie du verbrauchst' },
-  { wert: 250, name: 'Langsam zunehmen', info: '+250 kcal, zum Beispiel beim Muskelaufbau' },
-  { wert: 500, name: 'Zunehmen', info: '+500 kcal' },
-]
-
-/** phase: schwanger oder stillend → Abnehmen ist gesperrt */
-export function ZielFrage({ e, phase }: E & { phase?: GesundheitsProfil['phase'] }) {
+/** Erklärt, warum das Tagesziel nicht so tief geht wie gewünscht */
+export function Begrenzt({ b }: { b: Bedarf }) {
+  const t = Math.abs(b.tempo)
   return (
-    <Frage
-      titel="Was möchtest du erreichen?"
-      kurz="Davon hängt ab, ob dein Tagesziel unter oder über dem Verbrauch liegt."
-      info={
-        <p>
-          Ein Kilo Körperfett entspricht etwa 7000 kcal. Mit 500 kcal weniger am Tag nimmst du also rund ein halbes Kilo pro Woche
-          ab. Schneller geht meist auf Kosten der Muskeln und ist schwer durchzuhalten.
-        </p>
-      }
-    >
-      {phase && (
-        <p className="hinweis kasten">
-          In Schwangerschaft und Stillzeit solltest du nicht ohne ärztlichen Rat abnehmen, deshalb ist das gesperrt. Dein Bedarf ist jetzt eher
-          höher, als der Rechner anzeigt. Besprich dein Ziel bitte ärztlich.
-        </p>
-      )}
-      {PLAENE.map((x) => (
-        <WahlZeile
-          key={x.wert}
-          name={x.name}
-          info={x.info}
-          an={e.p.plan === x.wert}
-          gesperrt={!!phase && x.wert < 0}
-          onClick={() => e.aendern({ plan: x.wert })}
-        />
-      ))}
-    </Frage>
+    <p className="hinweis kasten">
+      Dein Tagesziel bleibt bei <b>{fmt(b.ziel, 0)} kcal</b>, damit du genug Nährstoffe bekommst. Noch weniger isst man
+      üblicherweise nur mit ärztlicher Begleitung. {t >= 0.05 ? (
+        <>
+          Damit nimmst du etwa <b>{fmt(t, 2)} kg pro Woche</b> ab.
+        </>
+      ) : (
+        'Dein Verbrauch liegt schon nahe an dieser Grenze.'
+      )}{' '}
+      Schneller geht es über mehr Bewegung: Sport erhöht dein Tagesziel, und was du davon nicht aufisst, kommt beim Abnehmen dazu.
+    </p>
   )
 }
 
@@ -421,16 +399,22 @@ export function Rechnung({ e }: E) {
               <td>{p.plan < 0 ? 'Abnehmen' : 'Zunehmen'}</td>
               <td>
                 {p.plan > 0 ? '+' : '−'}
-                {fmt(Math.abs(p.plan), 0)} kcal
+                {fmt(b.begrenzt ? b.alltag - b.ziel : Math.abs(p.plan), 0)} kcal
               </td>
             </tr>
           )}
         </tbody>
       </table>
-      {b.ziel < b.grundumsatz && (
-        <p className="hinweis kasten">
-          Das Ziel liegt unter deinem Grundumsatz. Langsamer abzunehmen ist verträglicher und klappt auf Dauer meist besser.
-        </p>
+      {b.begrenzt ? (
+        <Begrenzt b={b} />
+      ) : (
+        p.plan < 0 &&
+        b.ziel < b.grundumsatz && (
+          <p className="hinweis kasten">
+            Ein ehrgeiziges Ziel: Es liegt unter deinem Grundumsatz. Viel Eiweiß und Krafttraining helfen dir jetzt besonders.
+            Fühlst du dich länger schlapp, iss ruhig etwas mehr.
+          </p>
+        )
       )}
     </>
   )
