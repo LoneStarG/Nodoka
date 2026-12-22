@@ -1,50 +1,86 @@
+import { useEffect, useRef, useState } from 'react'
 import './maskottchen.css'
 
+/** Kantenlänge in CSS-Pixeln, passend zu .nodoka in maskottchen.css */
+const GROESSE = 232
+/** 30 Bilder pro Sekunde reichen für die ruhige Bewegung und schonen den Akku */
+const BILD_MS = 1000 / 30
+/** Schafft das Gerät im Schnitt nur so lange Bilder, bleibt Nodoka stehen, damit das Anmelden flüssig geht */
+const ZU_LANGSAM_MS = 75
+const MESSEN = 30
+
 /**
- * Das Onigiri aus dem Logo (tools/logo/nodoka.svg), ruhig animiert: atmet, schaut,
- * blinzelt, zwinkert und winkt. Der Ablauf steht in maskottchen.css.
+ * Nodoka in 3D: atmet, winkt, schaut sich um und zwinkert (nodoka3d.ts).
+ * Bis das Modell geladen ist, ohne WebGL und bei reduzierter Bewegung steht dort
+ * ein Bild davon (erzeugt mit tools/logo/nodoka3d_bild.mjs).
  */
 export function Maskottchen() {
+  const buehne = useRef<HTMLDivElement>(null)
+  const [bewegt, setBewegt] = useState(false)
+
+  useEffect(() => {
+    const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let aus = () => {}
+    let weg = false
+
+    const los = async () => {
+      if (ruhig.matches) return
+      const { nodokaBauen } = await import('./nodoka3d')
+      if (weg) return
+      const flaeche = document.createElement('canvas')
+      const modell = nodokaBauen(flaeche, GROESSE, Math.min(window.devicePixelRatio || 1, 2))
+      let bild = 0
+      let zuletzt = 0
+      let zeit = 0
+      let gemessen = 0
+      let summe = 0
+      const weiter = (jetzt: number) => {
+        bild = requestAnimationFrame(weiter)
+        const vergangen = jetzt - zuletzt
+        if (vergangen < BILD_MS - 2) return
+        zuletzt = jetzt
+        // die ersten Bilder und Pausen im Hintergrund zählen nicht
+        if (zeit > 0.3 && vergangen < 1000) {
+          gemessen++
+          summe += vergangen
+          if (gemessen === MESSEN) {
+            if (summe / MESSEN > ZU_LANGSAM_MS) return aus()
+            gemessen = summe = 0
+          }
+        }
+        // Nach einer Pause (App im Hintergrund) dort weitermachen, wo Nodoka war
+        zeit += Math.min(vergangen, 100) / 1000
+        modell.zeigen(zeit)
+      }
+      const anhalten = () => {
+        cancelAnimationFrame(bild)
+        flaeche.remove()
+        setBewegt(false)
+      }
+      // Nimmt das Gerät der App die Grafik weg, bleibt das stehende Bild
+      flaeche.addEventListener('webglcontextlost', anhalten)
+      aus = () => {
+        aus = () => {}
+        flaeche.removeEventListener('webglcontextlost', anhalten)
+        anhalten()
+        modell.ende()
+      }
+      modell.zeigen(0)
+      buehne.current?.append(flaeche)
+      setBewegt(true)
+      bild = requestAnimationFrame(weiter)
+    }
+    los().catch((e) => console.warn('Maskottchen bleibt stehen', e))
+
+    return () => {
+      weg = true
+      aus()
+    }
+  }, [])
+
   return (
-    <svg className="nodoka" viewBox="0 0 1024 1024" role="img" aria-label="Nodoka, ein freundliches Onigiri, winkt dir zu">
-      <circle cx="512" cy="512" r="500" fill="#7fc8a0" />
-      <ellipse cx="512" cy="846" rx="250" ry="26" fill="#24382f" opacity=".16" />
-      <g transform="translate(77 100) scale(.85)">
-        <g className="nodoka-koerper">
-          <g fill="#fffdf7">
-            <rect x="350" y="760" width="116" height="106" rx="53" />
-            <rect x="558" y="760" width="116" height="106" rx="53" />
-          </g>
-          <g fill="none" stroke="#fffdf7" strokeWidth="84" strokeLinecap="round">
-            <path d="M236 610L158 706" />
-            <path className="nodoka-arm" d="M788 610L866 706" />
-          </g>
-          <path
-            fill="#fffdf7"
-            d="M512 206C592 206 642 256 692 344L810 556C874 676 810 794 684 794H340C214 794 150 676 214 556L332 344C382 256 432 206 512 206Z"
-          />
-          <path fill="#24382f" d="M390 794V684Q390 658 416 658H608Q634 658 634 684V794Z" />
-          <g fill="#ffb3a0">
-            <ellipse cx="312" cy="592" rx="44" ry="36" />
-            <ellipse cx="712" cy="592" rx="44" ry="36" />
-          </g>
-          <g className="nodoka-blick">
-            <g className="nodoka-auge">
-              <ellipse cx="398" cy="516" rx="34" ry="44" fill="#24382f" />
-              <circle cx="410" cy="498" r="12" fill="#fffdf7" />
-            </g>
-            <g className="nodoka-auge nodoka-auge-zwinkert">
-              <ellipse cx="626" cy="516" rx="34" ry="44" fill="#24382f" />
-              <circle cx="638" cy="498" r="12" fill="#fffdf7" />
-            </g>
-          </g>
-          <g fill="none" stroke="#24382f" strokeLinecap="round">
-            <path className="nodoka-lacht" strokeWidth="36" d="M346 500Q398 556 450 500" />
-            <path className="nodoka-lacht nodoka-lacht-zwinkert" strokeWidth="36" d="M574 500Q626 556 678 500" />
-            <path strokeWidth="30" d="M470 572Q512 612 554 572" />
-          </g>
-        </g>
-      </g>
-    </svg>
+    <div className="nodoka" ref={buehne} role="img" aria-label="Nodoka, ein freundliches Onigiri, winkt dir zu">
+      <img src="./nodoka-3d.png" alt="" width={GROESSE} height={GROESSE} hidden={bewegt} />
+    </div>
   )
 }
