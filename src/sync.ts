@@ -220,6 +220,10 @@ export interface SyncInfo {
   laeuft: boolean
   fehler: string | null
   offen: number
+  /** Davon vom Server abgelehnt: Speicherplatz im Konto voll */
+  voll: number
+  /** Davon vom Server abgelehnt: einzelner Eintrag zu groß */
+  zuGross: number
   zuletzt: number | null
   /** Über den Link aus „Passwort vergessen“ geöffnet */
   passwortNeu: boolean
@@ -261,6 +265,8 @@ let info: SyncInfo = {
   laeuft: false,
   fehler: null,
   offen: Object.keys(stand.offen).length,
+  voll: 0,
+  zuGross: 0,
   zuletzt: stand.zuletzt,
   passwortNeu: false,
   linkAbgelaufen: abgelaufenenLinkErkennen(),
@@ -268,7 +274,15 @@ let info: SyncInfo = {
 }
 const infoHoerer = new Set<() => void>()
 function infoSetzen(teil: Partial<SyncInfo>) {
-  info = { ...info, offen: Object.keys(stand.offen).length, zuletzt: stand.zuletzt, ...teil }
+  const gruende = [...abgelehnt.values()]
+  info = {
+    ...info,
+    offen: Object.keys(stand.offen).length,
+    voll: gruende.filter((g) => g === 'voll').length,
+    zuGross: gruende.filter((g) => g === 'gross').length,
+    zuletzt: stand.zuletzt,
+    ...teil,
+  }
   infoHoerer.forEach((h) => h())
 }
 
@@ -301,18 +315,51 @@ function bald(ms = 1500) {
   timer = setTimeout(() => void abgleichen(), ms)
 }
 
+type Grund = 'voll' | 'gross'
+/**
+ * Datensätze, die der Server nicht angenommen hat (supabase/2026-12-speicherlimit.sql).
+ * Sie bleiben auf dem Gerät und in stand.offen, blockieren aber den übrigen Abgleich
+ * nicht. Neuer Versuch, sobald etwas gelöscht wurde, beim nächsten App-Start oder
+ * über „Jetzt abgleichen“.
+ */
+const abgelehnt = new Map<string, Grund>()
+
+/** Lädt hoch und gibt zurück, was der Server abgelehnt hat */
+async function paketHochladen(sb: SupabaseClient, zeilen: Zeile[]): Promise<Map<string, Grund>> {
+  const { data, error } = await sb.rpc('daten_hochladen_teilweise', { zeilen })
+  if (!error) {
+    const liste = (data ?? []) as { art: string; schluessel: string; grund: Grund }[]
+    return new Map(liste.map((x) => [schl(x.art, x.schluessel), x.grund]))
+  }
+  // Server noch ohne supabase/2026-12-speicherlimit.sql
+  if (error.code !== 'PGRST202') throw error
+  const alt = await sb.rpc('daten_hochladen', { zeilen })
+  if (alt.error) throw alt.error
+  return new Map()
+}
+
 async function hochladen(sb: SupabaseClient) {
-  while (Object.keys(stand.offen).length) {
+  for (;;) {
     const aktuell = datensaetze(holeDaten())
-    const paket = Object.entries(stand.offen).slice(0, PAKET)
+    const paket = Object.entries(stand.offen)
+      .filter(([k]) => !abgelehnt.has(k))
+      .slice(0, PAKET)
+    if (!paket.length) break
     const zeilen = paket.map(([k, geaendert]) => {
       const [art, schluessel] = trennen(k)
       const inhalt = aktuell.get(k)
       return { art, schluessel, geaendert, geloescht: inhalt === undefined, inhalt: inhalt ?? null }
     })
-    const { error } = await sb.rpc('daten_hochladen', { zeilen })
-    if (error) throw error
+    const nein = await paketHochladen(sb, zeilen)
+    // Gelöschtes schafft Platz: alles Abgelehnte noch einmal versuchen
+    if (zeilen.some((z) => z.geloescht && !nein.has(schl(z.art, z.schluessel)))) abgelehnt.clear()
     for (const [k, geaendert] of paket) {
+      const grund = nein.get(k)
+      if (grund) {
+        // inzwischen erneut geändert? Dann gleich noch einmal versuchen
+        if (stand.offen[k] === geaendert) abgelehnt.set(k, grund)
+        continue
+      }
       if (stand.offen[k] === geaendert) delete stand.offen[k]
       stand.bekannt[k] = Math.max(stand.bekannt[k] ?? 0, geaendert)
     }
@@ -342,6 +389,7 @@ async function abholen(sb: SupabaseClient) {
       if (g < (stand.bekannt[k] ?? 0)) continue
       if (g === stand.bekannt[k] && !(k in stand.offen)) continue // schon bekannt
       delete stand.offen[k]
+      abgelehnt.delete(k)
       stand.bekannt[k] = g
       neu.push({ ...z, geaendert: g })
     }
@@ -391,11 +439,20 @@ export function abgleichen(): Promise<void> {
   return laeuft
 }
 
+/** „Jetzt abgleichen“: auch versuchen, was der Server zuletzt abgelehnt hat */
+export function neuAbgleichen(): Promise<void> {
+  abgelehnt.clear()
+  return abgleichen()
+}
+
 /** Änderungen aus der App merken */
 aenderungenBeobachten((alt, neu) => {
   if (!stand.user) return
   const jetzt = Date.now()
-  for (const k of unterschiede(alt, neu)) stand.offen[k] = Math.max(jetzt, (stand.bekannt[k] ?? 0) + 1)
+  for (const k of unterschiede(alt, neu)) {
+    stand.offen[k] = Math.max(jetzt, (stand.bekannt[k] ?? 0) + 1)
+    abgelehnt.delete(k)
+  }
   standSpeichern()
   infoSetzen({})
   bald()
@@ -407,6 +464,7 @@ function kontoUebernehmen(session: Session) {
   if (stand.user !== id) {
     // Lagen hier noch Daten eines anderen Kontos, gehören die nicht dazu
     if (stand.user) lokalLeeren()
+    abgelehnt.clear()
     // Was schon auf dem Gerät ist, wird beim ersten Abgleich übernommen
     stand = { user: id, cursor: null, bekannt: {}, offen: {}, zuletzt: null, uebernehmen: true, felder: Object.keys(holeDaten()) }
     standSpeichern()
@@ -541,9 +599,9 @@ export function passwortHinweisSchliessen() {
 }
 
 /** Anzahl noch nicht hochgeladener Änderungen (nach einem Abgleich-Versuch) */
-export async function offeneNachAbgleich(): Promise<number> {
-  await abgleichen()
-  return Object.keys(stand.offen).length
+export async function offeneNachAbgleich(): Promise<{ offen: number; voll: boolean }> {
+  await neuAbgleichen()
+  return { offen: Object.keys(stand.offen).length, voll: abgelehnt.size > 0 }
 }
 
 /** Abmelden und die Daten von diesem Gerät entfernen (sie liegen im Konto). */
@@ -556,6 +614,7 @@ export async function abmelden(): Promise<string | null> {
     return fehlerText(e)
   }
   stand = { user: null, cursor: null, bekannt: {}, offen: {}, zuletzt: null, felder: Object.keys(holeDaten()) }
+  abgelehnt.clear()
   standSpeichern()
   lokalLeeren()
   infoSetzen({ konto: null, fehler: null, meldung: 'Du bist abgemeldet.' })
@@ -573,6 +632,7 @@ export async function kontoLoeschen(): Promise<string | null> {
     return fehlerText(e)
   }
   stand = { user: null, cursor: null, bekannt: {}, offen: {}, zuletzt: null, felder: Object.keys(holeDaten()) }
+  abgelehnt.clear()
   standSpeichern()
   lokalLeeren()
   infoSetzen({ konto: null, fehler: null, meldung: 'Dein Konto und alle Daten darin wurden gelöscht.' })

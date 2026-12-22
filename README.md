@@ -38,10 +38,11 @@ npm run dev
 - `src/gemeinsam.ts` – gemeinsame Produktdatenbank (Supabase-Tabelle `produkte`, nur mit Konto)
 - `supabase/2026-12-vorschlaege.sql`, `src/Vorschlaege.tsx` – Vorschläge für die gemeinsame Datenbank und ihre Prüfung. `src/pruefdatei.ts` macht daraus eine CSV-Tabelle (Excel, KI) und liest sie geprüft wieder ein.
 - `supabase/schema.sql` – Tabellen, Zugriffsregeln (Row Level Security) und Funktionen
+- `supabase/2026-12-speicherlimit.sql` – 25 MB pro Konto für alles in `daten`, 10 MB verschickte Mitteilungen pro Person. Ist das Konto voll, lehnt der Server nur Neues ab; es bleibt auf dem Gerät, und die App zeigt einen Hinweis. Im Kopf der Datei steht, wie man einem Konto mehr Platz gibt.
 - `src/freunde.ts`, `src/Freunde.tsx`, `supabase/freunde.sql` – Freunde (per Benutzername oder Freundescode), Rezepte an Freunde schicken, Mitteilungen mit Zähler. Freigegebene Daten liest der Server bei jedem Abruf frisch, nach Prüfung von Freundschaft und Freigabe.
 - `src/Freigaben.tsx`, `src/Freundesprofil.tsx` – elf Schalter pro Freund (Standard aus) und das Profil des Freundes mit allem, was er freigegeben hat. **Kommt ein neuer Bereich in die App**, bekommt er einen eigenen Schalter: in `FREIGABE_GRUPPEN` (`src/freunde.ts`), in `freigabe_arten()` und `freund_daten()` (`supabase/freunde.sql`) und im Profil ergänzen.
 - `src/freundbericht.ts` – rechnet die Gesundheits-Auswertung für Freunde auf dem eigenen Handy und legt nur Prozentwerte in der Tabelle `berichte` ab, solange sie jemand sehen darf
-- `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql` und `vorschlaege_test.sql`)
+- `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql`, `vorschlaege_test.sql` und `speicherlimit_test.sql`)
 - `src/off.ts` – Anbindung an Open Food Facts
 - `src/produkte.ts` + `public/produkte.txt` – Markenprodukte aus dem Datenexport von Open Food Facts (Lizenz [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), nur Produkte aus DE/AT mit stimmigen Nährwerten, sortiert nach Beliebtheit. Wird erst beim ersten Suchen geladen (ca. 7 MB komprimiert) und dann offline vorgehalten. Neu erzeugen mit `tools/produkte_bauen.py` (Anleitung in der Datei), danach `PRODUKTE_STAND` anpassen.
 - `src/gerichte.ts` – eingebaute Liste mit Durchschnittswerten
@@ -55,7 +56,7 @@ npm run dev
 Ohne Einträge in `.env` läuft die App nur lokal und ohne Startbildschirm. So kommt das Konto dazu:
 
 1. Auf [supabase.com](https://supabase.com/dashboard) ein Projekt anlegen (Region Central EU / Frankfurt).
-2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql` und zuletzt `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt). Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
+2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`, dann `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt) und zuletzt `supabase/2026-12-speicherlimit.sql`. Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
 3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/Nodoka/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links). Wie lange diese Links gelten, steht unter **Authentication → Sign In / Providers → Email → Email OTP expiration** (3600 Sekunden). Wer das ändert, passt auch `LINK_GUELTIG` in `src/sync.ts` an.
 4. Unter **Project Settings → API Keys** die Project URL und den **Publishable key** (`sb_publishable_…`, bei älteren Projekten `anon`) in `.env` eintragen. Diese beiden sind öffentlich und dürfen ins Repository. Den Secret- bzw. `service_role`-Schlüssel niemals eintragen.
 

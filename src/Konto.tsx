@@ -10,7 +10,7 @@ import {
   passwortSetzen,
   passwortVergessen,
   registrieren,
-  abgleichen,
+  neuAbgleichen,
   useSync,
 } from './sync'
 import type { SyncInfo } from './sync'
@@ -29,8 +29,26 @@ function zeitText(ms: number | null): string {
 export function syncText(sync: SyncInfo): string {
   if (sync.laeuft) return 'Gleicht ab …'
   if (sync.fehler) return sync.fehler
+  if (sync.voll > 0)
+    return `Dein Speicherplatz im Konto ist voll. ${sync.voll === 1 ? 'Ein Eintrag liegt' : `${sync.voll} Einträge liegen`} deshalb nur auf diesem Gerät.`
+  if (sync.zuGross > 0)
+    return `${sync.zuGross === 1 ? 'Ein Eintrag ist' : `${sync.zuGross} Einträge sind`} zu groß fürs Konto und ${sync.zuGross === 1 ? 'liegt' : 'liegen'} nur auf diesem Gerät.`
   if (sync.offen > 0) return `${sync.offen} Änderungen warten aufs Hochladen.`
   return `Alles gesichert · letzter Abgleich ${zeitText(sync.zuletzt)}`
+}
+
+/** Freundlicher Hinweis, wenn das Konto voll ist (sonst nichts). Verloren geht dabei nichts. */
+export function SpeicherHinweis() {
+  const { voll } = useSync()
+  if (!voll) return null
+  return (
+    <p className="hinweis kasten">
+      Wow, fleißig! Dein Speicherplatz im Konto ist voll. Du kannst normal weitermachen und nichts geht verloren, aber{' '}
+      {voll === 1 ? 'ein neuer Eintrag liegt' : `${voll} neue Einträge liegen`} erst mal nur auf diesem Gerät. Bitte melde
+      dich hier gerade nicht ab. Mehr Platz gibt es, wenn du alte Rezepte oder Lebensmittel löschst oder dem Betreiber der
+      App Bescheid sagst.
+    </p>
+  )
 }
 
 /** Steht überall dort, wo die App eine E-Mail verschickt */
@@ -220,11 +238,11 @@ export function KontoVerwalten(props: { onZurueck: () => void }) {
 
   const raus = async () => {
     setWarte(true)
-    const offen = await offeneNachAbgleich()
+    const { offen, voll } = await offeneNachAbgleich()
     setWarte(false)
     if (
       offen > 0 &&
-      !confirm(`${offen} Änderungen sind noch nicht hochgeladen (keine Verbindung?) und gehen beim Abmelden verloren. Trotzdem abmelden?`)
+      !confirm(`${offen} Änderungen sind noch nicht hochgeladen (${voll ? 'Speicherplatz voll' : 'keine Verbindung?'}) und gehen beim Abmelden verloren. Trotzdem abmelden?`)
     )
       return
     if (!confirm('Abmelden? Die Daten werden von diesem Gerät entfernt und liegen weiter in deinem Konto.')) return
@@ -244,7 +262,7 @@ export function KontoVerwalten(props: { onZurueck: () => void }) {
         </p>
         <p className="hinweis">{syncText(sync)}</p>
         {fehler && <p className="fehler">{fehler}</p>}
-        <button className="knopf zweit" disabled={sync.laeuft} onClick={() => void abgleichen()}>
+        <button className="knopf zweit" disabled={sync.laeuft} onClick={() => void neuAbgleichen()}>
           Jetzt abgleichen
         </button>
         <button className="knopf zweit" disabled={warte} onClick={raus}>
