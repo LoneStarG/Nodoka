@@ -28,7 +28,7 @@ export function TeilenKnopf(props: { lm: Lebensmittel }) {
   const teilen = async () => {
     setMeldung('')
     const url = await rezeptLink(props.lm)
-    const text = `Rezept „${props.lm.name}" für den Kcal-Tracker – Link öffnen und übernehmen:`
+    const text = `Rezept „${props.lm.name}" für Nodoka – Link öffnen und übernehmen:`
     try {
       if (navigator.share) {
         await navigator.share({ title: props.lm.name, text, url })
@@ -226,7 +226,7 @@ export function RezeptEmpfangen(props: { code: string; onFertig: () => void; ohn
 
       {!alsApp() && !props.ohneLinkHinweis && (
         <p className="hinweis">
-          Nutzt du den Kcal-Tracker als App vom Home-Bildschirm? Auf dem iPhone hat die App einen eigenen Speicher. Dann
+          Nutzt du Nodoka als App vom Home-Bildschirm? Auf dem iPhone hat die App einen eigenen Speicher. Dann
           kopiere den Link und füge ihn in der App unter „Rezepte" → „Geteiltes Rezept einfügen" ein.
         </p>
       )}

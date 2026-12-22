@@ -57,7 +57,7 @@ export function Vorschlaege(props: { onZurueck: () => void }) {
     setListe(r.wert)
     const p = planLesen(text, r.wert)
     if (p) setPlan(p)
-    else setFehler('Das ist keine Prüfliste aus dem Kcal-Tracker.')
+    else setFehler('Das ist keine Prüfliste aus Nodoka.')
   }
 
   const planAusfuehren = async (p: Pruefplan) => {
@@ -201,7 +201,7 @@ export function Vorschlaege(props: { onZurueck: () => void }) {
         <button
           className="knopf zweit"
           disabled={!liste?.length}
-          onClick={() => liste && dateiSpeichern(`kcal-tracker-pruefliste-${heute()}.csv`, alsTabelle(liste), 'text/csv;charset=utf-8')}
+          onClick={() => liste && dateiSpeichern(`nodoka-pruefliste-${heute()}.csv`, alsTabelle(liste), 'text/csv;charset=utf-8')}
         >
           Tabelle herunterladen
         </button>
