@@ -170,7 +170,7 @@ function MenueZeile(props: { bild: string; name: string; info: string; zahl?: nu
         <span className="zeile-name">{props.name}</span>
         <span className="zeile-info">{props.info}</span>
       </span>
-      {n > 0 && <span className="zaehler">{n > 99 ? '99+' : n}</span>}
+      {n > 0 && <span className="neu-zahl">{n > 99 ? '99+' : n}</span>}
       <span className="menue-pfeil" aria-hidden="true">
         ›
       </span>
