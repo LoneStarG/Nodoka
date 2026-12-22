@@ -6,6 +6,9 @@
 // Geräten werden abgeholt. Pro Datensatz (ein Tagebuch-Eintrag, ein Lebensmittel,
 // das Gewicht eines Tages …) gewinnt die neueste Änderung.
 //
+// Mit eingerichtetem Server geht die App nur mit Anmeldung (Start.tsx). Wer einmal
+// angemeldet ist, bleibt es auch ohne Internet, siehe gespeichertesKonto().
+//
 // Ohne VITE_SUPABASE_URL / VITE_SUPABASE_KEY (Datei .env) läuft die App wie
 // früher nur lokal.
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
@@ -19,12 +22,23 @@ const SB_KEY = (import.meta.env.VITE_SUPABASE_KEY as string | undefined)?.trim()
 /** Ist ein Server eingerichtet? Sonst gibt es keine Konto-Funktionen. */
 export const backendAktiv = SB_URL !== '' && SB_KEY !== ''
 
+const KONTO_SCHLUESSEL = 'kcal-tracker-konto'
+
 let clientVersprechen: Promise<SupabaseClient> | null = null
 function supabase(): Promise<SupabaseClient> {
-  clientVersprechen ??= import('@supabase/supabase-js').then((m) =>
-    m.createClient(SB_URL, SB_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'kcal-tracker-konto' },
-    }),
+  clientVersprechen ??= import('@supabase/supabase-js').then(
+    (m) => {
+      const sb = m.createClient(SB_URL, SB_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: KONTO_SCHLUESSEL },
+      })
+      anmeldungBeobachten(sb)
+      return sb
+    },
+    (e) => {
+      // nicht geladen (schlechte Verbindung): beim nächsten Aufruf neu versuchen
+      clientVersprechen = null
+      throw e
+    },
   )
   return clientVersprechen
 }
@@ -211,6 +225,23 @@ export interface SyncInfo {
   passwortNeu: boolean
   /** App wurde über einen abgelaufenen oder schon benutzten Link aus einer E-Mail geöffnet */
   linkAbgelaufen: boolean
+  /** Hinweis für den Startbildschirm, z. B. nach dem Abmelden */
+  meldung: string
+}
+
+/**
+ * E-Mail des Kontos, das auf diesem Gerät angemeldet ist, oder null.
+ * Direkt aus dem Speicher gelesen: Ohne Internet meldet Supabase nach einer Stunde
+ * „keine Anmeldung“, obwohl sie noch gilt und nur nicht erneuert werden kann. Eine
+ * wirklich ungültige Anmeldung löscht Supabase aus dem Speicher.
+ */
+function gespeichertesKonto(): string | null {
+  try {
+    const user = (JSON.parse(localStorage.getItem(KONTO_SCHLUESSEL) ?? 'null') as Partial<Session> | null)?.user
+    return user && user.id === stand.user ? (user.email ?? 'Konto') : null
+  } catch {
+    return null
+  }
 }
 
 /** Supabase hängt bei ungültigen Links „#error=…&error_code=otp_expired“ an die Adresse an */
@@ -222,15 +253,18 @@ function abgelaufenenLinkErkennen(): boolean {
   return true
 }
 
+const kontoBeimStart = backendAktiv ? gespeichertesKonto() : null
+
 let info: SyncInfo = {
-  konto: null,
-  startet: backendAktiv,
+  konto: kontoBeimStart,
+  startet: backendAktiv && !kontoBeimStart,
   laeuft: false,
   fehler: null,
   offen: Object.keys(stand.offen).length,
   zuletzt: stand.zuletzt,
   passwortNeu: false,
   linkAbgelaufen: abgelaufenenLinkErkennen(),
+  meldung: '',
 }
 const infoHoerer = new Set<() => void>()
 function infoSetzen(teil: Partial<SyncInfo>) {
@@ -322,7 +356,7 @@ async function abholen(sb: SupabaseClient) {
 
 /** Hochladen und abholen. Mehrfache Aufrufe werden zusammengefasst. */
 export function abgleichen(): Promise<void> {
-  if (!backendAktiv || !stand.user) return Promise.resolve()
+  if (!backendAktiv || !stand.user || !info.konto) return Promise.resolve()
   if (laeuft) {
     nochmal = true
     return laeuft
@@ -377,7 +411,7 @@ function kontoUebernehmen(session: Session) {
     stand = { user: id, cursor: null, bekannt: {}, offen: {}, zuletzt: null, uebernehmen: true, felder: Object.keys(holeDaten()) }
     standSpeichern()
   }
-  infoSetzen({ konto: session.user.email ?? 'Konto', startet: false })
+  infoSetzen({ konto: session.user.email ?? 'Konto', startet: false, meldung: '', linkAbgelaufen: false })
   void abgleichen()
 }
 
@@ -385,18 +419,23 @@ function kontoUebernehmen(session: Session) {
 // Start
 // ---------------------------------------------------------------------------
 
+function anmeldungBeobachten(sb: SupabaseClient) {
+  sb.auth.onAuthStateChange((ereignis, session) => {
+    // Supabase empfiehlt, im Rückruf keine weiteren Aufrufe direkt zu machen
+    setTimeout(() => {
+      if (ereignis === 'PASSWORD_RECOVERY') infoSetzen({ passwortNeu: true })
+      if (session) kontoUebernehmen(session)
+      else infoSetzen({ konto: gespeichertesKonto(), startet: false })
+    }, 0)
+  })
+}
+
 /** Einmal beim App-Start aufrufen */
 export function syncStarten() {
   if (!backendAktiv) return
-  void supabase().then((sb) => {
-    sb.auth.onAuthStateChange((ereignis, session) => {
-      // Supabase empfiehlt, im Rückruf keine weiteren Aufrufe direkt zu machen
-      setTimeout(() => {
-        if (ereignis === 'PASSWORD_RECOVERY') infoSetzen({ passwortNeu: true })
-        if (session) kontoUebernehmen(session)
-        else infoSetzen({ konto: null, startet: false })
-      }, 0)
-    })
+  supabase().catch((e) => {
+    console.error('Anmeldung nicht geladen', e)
+    infoSetzen({ startet: false })
   })
   window.addEventListener('online', () => bald(200))
   document.addEventListener('visibilitychange', () => {
@@ -519,11 +558,11 @@ export async function abmelden(): Promise<string | null> {
   stand = { user: null, cursor: null, bekannt: {}, offen: {}, zuletzt: null, felder: Object.keys(holeDaten()) }
   standSpeichern()
   lokalLeeren()
-  infoSetzen({ konto: null, fehler: null })
+  infoSetzen({ konto: null, fehler: null, meldung: 'Du bist abgemeldet.' })
   return null
 }
 
-/** Konto samt allen Daten auf dem Server löschen. Die Daten auf dem Gerät bleiben. */
+/** Konto samt allen Daten löschen, auf dem Server und auf diesem Gerät. */
 export async function kontoLoeschen(): Promise<string | null> {
   try {
     const sb = await supabase()
@@ -535,7 +574,8 @@ export async function kontoLoeschen(): Promise<string | null> {
   }
   stand = { user: null, cursor: null, bekannt: {}, offen: {}, zuletzt: null, felder: Object.keys(holeDaten()) }
   standSpeichern()
-  infoSetzen({ konto: null, fehler: null })
+  lokalLeeren()
+  infoSetzen({ konto: null, fehler: null, meldung: 'Dein Konto und alle Daten darin wurden gelöscht.' })
   return null
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Bedarf } from './Bedarf'
 import { Blatt } from './Blatt'
 import { Einrichtung, EinrichtungKarte, type Umfang } from './Einrichtung'
@@ -6,31 +6,24 @@ import { EigeneLebensmittel } from './EigeneLebensmittel'
 import { Freunde } from './Freunde'
 import { useUngelesen } from './freunde'
 import { vorschlaegeAnzahl } from './gemeinsam'
-import { Anmelden, KontoVerwalten, syncText } from './Konto'
+import { KontoVerwalten, syncText } from './Konto'
 import { gesundheitSichtbar } from './naehrstoffe'
 import { PRODUKTE_STAND } from './produkte'
-import { exportText, gesundheitSetzen, importText, useDaten, zielSetzen } from './store'
-import { backendAktiv, useSync } from './sync'
-import { dateiSpeichern, fmt, heute, tagVerschieben, zahl } from './util'
+import { gesundheitSetzen, useDaten, zielSetzen } from './store'
+import { useSync } from './sync'
+import { fmt, heute, tagVerschieben, zahl } from './util'
 import { Vorschlaege } from './Vorschlaege'
 
-type Seite = 'einrichtung' | 'freunde' | 'bedarf' | 'lebensmittel' | 'sicherung' | 'teilen' | 'konto' | 'pruefen' | 'info'
+type Seite = 'einrichtung' | 'freunde' | 'bedarf' | 'lebensmittel' | 'teilen' | 'konto' | 'pruefen' | 'info'
 
-/** Diese Unterseiten gibt es nur mit angemeldetem Konto */
-const NUR_MIT_KONTO: Seite[] = ['freunde', 'konto', 'pruefen']
-
-/** Reiter „Konto": erst anmelden, danach ein Menü mit Unterseiten */
+/** Reiter „Konto": Menü mit Unterseiten. Ohne eingerichteten Server fehlen die Konto-Funktionen. */
 export function KontoTab(props: { onGesundheit: () => void }) {
   const sync = useSync()
   const daten = useDaten()
   const ungelesen = useUngelesen()
-  const [gewaehlt, setSeite] = useState<Seite | null>(null)
-  const [ohneKonto, setOhneKonto] = useState(false)
-  const [abgemeldet, setAbgemeldet] = useState('')
+  const [seite, setSeite] = useState<Seite | null>(null)
   /** Offene Vorschläge; null = kein Verwalter */
   const [offen, setOffen] = useState<number | null>(null)
-
-  const seite = !sync.konto && gewaehlt && NUR_MIT_KONTO.includes(gewaehlt) ? null : gewaehlt
 
   useEffect(() => {
     if (!sync.konto || seite) return
@@ -46,64 +39,20 @@ export function KontoTab(props: { onGesundheit: () => void }) {
   if (seite === 'einrichtung') return <Einrichtung umfang="alles" onZurueck={zurueck} onGesundheit={props.onGesundheit} />
   if (seite === 'bedarf') return <BedarfSeite onZurueck={zurueck} />
   if (seite === 'lebensmittel') return <EigeneLebensmittel onZurueck={zurueck} />
-  if (seite === 'sicherung') return <Sicherung onZurueck={zurueck} />
   if (seite === 'teilen') return <Weitergeben onZurueck={zurueck} />
   if (seite === 'pruefen') return <Vorschlaege onZurueck={zurueck} />
   if (seite === 'info') return <Info onZurueck={zurueck} />
-  if (seite === 'konto')
-    return (
-      <KontoVerwalten
-        onZurueck={zurueck}
-        onWeg={(text) => {
-          setSeite(null)
-          setOhneKonto(false)
-          setAbgemeldet(text)
-        }}
-      />
-    )
-
-  if (backendAktiv && sync.startet)
-    return (
-      <div className="seite">
-        <h1>Konto</h1>
-        <p className="hinweis mitte">Lädt …</p>
-      </div>
-    )
-
-  if (backendAktiv && !sync.konto && !ohneKonto)
-    return (
-      <div className="seite">
-        <h1>Konto</h1>
-        <div className="app-marke">
-          <img src="./nodoka-192.png" alt="" width="64" height="64" />
-          <div>
-            <b>Nodoka</b>
-            <span>Dein Kalorienzähler</span>
-          </div>
-        </div>
-        {abgemeldet && <p className="hinweis kasten">{abgemeldet}</p>}
-        <Anmelden />
-        <button className="text-knopf mittig" onClick={() => setOhneKonto(true)}>
-          Einstellungen ohne Konto öffnen
-        </button>
-      </div>
-    )
+  if (seite === 'konto') return <KontoVerwalten onZurueck={zurueck} />
 
   return (
     <div className="seite">
       <h1>Konto</h1>
       <EinrichtungKarte einstellungen={daten.einstellungen} onClick={() => setSeite('einrichtung')} />
-      {sync.konto ? (
+      {sync.konto && (
         <section className="karte">
           <b className="konto-name">{sync.konto}</b>
           <p className="hinweis">{syncText(sync)}</p>
         </section>
-      ) : (
-        backendAktiv && (
-          <button className="knopf zweit" onClick={() => setOhneKonto(false)}>
-            Anmelden oder Konto erstellen
-          </button>
-        )
       )}
 
       <div className="liste">
@@ -140,7 +89,6 @@ export function KontoTab(props: { onGesundheit: () => void }) {
       </div>
 
       <div className="liste">
-        <MenueZeile bild="⤓" name="Sicherung" info="Alle Daten als Datei speichern oder einspielen" onClick={() => setSeite('sicherung')} />
         <MenueZeile bild="↗" name="App weitergeben" info="Link teilen" onClick={() => setSeite('teilen')} />
         {sync.konto && (
           <MenueZeile bild="⚙" name="Konto verwalten" info="Abgleichen, abmelden, Konto löschen" onClick={() => setSeite('konto')} />
@@ -234,61 +182,6 @@ function BedarfSeite(props: { onZurueck: () => void }) {
   )
 }
 
-function Sicherung(props: { onZurueck: () => void }) {
-  const konto = useSync().konto
-  const [meldung, setMeldung] = useState('')
-  const datei = useRef<HTMLInputElement>(null)
-
-  const importieren = async (f: File) => {
-    const text = await f.text()
-    if (!confirm('Alle Daten auf diesem Gerät durch die Sicherung ersetzen?')) return
-    setMeldung(importText(text) ? 'Sicherung wurde eingespielt.' : 'Diese Datei ist keine gültige Gesamt-Sicherung.')
-  }
-
-  return (
-    <Blatt titel="Sicherung" onZurueck={props.onZurueck}>
-      {meldung && <p className="hinweis kasten">{meldung}</p>}
-      <section className="karte">
-        {konto ? (
-          <p className="hinweis">
-            Deine Daten liegen schon in deinem Konto, du brauchst also normalerweise keine Sicherung. Wenn du magst, kannst
-            du trotzdem alles als Datei herunterladen. Beim Einspielen werden die Daten im Konto mit ersetzt.
-          </p>
-        ) : (
-          <p className="hinweis">
-            Ohne Konto liegt alles nur auf diesem Gerät. Wenn du das Handy wechselst oder die Browserdaten löschst, sind die
-            Daten weg: Lade deshalb ab und zu eine Sicherung herunter oder erstelle ein Konto.
-          </p>
-        )}
-        <button
-          className="knopf zweit"
-          onClick={() => {
-            dateiSpeichern(`nodoka-sicherung-${heute()}.json`, exportText())
-            setMeldung('Sicherung wurde heruntergeladen.')
-          }}
-        >
-          Sicherung herunterladen
-        </button>
-        <button className="knopf zweit" onClick={() => datei.current?.click()}>
-          Sicherung einspielen
-        </button>
-        <input
-          ref={datei}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            if (f) void importieren(f)
-            e.target.value = ''
-          }}
-        />
-      </section>
-      <p className="hinweis">Nur deine selbst angelegten Lebensmittel sicherst du unter „Eigene Lebensmittel“.</p>
-    </Blatt>
-  )
-}
-
 function Weitergeben(props: { onZurueck: () => void }) {
   const [meldung, setMeldung] = useState('')
   const teilen = async () => {
@@ -307,8 +200,8 @@ function Weitergeben(props: { onZurueck: () => void }) {
     <Blatt titel="App weitergeben" onZurueck={props.onZurueck}>
       <section className="karte">
         <p className="hinweis">
-          Schick den Link weiter. Wer ihn öffnet, bekommt die App mit einem eigenen, leeren Tagebuch – eure Daten bleiben
-          getrennt. Im Browser-Menü lässt sie sich mit „Zum Startbildschirm hinzufügen" wie eine App ablegen.
+          Schick den Link weiter. Wer ihn öffnet, kann sich ein eigenes Konto mit eigenem Tagebuch erstellen. Eure Daten
+          bleiben getrennt. Im Browser-Menü lässt sie sich mit „Zum Startbildschirm hinzufügen" wie eine App ablegen.
         </p>
         <button className="knopf zweit" onClick={teilen}>
           Link teilen

@@ -37,7 +37,7 @@ export function syncText(sync: SyncInfo): string {
 const SPAM_HINWEIS =
   'Nichts da? Die E-Mail kommt von „Nodoka“ und landet leider oft im Spam-Ordner. Markiere sie dort als „Kein Spam“, dann kommen die nächsten eher richtig an.'
 
-/** Startseite im Reiter „Konto“: anmelden oder Konto erstellen */
+/** Karte auf dem Startbildschirm: anmelden oder Konto erstellen */
 export function Anmelden() {
   const [neu, setNeu] = useState(false)
   const [email, setEmail] = useState('')
@@ -180,8 +180,7 @@ export function Anmelden() {
       )}
       {neu ? (
         <p className="hinweis">
-          Deine Daten werden im Konto gesichert und auf allen deinen Geräten abgeglichen. Was du schon eingetragen hast, wird
-          übernommen. Selbst angelegte Lebensmittel gehen ohne deinen Namen als Vorschlag an die gemeinsame Datenbank.
+          Deine Daten werden im Konto gesichert und auf allen deinen Geräten abgeglichen. Selbst angelegte Lebensmittel gehen ohne deinen Namen als Vorschlag an die gemeinsame Datenbank.
         </p>
       ) : (
         <button
@@ -205,18 +204,18 @@ export function Anmelden() {
 }
 
 /** Unterseite „Konto verwalten“ */
-export function KontoVerwalten(props: { onZurueck: () => void; onWeg: (text: string) => void }) {
+export function KontoVerwalten(props: { onZurueck: () => void }) {
   const sync = useSync()
   const [fehler, setFehler] = useState('')
   const [warte, setWarte] = useState(false)
 
-  const los = async (fn: () => Promise<string | null>, ok: string) => {
+  // Bei Erfolg erscheint von selbst der Startbildschirm
+  const los = async (fn: () => Promise<string | null>) => {
     setWarte(true)
     setFehler('')
     const r = await fn()
     setWarte(false)
     if (r) setFehler(r)
-    else props.onWeg(ok)
   }
 
   const raus = async () => {
@@ -229,13 +228,12 @@ export function KontoVerwalten(props: { onZurueck: () => void; onWeg: (text: str
     )
       return
     if (!confirm('Abmelden? Die Daten werden von diesem Gerät entfernt und liegen weiter in deinem Konto.')) return
-    void los(abmelden, 'Abgemeldet.')
+    void los(abmelden)
   }
 
   const loeschen = () => {
-    if (!confirm('Konto wirklich löschen? Alle Daten im Konto werden endgültig gelöscht. Auf diesem Gerät bleiben sie erhalten.'))
-      return
-    void los(kontoLoeschen, 'Das Konto wurde gelöscht. Deine Daten liegen jetzt nur noch auf diesem Gerät.')
+    if (!confirm('Konto wirklich löschen? Alle deine Einträge werden endgültig gelöscht, im Konto und auf diesem Gerät.')) return
+    void los(kontoLoeschen)
   }
 
   return (

@@ -247,22 +247,6 @@ export function gewichtFuer(d: Daten, datum: string): number | null {
   return d.einstellungen.profil?.gewicht ?? null
 }
 
-export function exportText(): string {
-  return JSON.stringify(daten, null, 1)
-}
-
-/** Ersetzt alle Daten. Gibt false zurück, wenn die Datei nicht passt. */
-export function importText(text: string): boolean {
-  try {
-    const neu = pruefen(JSON.parse(text))
-    if (!neu) return false
-    aendern(() => neu)
-    return true
-  } catch {
-    return false
-  }
-}
-
 /** Selbst angelegt? (nicht aus einer Datenbank übernommen, kein Rezept oder Schnelleintrag) */
 export function istEigenes(lm: Lebensmittel): boolean {
   return lm.quelle !== 'rezept' && lm.quelle !== 'schnell' && !/^(p|bls|liste|off):/.test(lm.id)
@@ -303,6 +287,11 @@ export function eigeneImportieren(text: string): { neu: number; schonDa: number 
   }
   if (neu.length) aendern((d) => ({ ...d, lebensmittel: [...d.lebensmittel, ...neu] }))
   return { neu: neu.length, schonDa: gueltig.length - neu.length }
+}
+
+/** Liegen auf diesem Gerät schon Einträge? */
+export function hatEintraege(d: Daten): boolean {
+  return d.eintraege.length + d.lebensmittel.length + d.sport.length + Object.keys(d.gewichte).length > 0
 }
 
 /** Browser bitten, die Daten nicht von selbst zu löschen */
