@@ -1,6 +1,6 @@
 # Nodoka – Kalorienzähler
 
-Früher „Kcal-Tracker“. Webadresse, Repository-Name und die Speicherschlüssel (`kcal-tracker-…`) heißen absichtlich weiter so, damit vorhandene Einträge, Anmeldungen und geteilte Links funktionieren. Das Logo liegt in `tools/logo/`.
+Früher „Kcal-Tracker“. Die App läuft unter <https://lonestarg.github.io/Nodoka/>. Nur die Speicherschlüssel (`kcal-tracker-…`) heißen absichtlich weiter so, damit vorhandene Einträge und Anmeldungen erhalten bleiben. Ein neues Repository darf nicht `kcal-tracker` heißen, sonst fällt die Weiterleitung von GitHub auf dieses hier weg. Das Logo liegt in `tools/logo/`.
 
 Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintragen. Die Daten liegen immer auf dem Gerät, die App geht also auch offline. Mit einem (freiwilligen) Konto werden sie zusätzlich bei Supabase gesichert und zwischen den eigenen Geräten abgeglichen.
 
@@ -55,8 +55,8 @@ npm run dev
 Ohne Einträge in `.env` läuft die App wie früher nur lokal. So kommt das Konto dazu:
 
 1. Auf [supabase.com](https://supabase.com/dashboard) ein Projekt anlegen (Region Central EU / Frankfurt).
-2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql` dann `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt) und zuletzt `supabase/2026-12-speicherlimit.sql`. Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
-3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/kcal-tracker/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links). Wie lange diese Links gelten, steht unter **Authentication → Sign In / Providers → Email → Email OTP expiration** (3600 Sekunden). Wer das ändert, passt auch `LINK_GUELTIG` in `src/sync.ts` an.
+2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`, dann `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt) und zuletzt `supabase/2026-12-speicherlimit.sql`. Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
+3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/Nodoka/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links). Wie lange diese Links gelten, steht unter **Authentication → Sign In / Providers → Email → Email OTP expiration** (3600 Sekunden). Wer das ändert, passt auch `LINK_GUELTIG` in `src/sync.ts` an.
 4. Unter **Project Settings → API Keys** die Project URL und den **Publishable key** (`sb_publishable_…`, bei älteren Projekten `anon`) in `.env` eintragen. Diese beiden sind öffentlich und dürfen ins Repository. Den Secret- bzw. `service_role`-Schlüssel niemals eintragen.
 
 Der Ablauf `.github/workflows/supabase-wach.yml` ruft alle drei Tage die Funktion `lebenszeichen` auf, damit das Gratis-Projekt nicht nach 7 Tagen ohne Zugriff pausiert.
