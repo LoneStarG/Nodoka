@@ -5,7 +5,9 @@ import { useSyncExternalStore } from 'react'
 import type { Profil } from './energie'
 import type { GesundheitsProfil } from './naehrstoffe'
 import { istEigenesZiel, type EigenesZiel } from './ziel'
-import type { Daten, Eintrag, Gruppe, Lebensmittel, SportEintrag, SportFavorit } from './types'
+import { MAHLZEITEN } from './types'
+import { heute } from './util'
+import type { Daten, Eintrag, Gruppe, Lebensmittel, MahlzeitDef, SportEintrag, SportFavorit } from './types'
 
 const SCHLUESSEL = 'kcal-tracker-daten-v1'
 
@@ -19,7 +21,12 @@ function leer(): Daten {
     sport: [],
     gruppen: [],
     sportFavoriten: [],
+    mahlzeiten: [],
   }
+}
+
+function mahlzeitGueltig(m: Partial<MahlzeitDef> | null): m is MahlzeitDef {
+  return !!m && typeof m.id === 'string' && typeof m.name === 'string' && Number.isFinite(m.pos)
 }
 
 function pruefen(roh: unknown): Daten | null {
@@ -47,6 +54,8 @@ function pruefen(roh: unknown): Daten | null {
     gruppen: Array.isArray(d.gruppen) ? d.gruppen : [],
     // fehlt in Sicherungen vor den Sport-Favoriten
     sportFavoriten: Array.isArray(d.sportFavoriten) ? d.sportFavoriten : [],
+    // fehlt in Sicherungen vor den eigenen Mahlzeiten
+    mahlzeiten: Array.isArray(d.mahlzeiten) ? d.mahlzeiten.filter(mahlzeitGueltig) : [],
   }
 }
 
@@ -136,6 +145,22 @@ export function gruppeSpeichern(g: Gruppe) {
 
 export function gruppeLoeschen(id: string) {
   aendern((d) => ({ ...d, gruppen: d.gruppen.filter((x) => x.id !== id) }))
+}
+
+/** Mahlzeiten anlegen oder ersetzen (gleiche id) */
+export function mahlzeitenSpeichern(neu: MahlzeitDef[]) {
+  if (!neu.length) return
+  aendern((d) => {
+    const ids = new Set(neu.map((m) => m.id))
+    return { ...d, mahlzeiten: [...d.mahlzeiten.filter((m) => !ids.has(m.id)), ...neu] }
+  })
+}
+
+/** Mahlzeit ab heute löschen. Nur eine eigene, nie benutzte verschwindet ganz (z. B. nach einem Vertipper). */
+export function mahlzeitEntfernen(m: MahlzeitDef) {
+  if (MAHLZEITEN.some((x) => x.id === m.id) || daten.eintraege.some((e) => e.mahlzeit === m.id))
+    mahlzeitenSpeichern([{ ...m, weg: heute() }])
+  else aendern((d) => ({ ...d, mahlzeiten: d.mahlzeiten.filter((x) => x.id !== m.id) }))
 }
 
 /** Gewicht für einen Tag setzen; null löscht den Eintrag */

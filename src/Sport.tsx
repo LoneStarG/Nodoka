@@ -39,7 +39,7 @@ export function Sport(props: {
   const [puls, setPuls] = useState(t(v?.puls, 0))
   const [uhr, setUhr] = useState(t(v?.uhrKcal, 0))
   const startKg = b?.kg ?? gewichtFuer(daten, props.datum) ?? fav?.kg
-  const [kgText, setKgText] = useState(startKg ? fmt(startKg) : '')
+  const [kgText, setKgText] = useState(startKg ? fmt(startKg, 2) : '')
   const [merken, setMerken] = useState(false)
   // null = noch nicht selbst geändert, dann gilt der Vorschlag
   const [favText, setFavText] = useState<string | null>(fav?.name ?? null)

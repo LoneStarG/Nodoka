@@ -1,5 +1,3 @@
-import type { Mahlzeit } from './types'
-
 export function neueId(): string {
   // crypto.randomUUID gibt es nur über HTTPS/localhost
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -56,15 +54,6 @@ export function zahl(s: string): number {
 export function fmt(n: number, stellen = 1): string {
   const f = 10 ** stellen
   return String(Math.round(n * f) / f).replace('.', ',')
-}
-
-export function mahlzeitJetzt(): Mahlzeit {
-  const h = new Date().getHours()
-  if (h < 10) return 'frueh'
-  if (h < 15) return 'mittag'
-  if (h < 17) return 'snack'
-  if (h < 22) return 'abend'
-  return 'snack'
 }
 
 /** Für die Suche: klein, ohne Akzente, ß→ss */

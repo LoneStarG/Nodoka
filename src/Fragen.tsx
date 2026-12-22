@@ -170,7 +170,7 @@ export function KoerperFrage({ e }: E) {
         <label className="feld">
           <span>{e.tagebuchKg !== null ? 'kg (aus dem Verlauf)' : 'Gewicht (kg)'}</span>
           {e.tagebuchKg !== null ? (
-            <input value={fmt(e.tagebuchKg)} readOnly title="Letztes Gewicht aus dem Verlauf" />
+            <input value={fmt(e.tagebuchKg, 2)} readOnly title="Letztes Gewicht aus dem Verlauf" />
           ) : (
             <input inputMode="decimal" value={e.text.gewicht} onChange={(x) => e.eingeben('gewicht', x.target.value)} />
           )}
