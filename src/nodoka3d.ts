@@ -407,7 +407,12 @@ export function nodokaBauen(flaeche: HTMLCanvasElement, groesse: number, dichte:
     return m
   }
 
-  teil(koerperForm(), reis, figur, KONTUR_BREITE)
+  // Die Arme kommen immer hinter den Körper: Sie werden zuerst gezeichnet, dann wird die
+  // Tiefe geleert. So bleibt die Outline des Körpers auch an der Schulter durchgehend.
+  const koerper = teil(koerperForm(), reis, figur, KONTUR_BREITE)
+  const umriss = koerper.children[0]
+  umriss.renderOrder = -1
+  umriss.onBeforeRender = () => renderer.clearDepth()
   teil(algenForm(0.05, 0.075), linie, figur)
   const blatt = teil(algenForm(0.13), alge, figur)
   blatt.receiveShadow = true
@@ -423,7 +428,8 @@ export function nodokaBauen(flaeche: HTMLCanvasElement, groesse: number, dichte:
     gelenk.position.set(s * 2.75, -0.75, -0.55)
     const form = new CapsuleGeometry(0.4, 1.15, 12, 24)
     form.translate(0, -0.75, 0)
-    teil(form, glieder, gelenk, KONTUR_BREITE)
+    const glied = teil(form, glieder, gelenk, KONTUR_BREITE)
+    glied.renderOrder = glied.children[0].renderOrder = -2
     figur.add(gelenk)
     return gelenk
   }
