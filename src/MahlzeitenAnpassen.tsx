@@ -1,16 +1,16 @@
 // Mahlzeiten anpassen (Tagebuch) und Auswahl der Mahlzeit beim Eintragen
 import { useState } from 'react'
 import { Blatt } from './Blatt'
-import { aktiveMahlzeiten, alleMahlzeiten, mitNamen } from './mahlzeiten'
+import { aktiveMahlzeiten, alleMahlzeiten, giltAm, mitNamen } from './mahlzeiten'
 import { mahlzeitEntfernen, mahlzeitenSpeichern, useDaten } from './store'
 import type { Mahlzeit, MahlzeitDef } from './types'
-import { neueId } from './util'
+import { alsDatum, heute, neueId } from './util'
 
 const MAX_NAME = 40
 
-/** Auswahl beim Eintragen; eine entfernte Mahlzeit erscheint nur, wenn der Eintrag noch darin steht */
-export function MahlzeitWahl(props: { wert: Mahlzeit; onWahl: (m: Mahlzeit) => void }) {
-  const liste = alleMahlzeiten(useDaten()).filter((m) => !m.weg || m.id === props.wert)
+/** Auswahl beim Eintragen: Mahlzeiten dieses Tages; eine gelöschte Mahlzeit erscheint nur, wenn der Eintrag noch darin steht */
+export function MahlzeitWahl(props: { datum: string; wert: Mahlzeit; onWahl: (m: Mahlzeit) => void }) {
+  const liste = alleMahlzeiten(useDaten()).filter((m) => giltAm(m, props.datum) || m.id === props.wert)
   return (
     <>
       <h3>Mahlzeit</h3>
@@ -48,8 +48,8 @@ export function MahlzeitenAnpassen(props: { onZurueck: () => void }) {
   const [neu, setNeu] = useState('')
   const [fehler, setFehler] = useState('')
   const alle = alleMahlzeiten(daten)
-  const aktive = aktiveMahlzeiten(daten)
-  const entfernte = alle.filter((m) => m.weg)
+  const aktive = aktiveMahlzeiten(daten, heute())
+  const entfernte = alle.filter((m) => !aktive.includes(m))
   const hinten = () => Math.max(...alle.map((m) => m.pos)) + 1
 
   const schieben = (i: number, richtung: number) => {
@@ -126,11 +126,14 @@ export function MahlzeitenAnpassen(props: { onZurueck: () => void }) {
         <>
           <h3>Gelöscht</h3>
           <p className="hinweis">
-            Deine Einträge bleiben erhalten: Tage, an denen hier etwas steht, zeigen die Mahlzeit weiter an.
+            Gilt ab dem Löschtag. Frühere Tage zeigen die Mahlzeit und deine Einträge weiter wie bisher.
           </p>
           {entfernte.map((m) => (
             <div className="mz-zeile" key={m.id}>
-              <span className="mz-weg">{m.name}</span>
+              <span className="mz-weg">
+                {m.name}
+                {m.weg && <small>seit {alsDatum(m.weg).toLocaleDateString('de-DE')}</small>}
+              </span>
               <button className="text-knopf" onClick={() => zurueckholen(m)} aria-label={`${m.name} zurückholen`}>
                 Zurückholen
               </button>

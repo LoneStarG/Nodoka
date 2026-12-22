@@ -10,8 +10,8 @@ export interface MahlzeitDef {
   name: string
   /** Platz in der Reihenfolge */
   pos: number
-  /** Gelöscht, bleibt aber für Tage mit alten Einträgen bekannt */
-  weg?: boolean
+  /** Gelöscht ab diesem Tag (JJJJ-MM-TT); frühere Tage zeigen die Mahlzeit weiter */
+  weg?: string
 }
 
 /** Vorgaben */

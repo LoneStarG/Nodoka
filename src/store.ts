@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react'
 import type { Profil } from './energie'
 import type { GesundheitsProfil } from './naehrstoffe'
 import { MAHLZEITEN } from './types'
+import { heute } from './util'
 import type { Daten, Eintrag, Gruppe, Lebensmittel, MahlzeitDef, SportEintrag, SportFavorit } from './types'
 
 const SCHLUESSEL = 'kcal-tracker-daten-v1'
@@ -153,10 +154,10 @@ export function mahlzeitenSpeichern(neu: MahlzeitDef[]) {
   })
 }
 
-/** Mahlzeit löschen. Mit Einträgen (oder als Vorgabe) wird sie nur ausgeblendet, damit nichts verloren geht. */
+/** Mahlzeit ab heute löschen. Nur eine eigene, nie benutzte verschwindet ganz (z. B. nach einem Vertipper). */
 export function mahlzeitEntfernen(m: MahlzeitDef) {
   if (MAHLZEITEN.some((x) => x.id === m.id) || daten.eintraege.some((e) => e.mahlzeit === m.id))
-    mahlzeitenSpeichern([{ ...m, weg: true }])
+    mahlzeitenSpeichern([{ ...m, weg: heute() }])
   else aendern((d) => ({ ...d, mahlzeiten: d.mahlzeiten.filter((x) => x.id !== m.id) }))
 }
 

@@ -838,6 +838,11 @@ h3 {
   color: var(--grau);
 }
 
+.mz-weg small {
+  display: block;
+  font-size: 0.75rem;
+}
+
 /* ── Verlauf ── */
 .kacheln {
   display: grid;

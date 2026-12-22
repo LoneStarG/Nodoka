@@ -226,7 +226,7 @@ export function GruppeEintragen(props: {
         ))}
       </div>
 
-      <MahlzeitWahl wert={mz} onWahl={setMz} />
+      <MahlzeitWahl datum={props.datum} wert={mz} onWahl={setMz} />
 
       {geaendert && (
         <label className="haken">

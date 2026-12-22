@@ -119,7 +119,7 @@ export function RezeptEmpfangen(props: { code: string; onFertig: () => void; ohn
         lm={gespeichert}
         modus="eintrag"
         datum={heute()}
-        mahlzeit={mahlzeitJetzt(holeDaten())}
+        mahlzeit={mahlzeitJetzt(holeDaten(), heute())}
         onFertig={props.onFertig}
         onZurueck={() => setEintragen(false)}
       />

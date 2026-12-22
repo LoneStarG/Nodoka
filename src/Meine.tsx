@@ -52,7 +52,7 @@ export function Rezepte(props: { datum: string }) {
             lm={lm}
             onClick={() => setOffen({ lm, neu: false })}
             onPortion={() => {
-              const mz = mahlzeitJetzt(daten)
+              const mz = mahlzeitJetzt(daten, props.datum)
               portionEintragen(lm, props.datum, mz)
               const name = alleMahlzeiten(daten).find((m) => m.id === mz)?.name ?? ''
               setEingetragen(`1 Portion „${lm.name}" ist im Tagebuch (${datumAnzeige(props.datum)}, ${name}).`)

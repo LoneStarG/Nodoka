@@ -498,7 +498,7 @@ function Schnell(props: { datum: string; mahlzeit: Mahlzeit; onZurueck: () => vo
         <span>kcal</span>
         <input inputMode="decimal" value={kcalText} onChange={(e) => setKcalText(e.target.value)} placeholder="z. B. 700" />
       </label>
-      <MahlzeitWahl wert={mz} onWahl={setMz} />
+      <MahlzeitWahl datum={props.datum} wert={mz} onWahl={setMz} />
       <button className="knopf gross" onClick={speichern} disabled={!ok}>
         Eintragen
       </button>

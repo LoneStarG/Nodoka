@@ -252,14 +252,14 @@ export function Heute(props: Props) {
         </button>
       )}
 
-      {tagesAbschnitte(daten, tag).map(({ m, liste }) => {
+      {tagesAbschnitte(daten, datum, tag).map(({ m, aktiv, liste }) => {
         const kcal = liste.reduce((s, e) => s + e.kcal, 0)
         return (
           <section className="karte mahlzeit" key={m.id}>
             <header>
               <h3>{m.name}</h3>
               <span className="mahlzeit-kcal">{kcal ? `${fmt(kcal, 0)} kcal` : ''}</span>
-              {!m.weg && (
+              {aktiv && (
                 <button className="plus" onClick={() => props.onHinzu(m.id)} aria-label={`${m.name}: hinzufügen`}>
                   +
                 </button>

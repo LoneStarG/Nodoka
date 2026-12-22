@@ -239,7 +239,7 @@ export function Menge(props: Props) {
         </p>
       )}
 
-      {props.modus === 'eintrag' && <MahlzeitWahl wert={mz} onWahl={setMz} />}
+      {props.modus === 'eintrag' && <MahlzeitWahl datum={props.bearbeite?.datum ?? props.datum} wert={mz} onWahl={setMz} />}
 
       <button className="knopf gross" onClick={speichern} disabled={!gueltig}>
         {props.bearbeite
