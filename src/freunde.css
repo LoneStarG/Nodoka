@@ -186,3 +186,24 @@
   letter-spacing: 0.04em;
   margin-top: 6px;
 }
+
+.kacheln.drei {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.fp-werte > small {
+  display: block;
+  color: var(--grau);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 12px;
+}
+
+.fp-werte > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--linie);
+}

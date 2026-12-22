@@ -2,26 +2,15 @@
 // Täglich zählen nur kcal und Makros (Tagebuch); hier geht es um Vitamine,
 // Mineralstoffe, Ballaststoffe und Fettsäuren über 7, 14 oder 28 Tage.
 import { useEffect, useMemo, useState } from 'react'
-import { bericht, TAG_MIN_ANTEIL, type Ergebnis, type Offen, type Status } from './auswertung'
+import { bericht, TAG_MIN_ANTEIL, type Ergebnis, type Offen } from './auswertung'
 import { blsGeladen, blsMikroLaden, HERKUNFT_TEXT, offNachladen, type Herkunft } from './mikro'
 import { ErnaehrungFrage, JodsalzFrage, PhaseFrage, PraeparateFrage, RaucherFrage, RegelFrage } from './Fragen'
-import { GRUPPEN, mengeText, NDEF, person, type GesundheitsProfil, type NId } from './naehrstoffe'
+import { GRUPPEN, mengeText, NDEF, person, STATUS_TEXT, type GesundheitsProfil, type NId, type Status } from './naehrstoffe'
 import { Nachtragen } from './Nachtragen'
 import { gesundheitSetzen, useDaten } from './store'
 import { tipps } from './tipps'
 import type { Lebensmittel } from './types'
 import { fmt, heute, tagVerschieben, zahl } from './util'
-
-const STATUS: Record<Status, string> = {
-  gut: 'gut abgedeckt',
-  blick: 'im Blick behalten',
-  oefter: 'öfter einbauen',
-  rahmen: 'im Rahmen',
-  viel: 'eher viel',
-  info: 'Info',
-  praeparat: 'über Präparat',
-  wenig: 'noch offen',
-}
 
 function pct(x: number): string {
   return `${Math.round(x * 100)} %`
@@ -57,7 +46,7 @@ function Zeile({ e, offen, onClick }: { e: Ergebnis; offen: boolean; onClick: ()
         : 'zu wenig erfasst'
       : e.status === 'info' || !e.ref
         ? `Ø ${mengeText(e.mitte, d.einheit)}`
-        : STATUS[e.status]
+        : STATUS_TEXT[e.status]
   return (
     <button className={offen ? 'n-zeile an' : 'n-zeile'} onClick={onClick} aria-expanded={offen}>
       <span className="n-name">{d.name}</span>

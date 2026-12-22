@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useUngelesen } from './freunde'
+import { berichtRegelmaessig } from './freundbericht'
 import { Heute } from './Heute'
 import { Hinzufuegen } from './Hinzufuegen'
 import { PasswortNeu } from './Konto'
@@ -31,7 +32,7 @@ export function App() {
   const [reiter, setReiter] = useState<Reiter>('heute')
   const [datum, setDatum] = useState(heute())
   const [hinzu, setHinzu] = useState<{ mahlzeit: Mahlzeit } | null>(null)
-  const { passwortNeu } = useSync()
+  const { passwortNeu, konto } = useSync()
   const gesundheitAus = !gesundheitSichtbar(useDaten().einstellungen.gesundheit)
   const reiterListe = REITER.filter((r) => r.id !== 'gesundheit' || !gesundheitAus)
   // Tab gerade ausgeblendet? Dann weiter unter „Konto"
@@ -45,6 +46,9 @@ export function App() {
     window.addEventListener('hashchange', neu)
     return () => window.removeEventListener('hashchange', neu)
   }, [])
+
+  // Gesundheits-Auswertung für Freunde aktuell halten (nur, wenn sie freigegeben ist)
+  useEffect(() => (konto ? berichtRegelmaessig() : undefined), [konto])
 
   if (passwortNeu) return <PasswortNeu />
 

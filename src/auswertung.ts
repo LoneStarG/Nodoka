@@ -2,14 +2,13 @@
 // Spanne („realistisch 35–70 %“) und Erfassungsgrad. Grundlage: docs/naehrstoffe.md,
 // Abschnitte 6–8. Alles hier ist eine Schätzung aus den Einträgen, keine Diagnose.
 import { HERKUNFT_TEXT, werteFuer, type Herkunft, type Hinweis, type LmWerte } from './mikro'
-import { NAEHRSTOFFE, referenz, type NId, type Person, type Referenz } from './naehrstoffe'
+import { NAEHRSTOFFE, referenz, type NId, type Person, type Referenz, type Status } from './naehrstoffe'
 import type { Daten, Eintrag, Lebensmittel } from './types'
 import { tagVerschieben } from './util'
 
 /** Ein Tag zählt erst, wenn mindestens so viel vom Tagesziel eingetragen ist (eigene Heuristik) */
 export const TAG_MIN_ANTEIL = 0.6
 
-export type Status = 'gut' | 'blick' | 'oefter' | 'rahmen' | 'viel' | 'info' | 'praeparat' | 'wenig'
 
 export interface Quelle {
   name: string
