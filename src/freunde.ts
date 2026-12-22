@@ -4,20 +4,76 @@
 // befreundet seid und was freigegeben ist. Freigegebene Daten werden nicht
 // kopiert, sondern beim Ansehen frisch gelesen.
 import { useEffect, useSyncExternalStore } from 'react'
+import type { NId, Status } from './naehrstoffe'
 import { angemeldeterClient, useSync } from './sync'
+import type { Einheit, GruppenTeil, SportEinheit, Zutat } from './types'
 
 export interface MeinProfil {
   benutzername: string | null
   freundescode: string
 }
 
-export interface Freigabe {
-  gewicht: boolean
-  verlauf: boolean
-  tagebuch: boolean
-}
+/** Alles, was man einem Freund einzeln freigeben kann (wie freigabe_arten() in supabase/freunde.sql) */
+export type FreigabeArt =
+  | 'gewicht'
+  | 'verlauf'
+  | 'koerper'
+  | 'ziele'
+  | 'kalorien'
+  | 'naehrwerte'
+  | 'tagebuch'
+  | 'rezepte'
+  | 'favoriten'
+  | 'sport'
+  | 'gesundheit'
 
-export const KEINE_FREIGABE: Freigabe = { gewicht: false, verlauf: false, tagebuch: false }
+/** Fehlt eine Art (ältere Datenbank), ist sie aus */
+export type Freigabe = Partial<Record<FreigabeArt, boolean>>
+
+/** info ergänzt den Satz „… sieht dann:“ */
+export const FREIGABE_GRUPPEN: { name: string; arten: { id: FreigabeArt; name: string; info: string }[] }[] = [
+  {
+    name: 'Körper und Ziele',
+    arten: [
+      { id: 'gewicht', name: 'Aktuelles Gewicht', info: 'dein letztes eingetragenes Gewicht in kg' },
+      {
+        id: 'verlauf',
+        name: 'Abnahme-Verlauf',
+        info: 'wie sich dein Gewicht verändert. Ohne „Aktuelles Gewicht“ nur die Veränderung, z.\u00a0B. −2,3\u00a0kg',
+      },
+      { id: 'koerper', name: 'Körperdaten', info: 'Geschlecht, Alter, Größe und Körperfett, falls angegeben' },
+      { id: 'ziele', name: 'Ziele', info: 'dein Tagesziel, das geplante Tempo und dein Zielgewicht' },
+    ],
+  },
+  {
+    name: 'Essen',
+    arten: [
+      { id: 'kalorien', name: 'Kalorien-Statistik', info: 'kcal pro Tag und dein Tagesziel, aber nicht, was du gegessen hast' },
+      { id: 'naehrwerte', name: 'Nährwerte', info: 'Eiweiß, Fett und Kohlenhydrate pro Tag' },
+      { id: 'tagebuch', name: 'Tagebuch', info: 'was du in den letzten 31 Tagen gegessen hast, mit kcal und Tagesziel' },
+      { id: 'rezepte', name: 'Rezepte', info: 'deine Rezepte mit Zutaten, zum Übernehmen' },
+      { id: 'favoriten', name: 'Favoriten', info: 'deine Favoriten-Gruppen und Sport-Favoriten, zum Übernehmen' },
+    ],
+  },
+  {
+    name: 'Bewegung und Gesundheit',
+    arten: [
+      { id: 'sport', name: 'Sport', info: 'deine Sporteinheiten der letzten 31 Tage' },
+      {
+        id: 'gesundheit',
+        name: 'Gesundheits-Auswertung',
+        info: 'wie gut du mit Vitaminen und Mineralstoffen versorgt bist, in Prozent. Deine Angaben dazu (z.\u00a0B. Schwangerschaft oder Präparate) werden nicht mitgeschickt',
+      },
+    ],
+  },
+]
+
+export const FREIGABEN = FREIGABE_GRUPPEN.flatMap((g) => g.arten)
+
+/** Namen der eingeschalteten Freigaben */
+export function freigabeNamen(f: Freigabe | null): string[] {
+  return FREIGABEN.filter((x) => f?.[x.id]).map((x) => x.name)
+}
 
 export interface Freund {
   id: string
@@ -37,7 +93,7 @@ export interface Mitteilung {
   von: string | null
   von_name: string | null
   art: MitteilungArt
-  inhalt: { name?: string; code?: string; neu?: (keyof Freigabe)[] }
+  inhalt: { name?: string; code?: string; neu?: string[] }
   gelesen: boolean
   erstellt: string
 }
@@ -58,8 +114,30 @@ export interface FreundDaten {
     kh?: number | null
     zeit?: number | null
   }[]
-  sport?: { datum: string; name: string; details: string; kcal: number }[]
+  /** Eigene und umbenannte Mahlzeiten im Tagebuch; die Vorgaben fehlen */
+  mahlzeiten?: { id: string; name: string; pos: number | null }[]
+  sport?: { datum: string; name: string; details: string; kcal: number; minuten?: number | null; km?: number | null }[]
+  /** Tagesziel in kcal */
   ziel?: number | null
+  /** plan: kcal pro Tag, negativ = Abnehmen */
+  ziele?: { plan: number | null; zielgewicht: number | null }
+  koerper?: { geschlecht: string | null; alter: number | null; groesse: number | null; kfa: number | null }
+  /** [Datum, kcal] */
+  kalorien?: [string, number | null][]
+  /** [Datum, Eiweiß, Fett, Kohlenhydrate] in g */
+  naehrwerte?: [string, number, number, number][]
+  rezepte?: { name: string; portionen: number | null; einheiten: Einheit[] | null; zutaten: Zutat[] | null }[]
+  favoriten?: { name: string; mahlzeit: string | null; teile: GruppenTeil[] | null }[]
+  sport_favoriten?: (SportEinheit & { name: string })[]
+  /** null = die App der anderen Person hat noch keine Auswertung geschickt */
+  gesundheit?: (GesundheitsBericht & { stand: string }) | null
+}
+
+/** Gesundheits-Auswertung, wie Freunde sie sehen: nur Prozent vom Referenzwert */
+export interface GesundheitsBericht {
+  /** Gut erfasste Tage in den letzten 7 Tagen */
+  tage: number
+  werte: { id: NId; status: Status; prozent: number }[]
 }
 
 /** Ergebnis: Daten oder Fehlertext */
@@ -91,8 +169,11 @@ export const freundAnfragen = (suche: string) => rufen<'angefragt' | 'freunde'>(
 export const freundAnnehmen = (id: string) => nachher(rufen<null>('freund_annehmen', { freund_id: id }))
 export const freundEntfernen = (id: string) => nachher(rufen<null>('freund_entfernen', { freund_id: id }))
 export const freundeListe = () => rufen<Freund[]>('freunde_liste')
-export const freigabeSetzen = (id: string, f: Freigabe) =>
-  rufen<null>('freigabe_setzen', { freund_id: id, gewicht_an: f.gewicht, verlauf_an: f.verlauf, tagebuch_an: f.tagebuch })
+/** Nur diese Arten umschalten, alle anderen bleiben */
+export const freigabenSchalten = (id: string, teile: FreigabeArt[], an: boolean) =>
+  rufen<null>('freigaben_schalten', { freund_id: id, teile, an })
+export const berichtNoetig = () => rufen<boolean>('bericht_noetig')
+export const berichtSetzen = (neu: GesundheitsBericht | null) => rufen<null>('bericht_setzen', { neu })
 export const freundDaten = (id: string, tage: number) => rufen<FreundDaten>('freund_daten', { freund_id: id, tage })
 export const rezeptSenden = (an: string, name: string, code: string) =>
   rufen<null>('rezept_senden', { an_id: an, name, code })
@@ -167,6 +248,11 @@ export function useUngelesen(): number {
     void zaehlerHolen()
   }, [konto])
   return konto ? n : 0
+}
+
+/** Anzeigename; ohne Konto gibt es keinen mehr */
+export function freundName(n: string | null | undefined): string {
+  return n ?? 'Gelöschtes Konto'
 }
 
 /** Freundescode lesbar: ABCD-EFGH */

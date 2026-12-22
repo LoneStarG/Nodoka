@@ -10,6 +10,11 @@
 --   Mal prüfen, ob ihr befreundet seid und was freigegeben ist.
 -- - Freigegebene Daten werden nicht kopiert: freund_daten() liest sie beim
 --   Aufruf aus der Tabelle daten. Freigabe aus = sofort nicht mehr sichtbar.
+--   Einzige Ausnahme ist die Gesundheits-Auswertung: Die rechnet die App auf dem
+--   Handy aus und legt nur das Ergebnis in der Tabelle berichte ab, und auch das
+--   nur, solange mindestens ein Freund sie sehen darf.
+-- - Kommt eine neue Datenart dazu: in freigabe_arten() ergänzen und in
+--   freund_daten() ausliefern. Sie ist dann bei allen Freunden erst einmal aus.
 
 -- ---------------------------------------------------------------------------
 -- Freundescode: 8 Zeichen ohne leicht verwechselbare Zeichen (0/O, 1/I/L)
@@ -79,18 +84,51 @@ create table if not exists public.freundschaften (
 );
 create index if not exists freundschaften_b on public.freundschaften (b);
 
--- Was besitzer dem freund zeigt. Fehlt die Zeile, ist alles aus.
+-- Alles, was man einzeln freigeben kann (die Texte dazu stehen in src/freunde.ts)
+create or replace function public.freigabe_arten()
+returns text[]
+language sql
+immutable
+set search_path = ''
+as $$
+  select array['gewicht', 'verlauf', 'koerper', 'ziele', 'kalorien', 'naehrwerte', 'tagebuch',
+               'rezepte', 'favoriten', 'sport', 'gesundheit'];
+$$;
+revoke all on function public.freigabe_arten() from public, anon, authenticated;
+
+-- Was besitzer dem freund zeigt. Fehlt die Zeile oder die Datenart, ist es aus.
 create table if not exists public.freigaben (
   besitzer  uuid        not null references auth.users (id) on delete cascade,
   freund    uuid        not null references auth.users (id) on delete cascade,
-  gewicht   boolean     not null default false,
-  verlauf   boolean     not null default false,
-  tagebuch  boolean     not null default false,
+  arten     text[]      not null default '{}',
   geaendert timestamptz not null default now(),
   primary key (besitzer, freund),
   check (besitzer <> freund)
 );
+
+-- Früher gab es drei feste Spalten. Erteilte Freigaben bleiben, wie sie waren:
+-- „Tagebuch“ zeigte auch den Sport, der jetzt einen eigenen Schalter hat.
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'freigaben' and column_name = 'tagebuch') then
+    alter table public.freigaben add column if not exists arten text[] not null default '{}';
+    update public.freigaben set arten =
+      case when gewicht then array['gewicht'] else '{}' end
+      || case when verlauf then array['verlauf'] else '{}' end
+      || case when tagebuch then array['tagebuch', 'sport'] else '{}' end;
+    alter table public.freigaben drop column gewicht, drop column verlauf, drop column tagebuch;
+  end if;
+end;
+$$;
 create index if not exists freigaben_freund on public.freigaben (freund);
+
+-- Fertige Gesundheits-Auswertung einer Person (nur Prozentwerte und Einstufung)
+create table if not exists public.berichte (
+  user_id uuid        primary key references auth.users (id) on delete cascade,
+  inhalt  jsonb       not null check (jsonb_typeof(inhalt) = 'object' and pg_column_size(inhalt) < 20000),
+  stand   timestamptz not null default now()
+);
 
 -- Posteingang: Freundschaftsanfragen, geteilte Rezepte, Hinweise
 create table if not exists public.mitteilungen (
@@ -112,8 +150,9 @@ alter table public.profile enable row level security;
 alter table public.freundschaften enable row level security;
 alter table public.freigaben enable row level security;
 alter table public.mitteilungen enable row level security;
+alter table public.berichte enable row level security; -- keine Regel: nur über die Funktionen
 
-revoke all on public.profile, public.freundschaften, public.freigaben, public.mitteilungen from anon, authenticated;
+revoke all on public.profile, public.freundschaften, public.freigaben, public.mitteilungen, public.berichte from anon, authenticated;
 grant select on public.profile, public.freundschaften, public.freigaben, public.mitteilungen to authenticated;
 grant delete on public.mitteilungen to authenticated;
 
@@ -167,6 +206,19 @@ as $$
   );
 $$;
 
+-- Auswertung löschen, wenn sie niemand mehr sehen darf
+create or replace function public.bericht_aufraeumen(wer uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from public.berichte r
+  where r.user_id = wer
+    and not exists (select 1 from public.freigaben g where g.besitzer = wer and 'gesundheit' = any (g.arten));
+$$;
+
+revoke all on function public.bericht_aufraeumen(uuid) from public, anon, authenticated;
 revoke all on function public.neuer_freundescode() from public, anon, authenticated;
 revoke all on function public.ich() from public, anon, authenticated;
 revoke all on function public.sind_freunde(uuid, uuid) from public, anon, authenticated;
@@ -307,6 +359,8 @@ begin
   delete from public.freundschaften where a = least(me, freund_id) and b = greatest(me, freund_id);
   delete from public.freigaben g
   where (g.besitzer = me and g.freund = freund_id) or (g.besitzer = freund_id and g.freund = me);
+  perform public.bericht_aufraeumen(me);
+  perform public.bericht_aufraeumen(freund_id);
   -- offene Anfrage-Hinweise zwischen euch verschwinden
   delete from public.mitteilungen
   where art in ('anfrage', 'freigabe') and ((an = me and von = freund_id) or (an = freund_id and von = me));
@@ -326,10 +380,10 @@ as $$
          p.benutzername,
          case when f.status = 'freunde' then 'freund' when f.von = me.id then 'ausgehend' else 'eingehend' end,
          f.erstellt,
-         case when f.status = 'freunde' then jsonb_build_object(
-           'gewicht', coalesce(g1.gewicht, false), 'verlauf', coalesce(g1.verlauf, false), 'tagebuch', coalesce(g1.tagebuch, false)) end,
-         case when f.status = 'freunde' then jsonb_build_object(
-           'gewicht', coalesce(g2.gewicht, false), 'verlauf', coalesce(g2.verlauf, false), 'tagebuch', coalesce(g2.tagebuch, false)) end
+         case when f.status = 'freunde' then (
+           select jsonb_object_agg(x, x = any (coalesce(g1.arten, '{}'))) from unnest(public.freigabe_arten()) x) end,
+         case when f.status = 'freunde' then (
+           select jsonb_object_agg(x, x = any (coalesce(g2.arten, '{}'))) from unnest(public.freigabe_arten()) x) end
   from me
   join public.freundschaften f on me.id in (f.a, f.b)
   cross join lateral (select case when f.a = me.id then f.b else f.a end as id) o
@@ -342,6 +396,53 @@ $$;
 -- ---------------------------------------------------------------------------
 -- Freigaben
 -- ---------------------------------------------------------------------------
+
+-- Eine oder mehrere Datenarten für einen Freund an- oder ausschalten.
+-- Alle anderen Schalter bleiben, wie sie sind.
+create or replace function public.freigaben_schalten(freund_id uuid, teile text[], an boolean)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := public.ich();
+  alt text[];
+  neu text[];
+  dazu text[];
+begin
+  if not public.sind_freunde(me, freund_id) then
+    raise exception 'Ihr seid nicht (mehr) befreundet.';
+  end if;
+  if teile is null or an is null or not teile <@ public.freigabe_arten() then
+    raise exception 'Diese Freigabe gibt es nicht.';
+  end if;
+  insert into public.freigaben (besitzer, freund) values (me, freund_id) on conflict do nothing;
+  select g.arten into alt from public.freigaben g where g.besitzer = me and g.freund = freund_id for update;
+  select coalesce(array_agg(x), '{}') into neu
+  from unnest(public.freigabe_arten()) x
+  where case when x = any (teile) then an else x = any (alt) end;
+  update public.freigaben g set arten = neu, geaendert = now() where g.besitzer = me and g.freund = freund_id;
+  perform public.bericht_aufraeumen(me);
+
+  select coalesce(array_agg(x), '{}') into dazu from unnest(neu) x where not x = any (alt);
+  if cardinality(dazu) > 0 then
+    -- einen älteren, ungelesenen Hinweis zusammenfassen, damit nichts doppelt erscheint
+    with weg as (
+      delete from public.mitteilungen m
+      where m.an = freund_id and m.von = me and m.art = 'freigabe' and not m.gelesen
+      returning m.inhalt
+    )
+    select array(select distinct x from (
+      select unnest(dazu) as x
+      union select jsonb_array_elements_text(w.inhalt -> 'neu') from weg w
+    ) u where x = any (neu) order by 1) into dazu;
+    insert into public.mitteilungen (an, von, art, inhalt) values (freund_id, me, 'freigabe', jsonb_build_object('neu', to_jsonb(dazu)));
+  end if;
+end;
+$$;
+
+-- Für ältere App-Versionen mit nur drei Schaltern. Dort gehörte der Sport zum Tagebuch.
 create or replace function public.freigabe_setzen(freund_id uuid, gewicht_an boolean, verlauf_an boolean, tagebuch_an boolean)
 returns void
 language plpgsql
@@ -350,40 +451,69 @@ set search_path = ''
 as $$
 declare
   me uuid := public.ich();
-  alt public.freigaben;
-  neu_an text[] := '{}';
+  alt text[] := coalesce((select g.arten from public.freigaben g where g.besitzer = me and g.freund = freund_id), '{}');
+  an text[] := '{}';
+  aus text[] := '{}';
 begin
-  if not public.sind_freunde(me, freund_id) then
-    raise exception 'Ihr seid nicht (mehr) befreundet.';
+  if coalesce(gewicht_an, false) then an := an || array['gewicht']; else aus := aus || array['gewicht']; end if;
+  if coalesce(verlauf_an, false) then an := an || array['verlauf']; else aus := aus || array['verlauf']; end if;
+  if coalesce(tagebuch_an, false) and not 'tagebuch' = any (alt) then
+    an := an || array['tagebuch', 'sport'];
+  elsif not coalesce(tagebuch_an, false) and 'tagebuch' = any (alt) then
+    aus := aus || array['tagebuch', 'sport'];
   end if;
-  select * into alt from public.freigaben g where g.besitzer = me and g.freund = freund_id;
-  insert into public.freigaben as g (besitzer, freund, gewicht, verlauf, tagebuch, geaendert)
-  values (me, freund_id, coalesce(gewicht_an, false), coalesce(verlauf_an, false), coalesce(tagebuch_an, false), now())
-  on conflict (besitzer, freund) do update
-    set gewicht = excluded.gewicht, verlauf = excluded.verlauf, tagebuch = excluded.tagebuch, geaendert = now();
-
-  if gewicht_an and not coalesce(alt.gewicht, false) then neu_an := array_append(neu_an, 'gewicht'); end if;
-  if verlauf_an and not coalesce(alt.verlauf, false) then neu_an := array_append(neu_an, 'verlauf'); end if;
-  if tagebuch_an and not coalesce(alt.tagebuch, false) then neu_an := array_append(neu_an, 'tagebuch'); end if;
-  if cardinality(neu_an) > 0 then
-    -- einen älteren, ungelesenen Hinweis zusammenfassen, damit nichts doppelt erscheint
-    with weg as (
-      delete from public.mitteilungen m
-      where m.an = freund_id and m.von = me and m.art = 'freigabe' and not m.gelesen
-      returning m.inhalt
-    )
-    select array(select distinct x from (
-      select unnest(neu_an) as x
-      union select jsonb_array_elements_text(w.inhalt -> 'neu') from weg w
-    ) u order by 1) into neu_an;
-    insert into public.mitteilungen (an, von, art, inhalt) values (freund_id, me, 'freigabe', jsonb_build_object('neu', to_jsonb(neu_an)));
-  end if;
+  perform public.freigaben_schalten(freund_id, aus, false);
+  perform public.freigaben_schalten(freund_id, an, true);
 end;
 $$;
 
--- Was ein Freund mit dir teilt, für die letzten „tage“ Tage (höchstens 365).
--- Nur freigegebene Teile sind im Ergebnis. Ohne Freigabe „gewicht“ enthält der
--- Verlauf nur die Veränderung (kg seit dem ersten Wert), nicht das Gewicht.
+-- Darf gerade jemand meine Gesundheits-Auswertung sehen? Nur dann rechnet die App sie aus.
+create or replace function public.bericht_noetig()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.freigaben g where g.besitzer = public.ich() and 'gesundheit' = any (g.arten));
+$$;
+
+-- Eigene Auswertung ablegen (null = löschen)
+create or replace function public.bericht_setzen(neu jsonb)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := public.ich();
+begin
+  if neu is null or jsonb_typeof(neu) = 'null' or not public.bericht_noetig() then
+    delete from public.berichte where user_id = me;
+    return;
+  end if;
+  insert into public.berichte as r (user_id, inhalt, stand) values (me, neu, now())
+  on conflict (user_id) do update set inhalt = excluded.inhalt, stand = now();
+end;
+$$;
+
+-- Zahl aus einem JSON-Feld, null bei allem anderen
+create or replace function public.json_zahl(x jsonb)
+returns numeric
+language sql
+immutable
+set search_path = ''
+as $$
+  select case when jsonb_typeof(x) = 'number' then (x #>> '{}')::numeric end;
+$$;
+revoke all on function public.json_zahl(jsonb) from public, anon, authenticated;
+
+-- Was ein Freund mit dir teilt, für die letzten „tage“ Tage (höchstens 365,
+-- Tagebuch und Sport höchstens 31). Nur freigegebene Teile sind im Ergebnis.
+-- Was dabei absichtlich fehlt:
+-- - Ohne Freigabe „gewicht“ enthält der Verlauf nur die Veränderung in kg.
+-- - Das Tagebuch enthält Eiweiß, Fett und Kohlenhydrate nur mit „naehrwerte“.
+-- - Sport und Sport-Favoriten kommen ohne das Gewicht, mit dem gerechnet wurde.
 create or replace function public.freund_daten(freund_id uuid, tage int default 90)
 returns jsonb
 language plpgsql
@@ -393,22 +523,36 @@ set search_path = ''
 as $$
 declare
   me uuid := public.ich();
-  g public.freigaben;
-  ab text := to_char((now() at time zone 'Europe/Berlin')::date - least(greatest(coalesce(tage, 90), 1), 365), 'YYYY-MM-DD');
-  ab_tb text := to_char((now() at time zone 'Europe/Berlin')::date - least(greatest(coalesce(tage, 90), 1), 31), 'YYYY-MM-DD');
+  darf text[];
+  heute date := (now() at time zone 'Europe/Berlin')::date;
+  ab text := to_char(heute - least(greatest(coalesce(tage, 90), 1), 365), 'YYYY-MM-DD');
+  ab_tb text := to_char(heute - least(greatest(coalesce(tage, 90), 1), 31), 'YYYY-MM-DD');
+  -- einen Tag Spielraum für andere Zeitzonen
+  bis text := to_char(heute + 1, 'YYYY-MM-DD');
+  -- Lebensmittel aus den öffentlichen Datenbanken; eigene ids gehen niemanden etwas an
+  offen constant text := '^(p|bls|liste|off):';
+  einst jsonb;
+  prof jsonb;
   erg jsonb := '{}';
   reihe jsonb;
-  start real;
+  start numeric;
+  jahr numeric;
 begin
   if not public.sind_freunde(me, freund_id) then
     raise exception 'Ihr seid nicht (mehr) befreundet.';
   end if;
-  select * into g from public.freigaben f where f.besitzer = freund_id and f.freund = me;
-  if not found then
+  select f.arten into darf from public.freigaben f where f.besitzer = freund_id and f.freund = me;
+  if darf is null or cardinality(darf) = 0 then
     return erg;
   end if;
 
-  if g.gewicht then
+  if darf && array['ziele', 'koerper', 'kalorien', 'tagebuch'] then
+    select d.inhalt into einst from public.daten d
+    where d.user_id = freund_id and d.art = 'einstellungen' and d.schluessel = '_' and not d.geloescht;
+    prof := einst -> 'profil';
+  end if;
+
+  if 'gewicht' = any (darf) then
     select jsonb_build_object('datum', d.schluessel, 'kg', d.inhalt) into reihe
     from public.daten d
     where d.user_id = freund_id and d.art = 'gewichte' and not d.geloescht and jsonb_typeof(d.inhalt) = 'number'
@@ -416,44 +560,149 @@ begin
     erg := erg || jsonb_build_object('gewicht', reihe);
   end if;
 
-  if g.verlauf then
-    select (d.inhalt)::text::real into start
+  if 'verlauf' = any (darf) then
+    select public.json_zahl(d.inhalt) into start
     from public.daten d
     where d.user_id = freund_id and d.art = 'gewichte' and not d.geloescht and jsonb_typeof(d.inhalt) = 'number'
       and d.schluessel >= ab
     order by d.schluessel limit 1;
     select coalesce(jsonb_agg(jsonb_build_array(d.schluessel,
-             case when g.gewicht then (d.inhalt)::text::real
-                  else round(((d.inhalt)::text::real - start)::numeric, 1)::real end)
+             case when 'gewicht' = any (darf) then public.json_zahl(d.inhalt)
+                  else round(public.json_zahl(d.inhalt) - start, 2) end)
              order by d.schluessel), '[]')
       into reihe
     from public.daten d
     where d.user_id = freund_id and d.art = 'gewichte' and not d.geloescht and jsonb_typeof(d.inhalt) = 'number'
       and d.schluessel >= ab;
-    erg := erg || jsonb_build_object('verlauf', reihe, 'verlauf_relativ', not g.gewicht);
+    erg := erg || jsonb_build_object('verlauf', reihe, 'verlauf_relativ', not 'gewicht' = any (darf));
   end if;
 
-  if g.tagebuch then
+  if 'koerper' = any (darf) then
+    jahr := coalesce(nullif(public.json_zahl(prof -> 'geburtsjahr'), 0), public.json_zahl(einst #> '{gesundheit,geburtsjahr}'));
+    erg := erg || jsonb_build_object('koerper', jsonb_build_object(
+      'geschlecht', coalesce(prof ->> 'geschlecht', einst #>> '{gesundheit,geschlecht}'),
+      'alter', case when jahr > 1900 then extract(year from heute) - jahr end,
+      'groesse', nullif(public.json_zahl(prof -> 'groesse'), 0),
+      'kfa', nullif(public.json_zahl(prof -> 'kfa'), 0)));
+  end if;
+
+  if 'ziele' = any (darf) then
+    erg := erg || jsonb_build_object('ziele', jsonb_build_object(
+      'plan', public.json_zahl(prof -> 'plan'),
+      'zielgewicht', nullif(public.json_zahl(prof -> 'zielgewicht'), 0)));
+  end if;
+
+  -- Tagesziel in kcal: gehört zu allem, was kcal zeigt
+  if darf && array['ziele', 'kalorien', 'tagebuch'] then
+    erg := erg || jsonb_build_object('ziel', public.json_zahl(einst -> 'ziel'));
+  end if;
+
+  if 'kalorien' = any (darf) then
+    select coalesce(jsonb_agg(jsonb_build_array(t.datum, t.kcal) order by t.datum), '[]') into reihe
+    from (
+      select d.inhalt ->> 'datum' as datum, round(sum(public.json_zahl(d.inhalt -> 'kcal'))) as kcal
+      from public.daten d
+      where d.user_id = freund_id and d.art = 'eintraege' and not d.geloescht and d.inhalt ->> 'datum' between ab and bis
+      group by 1
+    ) t;
+    erg := erg || jsonb_build_object('kalorien', reihe);
+  end if;
+
+  if 'naehrwerte' = any (darf) then
+    select coalesce(jsonb_agg(jsonb_build_array(t.datum, t.e, t.f, t.kh) order by t.datum), '[]') into reihe
+    from (
+      select d.inhalt ->> 'datum' as datum,
+             round(coalesce(sum(public.json_zahl(d.inhalt -> 'e')), 0), 1) as e,
+             round(coalesce(sum(public.json_zahl(d.inhalt -> 'f')), 0), 1) as f,
+             round(coalesce(sum(public.json_zahl(d.inhalt -> 'kh')), 0), 1) as kh
+      from public.daten d
+      where d.user_id = freund_id and d.art = 'eintraege' and not d.geloescht and d.inhalt ->> 'datum' between ab and bis
+      group by 1
+    ) t;
+    erg := erg || jsonb_build_object('naehrwerte', reihe);
+  end if;
+
+  if 'tagebuch' = any (darf) then
     select coalesce(jsonb_agg(jsonb_build_object(
              'datum', d.inhalt ->> 'datum', 'mahlzeit', d.inhalt ->> 'mahlzeit', 'name', d.inhalt ->> 'name',
-             'menge', d.inhalt ->> 'menge', 'kcal', d.inhalt -> 'kcal', 'e', d.inhalt -> 'e', 'f', d.inhalt -> 'f',
-             'kh', d.inhalt -> 'kh', 'zeit', d.inhalt -> 'zeit')), '[]')
+             'menge', d.inhalt ->> 'menge', 'kcal', d.inhalt -> 'kcal', 'zeit', d.inhalt -> 'zeit')
+             || case when 'naehrwerte' = any (darf)
+                     then jsonb_build_object('e', d.inhalt -> 'e', 'f', d.inhalt -> 'f', 'kh', d.inhalt -> 'kh')
+                     else '{}' end), '[]')
       into reihe
     from public.daten d
     where d.user_id = freund_id and d.art = 'eintraege' and not d.geloescht and d.inhalt ->> 'datum' >= ab_tb;
     erg := erg || jsonb_build_object('tagebuch', reihe);
 
+    -- Namen eigener oder umbenannter Mahlzeiten, aber nur die in diesen Tagen benutzten
+    select coalesce(jsonb_agg(jsonb_build_object(
+             'id', m.schluessel, 'name', m.inhalt ->> 'name', 'pos', public.json_zahl(m.inhalt -> 'pos'))), '[]')
+      into reihe
+    from public.daten m
+    where m.user_id = freund_id and m.art = 'mahlzeiten' and not m.geloescht
+      and m.schluessel in (
+        select d.inhalt ->> 'mahlzeit' from public.daten d
+        where d.user_id = freund_id and d.art = 'eintraege' and not d.geloescht and d.inhalt ->> 'datum' >= ab_tb);
+    erg := erg || jsonb_build_object('mahlzeiten', reihe);
+  end if;
+
+  if 'sport' = any (darf) then
     select coalesce(jsonb_agg(jsonb_build_object('datum', d.inhalt ->> 'datum', 'name', d.inhalt ->> 'name',
-             'details', d.inhalt ->> 'details', 'kcal', d.inhalt -> 'kcal')), '[]')
+             'details', d.inhalt ->> 'details', 'kcal', d.inhalt -> 'kcal',
+             'minuten', d.inhalt -> 'minuten', 'km', d.inhalt -> 'km')), '[]')
       into reihe
     from public.daten d
     where d.user_id = freund_id and d.art = 'sport' and not d.geloescht and d.inhalt ->> 'datum' >= ab_tb;
     erg := erg || jsonb_build_object('sport', reihe);
+  end if;
 
-    select d.inhalt -> 'ziel' into reihe
-    from public.daten d
-    where d.user_id = freund_id and d.art = 'einstellungen' and d.schluessel = '_' and not d.geloescht;
-    erg := erg || jsonb_build_object('ziel', reihe);
+  if 'rezepte' = any (darf) then
+    select coalesce(jsonb_agg(jsonb_build_object(
+             'name', r.inhalt ->> 'name',
+             'einheiten', r.inhalt -> 'einheiten',
+             'portionen', r.inhalt #> '{rezept,portionen}',
+             'zutaten', (select jsonb_agg(z - 'lmId') from jsonb_array_elements(r.inhalt #> '{rezept,zutaten}') z
+                         where jsonb_typeof(z) = 'object'))
+             order by lower(r.inhalt ->> 'name')), '[]')
+      into reihe
+    from (
+      select d.inhalt from public.daten d
+      where d.user_id = freund_id and d.art = 'lebensmittel' and not d.geloescht and d.inhalt ->> 'quelle' = 'rezept'
+        and jsonb_typeof(d.inhalt #> '{rezept,zutaten}') = 'array'
+      order by d.geaendert desc limit 200
+    ) r;
+    erg := erg || jsonb_build_object('rezepte', reihe);
+  end if;
+
+  if 'favoriten' = any (darf) then
+    select coalesce(jsonb_agg(jsonb_build_object(
+             'name', r.inhalt ->> 'name',
+             'mahlzeit', r.inhalt ->> 'mahlzeit',
+             'teile', (select jsonb_agg(case when t ->> 'lmId' ~ offen then t else t - 'lmId' end)
+                       from jsonb_array_elements(r.inhalt -> 'teile') t where jsonb_typeof(t) = 'object'))
+             order by lower(r.inhalt ->> 'name')), '[]')
+      into reihe
+    from (
+      select d.inhalt from public.daten d
+      where d.user_id = freund_id and d.art = 'gruppen' and not d.geloescht and jsonb_typeof(d.inhalt -> 'teile') = 'array'
+      order by d.geaendert desc limit 100
+    ) r;
+    erg := erg || jsonb_build_object('favoriten', reihe);
+
+    select coalesce(jsonb_agg(r.inhalt - array['id', 'kg', 'genutzt', 'zuletzt'] order by lower(r.inhalt ->> 'name')), '[]')
+      into reihe
+    from (
+      select d.inhalt from public.daten d
+      where d.user_id = freund_id and d.art = 'sportFavoriten' and not d.geloescht and jsonb_typeof(d.inhalt) = 'object'
+      order by d.geaendert desc limit 100
+    ) r;
+    erg := erg || jsonb_build_object('sport_favoriten', reihe);
+  end if;
+
+  if 'gesundheit' = any (darf) then
+    select r.inhalt || jsonb_build_object('stand', r.stand) into reihe
+    from public.berichte r where r.user_id = freund_id;
+    erg := erg || jsonb_build_object('gesundheit', reihe);
   end if;
 
   return erg;
@@ -542,6 +791,9 @@ revoke all on function public.freund_annehmen(uuid) from public, anon;
 revoke all on function public.freund_entfernen(uuid) from public, anon;
 revoke all on function public.freunde_liste() from public, anon;
 revoke all on function public.freigabe_setzen(uuid, boolean, boolean, boolean) from public, anon;
+revoke all on function public.freigaben_schalten(uuid, text[], boolean) from public, anon;
+revoke all on function public.bericht_noetig() from public, anon;
+revoke all on function public.bericht_setzen(jsonb) from public, anon;
 revoke all on function public.freund_daten(uuid, int) from public, anon;
 revoke all on function public.rezept_senden(uuid, text, text) from public, anon;
 revoke all on function public.posteingang() from public, anon;
@@ -555,6 +807,9 @@ grant execute on function public.freund_annehmen(uuid) to authenticated;
 grant execute on function public.freund_entfernen(uuid) to authenticated;
 grant execute on function public.freunde_liste() to authenticated;
 grant execute on function public.freigabe_setzen(uuid, boolean, boolean, boolean) to authenticated;
+grant execute on function public.freigaben_schalten(uuid, text[], boolean) to authenticated;
+grant execute on function public.bericht_noetig() to authenticated;
+grant execute on function public.bericht_setzen(jsonb) to authenticated;
 grant execute on function public.freund_daten(uuid, int) to authenticated;
 grant execute on function public.rezept_senden(uuid, text, text) to authenticated;
 grant execute on function public.posteingang() to authenticated;

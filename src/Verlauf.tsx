@@ -34,7 +34,7 @@ interface DiagrammProps {
 }
 
 /** Linien- oder Balkendiagramm über Tage; Antippen zeigt den einzelnen Tag */
-function Diagramm(props: DiagrammProps) {
+export function Diagramm(props: DiagrammProps) {
   const { tage, werte, art, einheit, stellen, ziel } = props
   const [wahl, setWahl] = useState<number | null>(null)
   const punkte = werte.flatMap((w, i) => (w === null ? [] : [{ i, w }]))
