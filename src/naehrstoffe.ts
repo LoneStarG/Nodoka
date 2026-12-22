@@ -102,6 +102,20 @@ export const NAEHRSTOFFE: NDef[] = [
 
 export const NDEF = Object.fromEntries(NAEHRSTOFFE.map((d) => [d.id, d])) as Record<NId, NDef>
 
+/** Einstufung im Wochenbericht (auswertung.ts) */
+export type Status = 'gut' | 'blick' | 'oefter' | 'rahmen' | 'viel' | 'info' | 'praeparat' | 'wenig'
+
+export const STATUS_TEXT: Record<Status, string> = {
+  gut: 'gut abgedeckt',
+  blick: 'im Blick behalten',
+  oefter: 'öfter einbauen',
+  rahmen: 'im Rahmen',
+  viel: 'eher viel',
+  info: 'Info',
+  praeparat: 'über Präparat',
+  wenig: 'noch offen',
+}
+
 export const GRUPPEN: { id: Gruppe; name: string }[] = [
   { id: 'basis', name: 'Ballaststoffe, Salz, Fett und Zucker' },
   { id: 'mineral', name: 'Mineralstoffe' },
