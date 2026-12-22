@@ -3,11 +3,11 @@ import './maskottchen.css'
 
 /** Kantenlänge in CSS-Pixeln, passend zu .nodoka in maskottchen.css */
 const GROESSE = 232
-/** 30 Bilder pro Sekunde reichen für die ruhige Bewegung und schonen den Akku */
-const BILD_MS = 1000 / 30
+/** Mindestabstand zweier Bilder: 60 pro Sekunde, auf 120-Hz-Displays nur jedes zweite (spart Akku) */
+const BILD_MS = 10
 /** Schafft das Gerät im Schnitt nur so lange Bilder, bleibt Nodoka stehen, damit das Anmelden flüssig geht */
 const ZU_LANGSAM_MS = 75
-const MESSEN = 30
+const MESSEN = 40
 
 /**
  * Nodoka in 3D: atmet, winkt, schaut sich um und zwinkert (nodoka3d.ts).
@@ -37,7 +37,7 @@ export function Maskottchen() {
       const weiter = (jetzt: number) => {
         bild = requestAnimationFrame(weiter)
         const vergangen = jetzt - zuletzt
-        if (vergangen < BILD_MS - 2) return
+        if (vergangen < BILD_MS) return
         zuletzt = jetzt
         // die ersten Bilder und Pausen im Hintergrund zählen nicht
         if (zeit > 0.3 && vergangen < 1000) {
