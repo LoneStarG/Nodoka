@@ -13,11 +13,11 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Schnelleintrag (nur Name und kcal)
 - Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet
 - Gewicht pro Tag eintragen; Reiter „Verlauf" mit Gewichts- und kcal-Diagramm samt Statistiken über 7, 30 oder 90 Tage
-- Startbildschirm mit Anmelden, Konto erstellen und „Passwort vergessen“ (`src/Start.tsx`). Einträge, die schon ohne Konto auf dem Gerät liegen, werden beim ersten Anmelden übernommen
+- Startbildschirm mit Anmelden, Konto erstellen und „Passwort vergessen“ (`src/Start.tsx`), oben das animierte Maskottchen (`src/Maskottchen.tsx`). Einträge, die schon ohne Konto auf dem Gerät liegen, werden beim ersten Anmelden übernommen
 - Reiter „Konto": Menü mit Freunden & Mitteilungen, Bedarf & Tagesziel, eigenen Lebensmitteln und Konto-Verwaltung
 - „Erweiterte Gesundheitswerte“ (oben im Reiter „Konto"): geführte Einrichtung für Bedarf, Tagesziel und Gesundheits-Tab, jede Frage mit Kurzerklärung und „i“. Der Gesundheits-Tab ist bis dahin ausgeblendet (`src/Einrichtung.tsx`, `src/Fragen.tsx`, `src/profil.ts`)
 - Ziele: Tempo eintippen, Skala von 2,5 kg Abnahme bis 1 kg Zunahme pro Woche, Einschätzung aus dem Gesamtprofil, Zielgewicht, eigene Ziele und Tipps (`src/ziel.ts`, `src/ZielFrage.tsx`, Quellen in `docs/ziele.md`)
-- Bedarfsrechner, eigene Lebensmittel als Datei speichern und einspielen
+- Bedarfsrechner
 - Konto (E-Mail + Passwort): Abgleich von Tagebuch, Gewicht, Rezepten, eigenen Lebensmitteln und Einstellungen zwischen Geräten; beim ersten Anmelden werden die Daten des Geräts übernommen
 - Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, wird zuerst nur ein Vorschlag. Erst nach Prüfung durch die Verwaltung (Konto → „Neue Lebensmittel prüfen") finden es alle anderen bei Suche und Scan
 - Reiter „Gesundheit": Ernährungs-Feedback im Wochenschnitt zu Ballaststoffen, Mineralstoffen, Vitaminen und Omega-3 (Referenzwerte DGE/ÖGE 2025), mit Spanne („realistisch 70–120 %“), Erfassungsgrad, Liste „Nicht mitgerechnet“, Nachtragen vom Etikett (z. B. Mineralwasser) und Lebensmittel-Ideen. Täglich zeigt das Tagebuch nur kcal und die Aufteilung auf Eiweiß, Fett und Kohlenhydrate. Ausblendbar. Keine Diagnose.

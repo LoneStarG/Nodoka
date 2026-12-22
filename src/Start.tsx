@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Anmelden } from './Konto'
+import { Maskottchen } from './Maskottchen'
 import { codeAusAdresse, rezeptMerken, wartendesRezept } from './rezept'
 import { hatEintraege, useDaten } from './store'
 import { useSync } from './sync'
@@ -26,7 +27,7 @@ export function Start() {
   return (
     <main className="start">
       <div className="start-marke">
-        <img src="./nodoka-192.png" alt="" width="104" height="104" />
+        <Maskottchen />
         <h1>Nodoka</h1>
         <p>Dein Kalorienzähler</p>
       </div>

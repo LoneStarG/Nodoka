@@ -1,0 +1,184 @@
+/* Eine Runde dauert 14 s: winken (mit lachenden Augen) → blinzeln → umschauen → zwinkern → blinzeln.
+   Die Prozentwerte aller Abläufe gehören zusammen. */
+.nodoka {
+  display: block;
+  width: 168px;
+  height: 168px;
+  margin: 0 auto;
+}
+
+.nodoka-koerper {
+  transform-origin: 512px 860px;
+  animation: nodoka-atmen 4s ease-in-out infinite;
+}
+
+.nodoka-arm {
+  transform-origin: 788px 610px;
+  animation: nodoka-winken 14s ease-in-out infinite;
+}
+
+.nodoka-blick {
+  animation: nodoka-schauen 14s ease-in-out infinite;
+}
+
+.nodoka-auge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nodoka-auge 14s linear infinite;
+}
+
+.nodoka-auge-zwinkert {
+  animation-name: nodoka-auge-zwinkert;
+}
+
+.nodoka-lacht {
+  opacity: 0;
+  animation: nodoka-lacht 14s linear infinite;
+}
+
+.nodoka-lacht-zwinkert {
+  animation-name: nodoka-lacht-zwinkert;
+}
+
+@keyframes nodoka-atmen {
+  50% {
+    transform: scale(1.012, 0.982);
+  }
+}
+
+@keyframes nodoka-winken {
+  0%,
+  7%,
+  33%,
+  100% {
+    transform: rotate(0);
+  }
+  12%,
+  18%,
+  24% {
+    transform: rotate(-112deg);
+  }
+  15%,
+  21%,
+  27% {
+    transform: rotate(-82deg);
+  }
+}
+
+@keyframes nodoka-schauen {
+  0%,
+  47%,
+  63%,
+  100% {
+    transform: translate(0);
+  }
+  49%,
+  53% {
+    transform: translate(-16px, 3px);
+  }
+  56%,
+  60% {
+    transform: translate(16px, 3px);
+  }
+}
+
+@keyframes nodoka-auge {
+  0%,
+  9%,
+  30.5%,
+  40%,
+  42%,
+  90%,
+  92%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  10%,
+  29.5% {
+    transform: scaleY(0.2);
+    opacity: 1;
+  }
+  10.1%,
+  29.4% {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+  41%,
+  91% {
+    transform: scaleY(0.1);
+    opacity: 1;
+  }
+}
+
+@keyframes nodoka-auge-zwinkert {
+  0%,
+  9%,
+  30.5%,
+  40%,
+  42%,
+  69%,
+  77%,
+  90%,
+  92%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  10%,
+  29.5%,
+  70%,
+  76% {
+    transform: scaleY(0.2);
+    opacity: 1;
+  }
+  10.1%,
+  29.4%,
+  70.1%,
+  75.9% {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+  41%,
+  91% {
+    transform: scaleY(0.1);
+    opacity: 1;
+  }
+}
+
+@keyframes nodoka-lacht {
+  0%,
+  10%,
+  29.5%,
+  100% {
+    opacity: 0;
+  }
+  10.1%,
+  29.4% {
+    opacity: 1;
+  }
+}
+
+@keyframes nodoka-lacht-zwinkert {
+  0%,
+  10%,
+  29.5%,
+  70%,
+  76%,
+  100% {
+    opacity: 0;
+  }
+  10.1%,
+  29.4%,
+  70.1%,
+  75.9% {
+    opacity: 1;
+  }
+}
+
+/* Wer Bewegungen am Gerät reduziert hat, sieht es ruhig dastehen */
+@media (prefers-reduced-motion: reduce) {
+  .nodoka * {
+    animation: none;
+  }
+}

@@ -74,7 +74,7 @@ export function KontoTab(props: { onGesundheit: () => void }) {
         <MenueZeile
           bild="☰"
           name="Eigene Lebensmittel"
-          info="Anlegen, ändern und auf dem Handy sichern"
+          info="Selbst anlegen, ändern oder löschen"
           onClick={() => setSeite('lebensmittel')}
         />
         {sync.konto && offen !== null && (
