@@ -3,9 +3,9 @@
 import { useState } from 'react'
 import { Blatt } from './Blatt'
 import { Hinzufuegen } from './Hinzufuegen'
+import { MahlzeitWahl } from './MahlzeitenAnpassen'
 import { Menge, mengeText } from './Menge'
 import { eintraegeSpeichern, gruppeLoeschen, gruppeSpeichern, holeDaten, lmSpeichern, useDaten } from './store'
-import { MAHLZEITEN } from './types'
 import type { Eintrag, Gruppe, GruppenTeil, Lebensmittel, Mahlzeit } from './types'
 import { fmt, neueId, zahl } from './util'
 
@@ -226,14 +226,7 @@ export function GruppeEintragen(props: {
         ))}
       </div>
 
-      <h3>Mahlzeit</h3>
-      <div className="chips">
-        {MAHLZEITEN.map((m) => (
-          <button key={m.id} className={m.id === mz ? 'chip an' : 'chip'} onClick={() => setMz(m.id)}>
-            {m.name}
-          </button>
-        ))}
-      </div>
+      <MahlzeitWahl wert={mz} onWahl={setMz} />
 
       {geaendert && (
         <label className="haken">

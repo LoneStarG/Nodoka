@@ -3,9 +3,10 @@ import { Blatt } from './Blatt'
 import { Menge } from './Menge'
 import { codeAusText, rezeptAlsLm, rezeptCode, rezeptLesen, rezeptLink, rezeptSummen } from './rezept'
 import type { GeteiltesRezept } from './rezept'
-import { lmSpeichern, useDaten } from './store'
+import { holeDaten, lmSpeichern, useDaten } from './store'
+import { mahlzeitJetzt } from './mahlzeiten'
 import type { Lebensmittel } from './types'
-import { fmt, heute, mahlzeitJetzt } from './util'
+import { fmt, heute } from './util'
 import { leeresLm } from './Hinzufuegen'
 import { freundeListe, rezeptSenden } from './freunde'
 import type { Freund } from './freunde'
@@ -118,7 +119,7 @@ export function RezeptEmpfangen(props: { code: string; onFertig: () => void; ohn
         lm={gespeichert}
         modus="eintrag"
         datum={heute()}
-        mahlzeit={mahlzeitJetzt()}
+        mahlzeit={mahlzeitJetzt(holeDaten())}
         onFertig={props.onFertig}
         onZurueck={() => setEintragen(false)}
       />

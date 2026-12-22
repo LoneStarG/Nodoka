@@ -215,19 +215,19 @@ export function Verlauf() {
           <>
             <div className="kacheln">
               <div className="stat">
-                <b>{fmt(gw[gw.length - 1])} kg</b>
+                <b>{fmt(gw[gw.length - 1], 2)} kg</b>
                 <span>zuletzt</span>
               </div>
               <div className="stat">
-                <b>{diff === null ? '–' : `${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${fmt(Math.abs(diff))} kg`}</b>
+                <b>{diff === null ? '–' : `${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${fmt(Math.abs(diff), 2)} kg`}</b>
                 <span>Veränderung im Zeitraum</span>
               </div>
               <div className="stat">
-                <b>{fmt(Math.min(...gw))} kg</b>
+                <b>{fmt(Math.min(...gw), 2)} kg</b>
                 <span>niedrigster Wert</span>
               </div>
               <div className="stat">
-                <b>{fmt(Math.max(...gw))} kg</b>
+                <b>{fmt(Math.max(...gw), 2)} kg</b>
                 <span>höchster Wert</span>
               </div>
             </div>
@@ -319,7 +319,7 @@ export function Verlauf() {
                 <tr key={d}>
                   <td>{langDatum(d)}</td>
                   <td>{jeTag.has(d) ? fmt(jeTag.get(d)!.kcal, 0) : '–'}</td>
-                  <td>{daten.gewichte[d] !== undefined ? `${fmt(daten.gewichte[d])} kg` : '–'}</td>
+                  <td>{daten.gewichte[d] !== undefined ? `${fmt(daten.gewichte[d], 2)} kg` : '–'}</td>
                 </tr>
               ))}
             </tbody>

@@ -297,21 +297,6 @@ h3 {
   line-height: 1.2;
 }
 
-.fab {
-  position: fixed;
-  bottom: calc(72px + env(safe-area-inset-bottom));
-  right: max(16px, calc(50% - 254px));
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: var(--gruen);
-  color: #fff;
-  font-size: 2rem;
-  line-height: 1;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 25%);
-  z-index: 6;
-}
-
 /* ── Tagebuch ── */
 .datumleiste {
   display: flex;
@@ -452,6 +437,7 @@ h3 {
 
 .mahlzeit header {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
 }
@@ -776,12 +762,26 @@ h3 {
   box-shadow: 0 0 0 999px rgb(0 0 0 / 35%);
 }
 
-/* ── Gewicht im Tagebuch ── */
+/* ── Gewicht und „Mahlzeiten anpassen“ im Tagebuch ── */
+.halb {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.halb > .karte {
+  margin: 0;
+  min-width: 0;
+}
+
 .gewicht {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px;
 }
 
 .gewicht label {
@@ -790,8 +790,7 @@ h3 {
 }
 
 .gewicht-info {
-  flex: 1;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--grau);
   margin: 0;
 }
@@ -800,13 +799,43 @@ h3 {
   color: var(--rot);
 }
 
+.gewicht-feld {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
 .gewicht input {
-  width: 84px;
-  flex: none;
+  flex: 1;
   text-align: right;
   padding: 9px 10px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.mz-anpassen {
+  color: var(--gruen-dunkel);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.mz-zeile {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.mz-zeile .mini {
+  width: 40px;
+  height: 44px;
+}
+
+.mz-weg {
+  flex: 1;
+  min-width: 0;
+  color: var(--grau);
 }
 
 /* ── Verlauf ── */

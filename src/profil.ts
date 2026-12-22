@@ -60,7 +60,7 @@ export function useProfilEntwurf() {
   const [text, setText] = useState<ProfilText>(() => ({
     jahr: p.geburtsjahr ? String(p.geburtsjahr) : '',
     groesse: txt(p.groesse),
-    gewicht: txt(p.gewicht),
+    gewicht: p.gewicht ? fmt(p.gewicht, 2) : '',
     kfa: txt(p.kfa),
   }))
 

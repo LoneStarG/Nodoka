@@ -20,6 +20,7 @@ import {
 import type { Freigabe, Freund, FreundDaten, MeinProfil, Mitteilung } from './freunde'
 import { RezeptEmpfangen } from './RezeptTeilen'
 import { useDaten } from './store'
+import { UNBEKANNT } from './mahlzeiten'
 import { MAHLZEITEN } from './types'
 import { alsDatum, fmt, heute, tagVerschieben } from './util'
 
@@ -419,7 +420,7 @@ function FreundAnsicht(props: { freund: Freund; onZurueck: () => void }) {
         <section className="karte summe">
           <div>
             <span>Aktuelles Gewicht ({alsDatum(daten.gewicht.datum).toLocaleDateString('de-DE')})</span>
-            <b>{fmt(daten.gewicht.kg, 1)} kg</b>
+            <b>{fmt(daten.gewicht.kg, 2)} kg</b>
           </div>
         </section>
       )}
@@ -590,8 +591,10 @@ function FreundTagebuch(props: { daten: FreundDaten }) {
                 </span>
               </button>
               {aufgeklappt &&
-                MAHLZEITEN.map((m) => {
-                  const teil = tag.filter((e) => e.mahlzeit === m.id).sort((a, b) => (a.zeit ?? 0) - (b.zeit ?? 0))
+                [...MAHLZEITEN, { id: '', name: UNBEKANNT }].map((m) => {
+                  // Eigene Mahlzeiten der anderen Person kennt der Server-Abruf nur als id
+                  const hier = (id: string) => (m.id ? id === m.id : !MAHLZEITEN.some((v) => v.id === id))
+                  const teil = tag.filter((e) => hier(e.mahlzeit)).sort((a, b) => (a.zeit ?? 0) - (b.zeit ?? 0))
                   if (!teil.length) return null
                   return (
                     <div key={m.id} className="tb-mahlzeit">

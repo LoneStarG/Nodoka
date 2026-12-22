@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { GruppeEditor, gruppeAusEintraegen } from './Favoriten'
+import { MahlzeitenAnpassen } from './MahlzeitenAnpassen'
+import { tagesAbschnitte } from './mahlzeiten'
 import { Menge } from './Menge'
 import { Sport } from './Sport'
 import { SportFavoritenListe } from './SportFavoriten'
@@ -11,7 +13,7 @@ import { alsDatum, datumAnzeige, fmt, heute, tagVerschieben, zahl } from './util
 interface Props {
   datum: string
   setDatum: (d: string) => void
-  onHinzu: (m?: Mahlzeit) => void
+  onHinzu: (m: Mahlzeit) => void
 }
 
 /** Falls das Lebensmittel gelöscht wurde: Ersatz aus dem Eintrag bauen */
@@ -35,7 +37,7 @@ function ersatzLm(e: Eintrag): Lebensmittel {
 function GewichtKarte({ datum }: { datum: string }) {
   const daten = useDaten()
   const wert = daten.gewichte[datum]
-  const [text, setText] = useState(wert === undefined ? '' : fmt(wert))
+  const [text, setText] = useState(wert === undefined ? '' : fmt(wert, 2))
   const [fehler, setFehler] = useState(false)
   // letzter früherer Wert als Orientierung
   const davor = Object.keys(daten.gewichte)
@@ -51,9 +53,9 @@ function GewichtKarte({ datum }: { datum: string }) {
     const kg = zahl(text)
     if (!(kg >= 20 && kg <= 400)) return setFehler(true)
     setFehler(false)
-    const rund = Math.round(kg * 10) / 10
+    const rund = Math.round(kg * 100) / 100
     gewichtSetzen(datum, rund)
-    setText(fmt(rund))
+    setText(fmt(rund, 2))
   }
 
   return (
@@ -68,22 +70,24 @@ function GewichtKarte({ datum }: { datum: string }) {
       <label htmlFor="gewicht">Gewicht</label>
       <span className={fehler ? 'gewicht-info fehler' : 'gewicht-info'}>
         {fehler
-          ? 'Bitte kg eingeben, z. B. 82,4'
+          ? 'z. B. 82,45'
           : wert !== undefined && zahl(text) === wert
             ? 'gespeichert'
             : davor
-              ? `zuletzt ${fmt(daten.gewichte[davor])} kg`
+              ? `zuletzt ${fmt(daten.gewichte[davor], 2)} kg`
               : ''}
       </span>
-      <input
-        id="gewicht"
-        inputMode="decimal"
-        value={text}
-        placeholder="–"
-        onChange={(e) => setText(e.target.value)}
-        onBlur={speichern}
-      />
-      <span>kg</span>
+      <span className="gewicht-feld">
+        <input
+          id="gewicht"
+          inputMode="decimal"
+          value={text}
+          placeholder="–"
+          onChange={(e) => setText(e.target.value)}
+          onBlur={speichern}
+        />
+        kg
+      </span>
     </form>
   )
 }
@@ -94,6 +98,7 @@ export function Heute(props: Props) {
   const [sport, setSport] = useState<{ eintrag?: SportEintrag; favorit?: SportFavorit; favoritAendern?: boolean } | null>(null)
   const [favorit, setFavorit] = useState<Gruppe | null>(null)
   const [gespeichert, setGespeichert] = useState('')
+  const [anpassen, setAnpassen] = useState(false)
   const { datum } = props
   const grundziel = daten.einstellungen.ziel
   const sportHeute = daten.sport.filter((x) => x.datum === datum).sort((a, b) => a.zeit - b.zeit)
@@ -119,6 +124,8 @@ export function Heute(props: Props) {
     const kcal = daten.eintraege.reduce((s, e) => (e.datum === d ? s + e.kcal : s), 0)
     return { d, kcal, ziel: grundziel + sportKcal(daten, d) }
   })
+
+  if (anpassen) return <MahlzeitenAnpassen onZurueck={() => setAnpassen(false)} />
 
   if (favorit)
     return (
@@ -232,7 +239,12 @@ export function Heute(props: Props) {
         ))}
       </div>
 
-      <GewichtKarte key={datum} datum={datum} />
+      <div className="halb">
+        <GewichtKarte key={datum} datum={datum} />
+        <button className="karte mz-anpassen" onClick={() => setAnpassen(true)}>
+          Mahlzeiten anpassen
+        </button>
+      </div>
 
       {gespeichert && (
         <button className="kasten g-hinweis" onClick={() => setGespeichert('')}>
@@ -240,17 +252,18 @@ export function Heute(props: Props) {
         </button>
       )}
 
-      {MAHLZEITEN.map((m) => {
-        const liste = tag.filter((e) => e.mahlzeit === m.id)
+      {tagesAbschnitte(daten, tag).map(({ m, liste }) => {
         const kcal = liste.reduce((s, e) => s + e.kcal, 0)
         return (
           <section className="karte mahlzeit" key={m.id}>
             <header>
               <h3>{m.name}</h3>
               <span className="mahlzeit-kcal">{kcal ? `${fmt(kcal, 0)} kcal` : ''}</span>
-              <button className="plus" onClick={() => props.onHinzu(m.id)} aria-label={`${m.name}: hinzufügen`}>
-                +
-              </button>
+              {!m.weg && (
+                <button className="plus" onClick={() => props.onHinzu(m.id)} aria-label={`${m.name}: hinzufügen`}>
+                  +
+                </button>
+              )}
             </header>
             {liste.map((e) => (
               <button className="eintrag" key={e.id} onClick={() => setBearbeite(e)}>
@@ -264,7 +277,7 @@ export function Heute(props: Props) {
             {liste.length > 0 && (
               <button
                 className="text-knopf favorit-knopf"
-                onClick={() => setFavorit(gruppeAusEintraegen(liste, liste.length === 1 ? liste[0].name : `Mein ${m.name}`, m.id))}
+                onClick={() => setFavorit(gruppeAusEintraegen(liste, liste.length === 1 ? liste[0].name : MAHLZEITEN.some((v) => v.name === m.name) ? `Mein ${m.name}` : m.name, m.id))}
               >
                 ☆ Als Favorit speichern
               </button>
@@ -292,10 +305,6 @@ export function Heute(props: Props) {
           </button>
         ))}
       </section>
-
-      <button className="fab" onClick={() => props.onHinzu()} aria-label="Essen hinzufügen">
-        +
-      </button>
     </div>
   )
 }

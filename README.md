@@ -4,7 +4,7 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 
 ## Was die App kann
 
-- Tagebuch mit Tagesziel, Rest-kcal, Wochenübersicht und vier Mahlzeiten
+- Tagebuch mit Tagesziel, Rest-kcal, Wochenübersicht und Mahlzeiten, die man selbst anlegen, umbenennen, sortieren und löschen kann (`src/mahlzeiten.ts`, `src/MahlzeitenAnpassen.tsx`; Einträge gelöschter Mahlzeiten bleiben erhalten)
 - Strichcode scannen (Daten von [Open Food Facts](https://world.openfoodfacts.org), Lizenz ODbL) oder Code eintippen
 - Suche in den eigenen Lebensmitteln, rund 241.000 Markenprodukten aus Deutschland und Österreich (Open Food Facts, auch offline), einer eingebauten Liste (rund 230 Gerichte, Getränke und Grundnahrungsmittel mit Durchschnittswerten) und online
 - Eigene Einheiten je Lebensmittel, z. B. „Scheibe" = 12 g

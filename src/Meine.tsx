@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { Blatt } from './Blatt'
 import { portionEintragen, RezeptZeile } from './Favoriten'
 import { Hinzufuegen, leeresLm } from './Hinzufuegen'
+import { alleMahlzeiten, mahlzeitJetzt } from './mahlzeiten'
 import { lmLoeschen, lmSpeichern, useDaten } from './store'
 import type { Lebensmittel, Zutat } from './types'
 import { rezeptAlsLm, rezeptSummen } from './rezept'
 import { RezeptEinfuegen, RezeptEmpfangen, TeilenKnopf } from './RezeptTeilen'
-import { datumAnzeige, fmt, heute, mahlzeitJetzt, zahl } from './util'
-import { MAHLZEITEN } from './types'
+import { datumAnzeige, fmt, heute, zahl } from './util'
 
 /** Reiter „Rezepte" */
 export function Rezepte(props: { datum: string }) {
@@ -52,9 +52,9 @@ export function Rezepte(props: { datum: string }) {
             lm={lm}
             onClick={() => setOffen({ lm, neu: false })}
             onPortion={() => {
-              const mz = mahlzeitJetzt()
+              const mz = mahlzeitJetzt(daten)
               portionEintragen(lm, props.datum, mz)
-              const name = MAHLZEITEN.find((m) => m.id === mz)?.name ?? ''
+              const name = alleMahlzeiten(daten).find((m) => m.id === mz)?.name ?? ''
               setEingetragen(`1 Portion „${lm.name}" ist im Tagebuch (${datumAnzeige(props.datum)}, ${name}).`)
             }}
           />
