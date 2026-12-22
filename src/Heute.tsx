@@ -4,7 +4,6 @@ import { MahlzeitenAnpassen } from './MahlzeitenAnpassen'
 import { tagesAbschnitte } from './mahlzeiten'
 import { Menge } from './Menge'
 import { Sport } from './Sport'
-import { SportFavoritenListe } from './SportFavoriten'
 import { gewichtSetzen, sportKcal, useDaten } from './store'
 import { MAHLZEITEN } from './types'
 import type { Eintrag, Gruppe, Lebensmittel, Mahlzeit, SportEintrag, SportFavorit } from './types'
@@ -142,12 +141,14 @@ export function Heute(props: Props) {
   if (sport)
     return (
       <Sport
-        key={sport.favoritAendern ? 'aendern' : 'eintragen'}
+        key={sport.favoritAendern ? 'aendern' : (sport.favorit?.id ?? 'eintragen')}
         datum={datum}
         bearbeite={sport.eintrag}
         favorit={sport.favorit}
         favoritAendern={sport.favoritAendern}
+        onFavorit={(f) => setSport({ favorit: f })}
         onFavoritAendern={() => setSport({ ...sport, favoritAendern: true })}
+        onZurUebersicht={() => setSport({})}
         onFertig={() => setSport(null)}
       />
     )
@@ -293,7 +294,6 @@ export function Heute(props: Props) {
             +
           </button>
         </header>
-        <SportFavoritenListe key={datum} datum={datum} onOeffnen={(f) => setSport({ favorit: f })} />
         {sportHeute.map((x) => (
           <button className="eintrag" key={x.id} onClick={() => setSport({ eintrag: x })}>
             <span className="eintrag-name">

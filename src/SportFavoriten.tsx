@@ -1,12 +1,12 @@
 // Sport-Favoriten: wiederkehrende Einheiten (z. B. „Workout 30 min" oder eine feste
 // Radstrecke) einmal speichern und danach mit einem Tipp eintragen.
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { RADTYPEN, SPORTARTEN, alterAus, sportBerechnen, type SportErgebnis } from './energie'
-import { gewichtFuer, holeDaten, sportFavoritSpeichern, sportLoeschen, sportSpeichern, useDaten } from './store'
+import { gewichtFuer, holeDaten, sportFavoritSpeichern, sportSpeichern, useDaten } from './store'
 import type { Daten, SportEinheit, SportEintrag, SportFavorit } from './types'
 import { fmt, neueId } from './util'
 
-/** So viele Favoriten stehen im Tagebuch, der Rest hinter „Alle anzeigen" */
+/** So viele Favoriten stehen direkt da, der Rest hinter „Alle anzeigen" */
 const KURZ = 4
 
 /** Name der Sportart ohne Zusatz in Klammern */
@@ -64,13 +64,17 @@ export function eintragAusFavorit(d: Daten, f: SportFavorit, datum: string): Spo
   }
 }
 
-/** Favoriten in der Sport-Karte: „+ Eintragen" trägt sofort ein, Antippen öffnet zum Anpassen */
-export function SportFavoritenListe(props: { datum: string; onOeffnen: (f: SportFavorit) => void }) {
+/** Favoriten oben in „Sport eintragen": „+ Eintragen" trägt sofort ein, Antippen öffnet zum Anpassen */
+export function SportFavoritenListe(props: {
+  datum: string
+  onOeffnen: (f: SportFavorit) => void
+  onEingetragen: () => void
+}) {
   const daten = useDaten()
+  const { onEingetragen } = props
   const [alle, setAlle] = useState(false)
-  const [letzter, setLetzter] = useState<{ eintrag: SportEintrag; favorit: SportFavorit } | null>(null)
-  const letzterTipp = useRef(0)
-  // Oft genutzte zuerst. Die Reihenfolge bleibt beim Tippen stehen, damit kein Knopf unter dem Finger wegrutscht.
+  const [fertig, setFertig] = useState<string | null>(null)
+  // Oft genutzte zuerst. Die Reihenfolge bleibt beim Tippen stehen.
   const [reihenfolge] = useState(() =>
     [...daten.sportFavoriten].sort((a, b) => b.genutzt - a.genutzt || b.zuletzt - a.zuletzt).map((f) => f.id),
   )
@@ -80,57 +84,51 @@ export function SportFavoritenListe(props: { datum: string; onOeffnen: (f: Sport
   }
   const liste = [...daten.sportFavoriten].sort((a, b) => platz(a) - platz(b))
 
+  // Kurz „✓" zeigen und dann schließen. So trifft ein Doppeltipp nichts im Tagebuch dahinter.
+  useEffect(() => {
+    if (!fertig) return
+    const timer = setTimeout(onEingetragen, 500)
+    return () => clearTimeout(timer)
+    // onEingetragen ist bei jedem Zeichnen neu und darf den Timer nicht neu starten
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fertig])
+
   const eintragen = (f: SportFavorit) => {
-    // versehentlicher Doppeltipp soll nicht zweimal eintragen
-    if (Date.now() - letzterTipp.current < 800) return
+    if (fertig) return
     const eintrag = eintragAusFavorit(holeDaten(), f, props.datum)
     if (!eintrag) return props.onOeffnen(f)
-    letzterTipp.current = Date.now()
+    setFertig(f.id)
     sportSpeichern(eintrag)
     sportFavoritSpeichern({ ...f, genutzt: f.genutzt + 1, zuletzt: Date.now() })
-    setLetzter({ eintrag, favorit: f })
-  }
-
-  const rueckgaengig = () => {
-    if (!letzter) return
-    sportLoeschen(letzter.eintrag.id)
-    const f = holeDaten().sportFavoriten.find((x) => x.id === letzter.favorit.id)
-    if (f) sportFavoritSpeichern({ ...f, genutzt: letzter.favorit.genutzt, zuletzt: letzter.favorit.zuletzt })
-    setLetzter(null)
   }
 
   if (!liste.length) return null
-  const nochDa = letzter && daten.sport.some((x) => x.id === letzter.eintrag.id)
 
   return (
-    <div className="s-favoriten">
-      {(alle ? liste : liste.slice(0, KURZ)).map((f) => {
-        const e = eintragAusFavorit(daten, f, props.datum)
-        return (
-          <div className="zeile mit-knopf" key={f.id}>
-            <button className="zeile-text" onClick={() => props.onOeffnen(f)}>
-              <span className="zeile-name">★ {f.name}</span>
-              <span className="zeile-info">{e ? `+${fmt(e.kcal, 0)} kcal · ${e.details}` : sportDetails(f)}</span>
-            </button>
-            <button className="portion-knopf" onClick={() => eintragen(f)} aria-label={`${f.name} eintragen`}>
-              + Eintragen
-            </button>
-          </div>
-        )
-      })}
+    <>
+      <h3>★ Favoriten</h3>
+      <div className="liste">
+        {(alle ? liste : liste.slice(0, KURZ)).map((f) => {
+          const e = eintragAusFavorit(daten, f, props.datum)
+          return (
+            <div className="zeile mit-knopf" key={f.id}>
+              <button className="zeile-text" onClick={() => !fertig && props.onOeffnen(f)}>
+                <span className="zeile-name">{f.name}</span>
+                <span className="zeile-info">{e ? `+${fmt(e.kcal, 0)} kcal · ${e.details}` : sportDetails(f)}</span>
+              </button>
+              <button className="portion-knopf" onClick={() => eintragen(f)} aria-label={`${f.name} eintragen`}>
+                {fertig === f.id ? '✓ Eingetragen' : '+ Eintragen'}
+              </button>
+            </div>
+          )
+        })}
+      </div>
       {liste.length > KURZ && (
         <button className="text-knopf mittig" onClick={() => setAlle(!alle)}>
           {alle ? 'Weniger anzeigen' : `Alle ${liste.length} Favoriten anzeigen`}
         </button>
       )}
-      {nochDa && (
-        <p className="s-meldung" role="status">
-          ✓ {letzter.eintrag.name} eingetragen
-          <button className="text-knopf" onClick={rueckgaengig}>
-            Rückgängig
-          </button>
-        </p>
-      )}
-    </div>
+      <h3>Neu eintragen</h3>
+    </>
   )
 }

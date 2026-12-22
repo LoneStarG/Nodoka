@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Blatt } from './Blatt'
 import { QUELLEN, RADTYPEN, SPORTARTEN, type Radtyp, type SportArt } from './energie'
-import { einheitBerechnen, favoritName, sportDetails, sportName } from './SportFavoriten'
+import { einheitBerechnen, favoritName, sportDetails, sportName, SportFavoritenListe } from './SportFavoriten'
 import { gewichtFuer, sportFavoritLoeschen, sportFavoritSpeichern, sportLoeschen, sportSpeichern, useDaten } from './store'
 import type { SportEintrag, SportFavorit } from './types'
 import { fmt, neueId, zahl } from './util'
@@ -20,7 +20,11 @@ export function Sport(props: {
   favorit?: SportFavorit
   /** Den Favoriten selbst ändern statt einzutragen */
   favoritAendern?: boolean
-  onFavoritAendern?: () => void
+  /** Favorit aus der Liste zum Anpassen öffnen */
+  onFavorit: (f: SportFavorit) => void
+  onFavoritAendern: () => void
+  /** Vom Favoriten zurück zu „Sport eintragen" */
+  onZurUebersicht: () => void
   onFertig: () => void
 }) {
   const daten = useDaten()
@@ -74,7 +78,7 @@ export function Sport(props: {
 
     if (nurFavorit) {
       alsFavorit(fav.id, favName, fav.genutzt)
-      return props.onFertig()
+      return props.onZurUebersicht()
     }
     // Eigener Name aus einem Favoriten bleibt, solange die Sportart gleich ist
     const name = !fav && merken ? favName : v?.art === art ? v.name : sportName(art)
@@ -104,9 +108,9 @@ export function Sport(props: {
   )
 
   return (
-    <Blatt 
+    <Blatt
       titel={nurFavorit ? 'Favorit bearbeiten' : b ? 'Sport ändern' : (fav?.name ?? 'Sport eintragen')}
-      onZurueck={props.onFertig}
+      onZurueck={fav ? props.onZurUebersicht : props.onFertig}
       aktion={
         fav && !nurFavorit ? (
           <button className="text-knopf" onClick={props.onFavoritAendern}>
@@ -115,6 +119,7 @@ export function Sport(props: {
         ) : undefined
       }
     >
+      {!v && <SportFavoritenListe datum={props.datum} onOeffnen={props.onFavorit} onEingetragen={props.onFertig} />}
       {nurFavorit && nameFeld}
       <label className="feld">
         <span>Sportart</span>
@@ -270,7 +275,7 @@ export function Sport(props: {
           onClick={() => {
             if (confirm(`Favorit „${fav.name}" löschen? Bereits eingetragener Sport bleibt erhalten.`)) {
               sportFavoritLoeschen(fav.id)
-              props.onFertig()
+              props.onZurUebersicht()
             }
           }}
         >
