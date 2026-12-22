@@ -29,10 +29,10 @@ const REITER: { id: Reiter; name: string; bild: string }[] = [
 ]
 
 export function App() {
-  const [reiter, setReiter] = useState<Reiter>('heute')
   const [datum, setDatum] = useState(heute())
   const [hinzu, setHinzu] = useState<{ mahlzeit: Mahlzeit } | null>(null)
-  const { passwortNeu, konto } = useSync()
+  const { passwortNeu, konto, linkAbgelaufen } = useSync()
+  const [reiter, setReiter] = useState<Reiter>(linkAbgelaufen ? 'konto' : 'heute')
   const gesundheitAus = !gesundheitSichtbar(useDaten().einstellungen.gesundheit)
   const reiterListe = REITER.filter((r) => r.id !== 'gesundheit' || !gesundheitAus)
   // Tab gerade ausgeblendet? Dann weiter unter „Konto"
