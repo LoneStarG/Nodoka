@@ -2,7 +2,9 @@ import { useRef, useState } from 'react'
 import {
   abmelden,
   anmelden,
+  bestaetigungErneut,
   kontoLoeschen,
+  LINK_GUELTIG,
   offeneNachAbgleich,
   passwortHinweisSchliessen,
   passwortSetzen,
@@ -13,6 +15,7 @@ import {
 } from './sync'
 import type { SyncInfo } from './sync'
 import { Blatt } from './Blatt'
+import { PasswortFeld } from './PasswortFeld'
 
 function zeitText(ms: number | null): string {
   if (!ms) return 'noch nie'
@@ -35,6 +38,10 @@ export function Anmelden() {
   const [neu, setNeu] = useState(false)
   const [email, setEmail] = useState('')
   const [passwort, setPasswort] = useState('')
+  const [wiederholt, setWiederholt] = useState('')
+  /** Adresse, deren Bestätigung noch aussteht */
+  const [offeneMail, setOffeneMail] = useState('')
+  const { linkAbgelaufen } = useSync()
   const [meldung, setMeldung] = useState('')
   const [fehler, setFehler] = useState('')
   const [warte, setWarte] = useState(false)
@@ -42,16 +49,25 @@ export function Anmelden() {
   // ohne dass die App davon erfährt
   const mailFeld = useRef<HTMLInputElement>(null)
   const pwFeld = useRef<HTMLInputElement>(null)
+  const pw2Feld = useRef<HTMLInputElement>(null)
 
-  const los = async (fn: () => Promise<string | null | 'bestaetigen'>, ok?: string) => {
+  const los = async (mail: string, fn: () => Promise<string | null | 'bestaetigen' | 'unbestaetigt'>, ok?: string) => {
     setWarte(true)
     setFehler('')
     setMeldung('')
     const r = await fn()
     setWarte(false)
-    if (r === 'bestaetigen')
-      setMeldung('Fast fertig: Wir haben dir eine E-Mail geschickt. Tippe auf den Link darin und melde dich danach hier an.')
-    else if (r) setFehler(r)
+    if (r === 'bestaetigen') {
+      setOffeneMail(mail)
+      setMeldung(
+        `Fast fertig: Wir haben eine E-Mail an ${mail} geschickt. Tippe innerhalb von ${LINK_GUELTIG} auf den Link darin und melde dich danach hier an. Schau auch im Spam-Ordner nach.`,
+      )
+    } else if (r === 'unbestaetigt') {
+      setOffeneMail(mail)
+      setFehler(
+        `Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der E-Mail. Er gilt ${LINK_GUELTIG}. Ist er abgelaufen, lass dir einen neuen schicken.`,
+      )
+    } else if (r) setFehler(r)
     else if (ok) setMeldung(ok)
   }
 
@@ -72,17 +88,29 @@ export function Anmelden() {
       setFehler('Das Passwort braucht mindestens 8 Zeichen.')
       return null
     }
+    if (pwPflicht && neu && pw !== (pw2Feld.current?.value ?? wiederholt)) {
+      setFehler('Die beiden Passwörter stimmen nicht überein.')
+      return null
+    }
     return { mail, pw }
   }
 
   const wechseln = (n: boolean) => {
     setNeu(n)
+    setWiederholt('')
+    setOffeneMail('')
     setFehler('')
     setMeldung('')
   }
 
   return (
     <section className="karte">
+      {linkAbgelaufen && (
+        <p className="hinweis kasten">
+          Der Link aus der E-Mail ist abgelaufen oder wurde schon benutzt. Links gelten {LINK_GUELTIG} und nur einmal. Melde
+          dich einfach an: Ist deine Adresse noch nicht bestätigt, kannst du dir danach einen neuen Link schicken lassen.
+        </p>
+      )}
       <div className="umschalter">
         <button type="button" className={neu ? '' : 'an'} onClick={() => wechseln(false)}>
           Anmelden
@@ -96,29 +124,56 @@ export function Anmelden() {
         onSubmit={(e) => {
           e.preventDefault()
           const w = eingaben(true)
-          if (w) void los(() => (neu ? registrieren(w.mail, w.pw) : anmelden(w.mail, w.pw)))
+          if (w) void los(w.mail, () => (neu ? registrieren(w.mail, w.pw) : anmelden(w.mail, w.pw)))
         }}
       >
         <label className="feld">
           <span>E-Mail</span>
           <input ref={mailFeld} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <label className="feld">
-          <span>{neu ? 'Passwort (mind. 8 Zeichen)' : 'Passwort'}</span>
-          <input
-            ref={pwFeld}
-            type="password"
-            autoComplete={neu ? 'new-password' : 'current-password'}
-            value={passwort}
-            onChange={(e) => setPasswort(e.target.value)}
-          />
-        </label>
+        <PasswortFeld
+          name={neu ? 'Passwort (mind. 8 Zeichen)' : 'Passwort'}
+          art={neu ? 'new-password' : 'current-password'}
+          feld={pwFeld}
+          wert={passwort}
+          onWert={setPasswort}
+        />
+        {neu && (
+          <>
+            <PasswortFeld
+              name="Passwort wiederholen"
+              art="new-password"
+              feld={pw2Feld}
+              wert={wiederholt}
+              onWert={setWiederholt}
+            />
+            <p className="hinweis">
+              Du bekommst gleich eine E-Mail mit einem Bestätigungslink. Er gilt {LINK_GUELTIG}, danach kannst du dir einen
+              neuen schicken lassen.
+            </p>
+          </>
+        )}
         {fehler && <p className="fehler">{fehler}</p>}
         {meldung && <p className="hinweis kasten">{meldung}</p>}
         <button className="knopf gross" disabled={warte}>
           {neu ? 'Konto erstellen' : 'Anmelden'}
         </button>
       </form>
+      {offeneMail && (
+        <button
+          className="text-knopf mittig"
+          disabled={warte}
+          onClick={() =>
+            void los(
+              offeneMail,
+              () => bestaetigungErneut(offeneMail),
+              `Neue E-Mail an ${offeneMail} ist unterwegs. Der Link gilt ${LINK_GUELTIG}. Nimm den aus der neuesten E-Mail.`,
+            )
+          }
+        >
+          Bestätigungs-Mail erneut senden
+        </button>
+      )}
       {neu ? (
         <p className="hinweis">
           Deine Daten werden im Konto gesichert und auf allen deinen Geräten abgeglichen. Was du schon eingetragen hast, wird
@@ -132,8 +187,9 @@ export function Anmelden() {
             const w = eingaben(false)
             if (w)
               void los(
+                w.mail,
                 () => passwortVergessen(w.mail),
-                'Falls es das Konto gibt, kommt gleich eine E-Mail mit einem Link zum Zurücksetzen.',
+                `Falls es das Konto gibt, kommt gleich eine E-Mail mit einem Link zum Zurücksetzen. Er gilt ${LINK_GUELTIG}.`,
               )
           }}
         >
@@ -203,20 +259,20 @@ export function KontoVerwalten(props: { onZurueck: () => void; onWeg: (text: str
 /** Wird gezeigt, wenn die App über den Link aus „Passwort vergessen“ geöffnet wurde */
 export function PasswortNeu() {
   const [pw, setPw] = useState('')
+  const [wiederholt, setWiederholt] = useState('')
   const [fehler, setFehler] = useState('')
   const [warte, setWarte] = useState(false)
   return (
     <Blatt titel="Neues Passwort" onZurueck={passwortHinweisSchliessen}>
-      <label className="feld">
-        <span>Neues Passwort (mind. 8 Zeichen)</span>
-        <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
-      </label>
+      <PasswortFeld name="Neues Passwort (mind. 8 Zeichen)" art="new-password" wert={pw} onWert={setPw} autoFocus />
+      <PasswortFeld name="Passwort wiederholen" art="new-password" wert={wiederholt} onWert={setWiederholt} />
       {fehler && <p className="fehler">{fehler}</p>}
       <button
         className="knopf gross"
         disabled={warte}
         onClick={async () => {
           if (pw.length < 8) return setFehler('Das Passwort braucht mindestens 8 Zeichen.')
+          if (pw !== wiederholt) return setFehler('Die beiden Passwörter stimmen nicht überein.')
           setWarte(true)
           const r = await passwortSetzen(pw)
           setWarte(false)

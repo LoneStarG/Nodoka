@@ -223,11 +223,45 @@ h3 {
   margin: 10px 0;
 }
 
-.feld > span {
+.feld > span,
+.feld > label {
   display: block;
   font-size: 0.8rem;
   color: var(--grau);
   margin-bottom: 4px;
+}
+
+.passwort-feld {
+  position: relative;
+}
+
+.passwort-feld input {
+  padding-right: 50px;
+}
+
+/* Edge blendet sonst ein zweites, eigenes Auge ein */
+.passwort-feld input::-ms-reveal {
+  display: none;
+}
+
+.passwort-feld button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--grau);
+  border-radius: 10px;
+}
+
+.passwort-feld svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .feld.schmal {

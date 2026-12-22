@@ -53,7 +53,7 @@ Ohne Einträge in `.env` läuft die App wie früher nur lokal. So kommt das Kont
 
 1. Auf [supabase.com](https://supabase.com/dashboard) ein Projekt anlegen (Region Central EU / Frankfurt).
 2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql` und zuletzt `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt). Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
-3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/kcal-tracker/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links).
+3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/kcal-tracker/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links). Wie lange diese Links gelten, steht unter **Authentication → Sign In / Providers → Email → Email OTP expiration** (3600 Sekunden). Wer das ändert, passt auch `LINK_GUELTIG` in `src/sync.ts` an.
 4. Unter **Project Settings → API Keys** die Project URL und den **Publishable key** (`sb_publishable_…`, bei älteren Projekten `anon`) in `.env` eintragen. Diese beiden sind öffentlich und dürfen ins Repository. Den Secret- bzw. `service_role`-Schlüssel niemals eintragen.
 
 Der Ablauf `.github/workflows/supabase-wach.yml` ruft alle drei Tage die Funktion `lebenszeichen` auf, damit das Gratis-Projekt nicht nach 7 Tagen ohne Zugriff pausiert.

@@ -209,6 +209,17 @@ export interface SyncInfo {
   zuletzt: number | null
   /** Über den Link aus „Passwort vergessen“ geöffnet */
   passwortNeu: boolean
+  /** App wurde über einen abgelaufenen oder schon benutzten Link aus einer E-Mail geöffnet */
+  linkAbgelaufen: boolean
+}
+
+/** Supabase hängt bei ungültigen Links „#error=…&error_code=otp_expired“ an die Adresse an */
+function abgelaufenenLinkErkennen(): boolean {
+  if (typeof location === 'undefined') return false
+  if (new URLSearchParams(location.hash.slice(1)).get('error_code') !== 'otp_expired') return false
+  // Aufräumen, damit der Hinweis beim Neuladen nicht wiederkommt
+  history.replaceState(null, '', location.href.split('#')[0])
+  return true
 }
 
 let info: SyncInfo = {
@@ -219,6 +230,7 @@ let info: SyncInfo = {
   offen: Object.keys(stand.offen).length,
   zuletzt: stand.zuletzt,
   passwortNeu: false,
+  linkAbgelaufen: abgelaufenenLinkErkennen(),
 }
 const infoHoerer = new Set<() => void>()
 function infoSetzen(teil: Partial<SyncInfo>) {
@@ -406,6 +418,8 @@ function fehlerText(e: unknown): string {
   if (/email not confirmed/i.test(m)) return 'Bitte bestätige zuerst deine E-Mail-Adresse (Link in der Mail).'
   if (/already registered/i.test(m)) return 'Für diese E-Mail gibt es schon ein Konto. Melde dich an.'
   if (/password should be at least|weak password/i.test(m)) return 'Das Passwort ist zu kurz oder zu einfach (mindestens 8 Zeichen).'
+  if (/not authorized/i.test(m) && /email address/i.test(m)) return 'An diese Adresse kann die App noch keine E-Mails schicken. Bitte sag dem Betreiber der App Bescheid.'
+  if (/only request this after/i.test(m)) return 'Bitte warte eine Minute, bevor du die nächste E-Mail anforderst.'
   if (/rate limit|too many/i.test(m)) return 'Zu viele Versuche. Bitte in einer Stunde noch einmal probieren.'
   if (/failed to fetch|network|load failed/i.test(m)) return 'Keine Verbindung zum Server.'
   return `Fehler: ${m}`
@@ -416,10 +430,18 @@ function appAdresse() {
   return location.href.split('#')[0].split('?')[0]
 }
 
-export async function anmelden(email: string, passwort: string): Promise<string | null> {
+/**
+ * So lange gelten Links aus E-Mails. Muss zur Einstellung in Supabase passen:
+ * Authentication → Sign In / Providers → Email → „Email OTP expiration“ (3600 Sekunden)
+ */
+export const LINK_GUELTIG = '1 Stunde'
+
+/** Gibt 'unbestaetigt' zurück, wenn der Link aus der E-Mail noch nicht angetippt wurde */
+export async function anmelden(email: string, passwort: string): Promise<string | null | 'unbestaetigt'> {
   try {
     const sb = await supabase()
     const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: passwort })
+    if (error?.code === 'email_not_confirmed') return 'unbestaetigt'
     return error ? fehlerText(error) : null
   } catch (e) {
     return fehlerText(e)
@@ -437,6 +459,17 @@ export async function registrieren(email: string, passwort: string): Promise<str
     })
     if (error) return fehlerText(error)
     return data.session ? null : 'bestaetigen'
+  } catch (e) {
+    return fehlerText(e)
+  }
+}
+
+/** Bestätigungs-Mail mit neuem Link schicken */
+export async function bestaetigungErneut(email: string): Promise<string | null> {
+  try {
+    const sb = await supabase()
+    const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: appAdresse() } })
+    return error ? fehlerText(error) : null
   } catch (e) {
     return fehlerText(e)
   }
