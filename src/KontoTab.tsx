@@ -74,6 +74,13 @@ export function KontoTab(props: { onGesundheit: () => void }) {
     return (
       <div className="seite">
         <h1>Konto</h1>
+        <div className="app-marke">
+          <img src="./nodoka-192.png" alt="" width="64" height="64" />
+          <div>
+            <b>Nodoka</b>
+            <span>Dein Kalorienzähler</span>
+          </div>
+        </div>
         {abgemeldet && <p className="hinweis kasten">{abgemeldet}</p>}
         <Anmelden />
         <button className="text-knopf mittig" onClick={() => setOhneKonto(true)}>
@@ -256,7 +263,7 @@ function Sicherung(props: { onZurueck: () => void }) {
         <button
           className="knopf zweit"
           onClick={() => {
-            dateiSpeichern(`kcal-tracker-sicherung-${heute()}.json`, exportText())
+            dateiSpeichern(`nodoka-sicherung-${heute()}.json`, exportText())
             setMeldung('Sicherung wurde heruntergeladen.')
           }}
         >
@@ -287,7 +294,7 @@ function Weitergeben(props: { onZurueck: () => void }) {
   const teilen = async () => {
     const url = location.href.split('#')[0]
     try {
-      if (navigator.share) await navigator.share({ title: 'Kcal-Tracker', url })
+      if (navigator.share) await navigator.share({ title: 'Nodoka', url })
       else {
         await navigator.clipboard.writeText(url)
         setMeldung('Link wurde kopiert.')

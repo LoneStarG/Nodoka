@@ -47,7 +47,7 @@ export function EigeneLebensmittel(props: { onZurueck: () => void }) {
 
   const importieren = async (f: File) => {
     const r = eigeneImportieren(await f.text())
-    if (!r) return setMeldung('Diese Datei enthält keine Lebensmittel aus dem Kcal-Tracker.')
+    if (!r) return setMeldung('Diese Datei enthält keine Lebensmittel aus Nodoka.')
     setMeldung(
       `${r.neu} Lebensmittel eingespielt.${r.schonDa ? ` ${r.schonDa} waren schon da und wurden nicht verändert.` : ''}`,
     )
@@ -94,7 +94,7 @@ export function EigeneLebensmittel(props: { onZurueck: () => void }) {
           className="knopf zweit"
           disabled={!eigene.length}
           onClick={() => {
-            dateiSpeichern(`kcal-tracker-lebensmittel-${heute()}.json`, eigeneExportText())
+            dateiSpeichern(`nodoka-lebensmittel-${heute()}.json`, eigeneExportText())
             setMeldung(`${eigene.length} Lebensmittel gespeichert.`)
           }}
         >

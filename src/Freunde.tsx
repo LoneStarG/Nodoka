@@ -296,7 +296,7 @@ function FreundHinzufuegen(props: { profil: MeinProfil; onGeschickt: () => void 
   }
 
   const teilen = async () => {
-    const text = `Füg mich im Kcal-Tracker als Freund hinzu: Benutzername ${props.profil.benutzername} oder Code ${code}`
+    const text = `Füg mich in Nodoka als Freund hinzu: Benutzername ${props.profil.benutzername} oder Code ${code}`
     try {
       if (navigator.share) return await navigator.share({ text })
     } catch (e) {

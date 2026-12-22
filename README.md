@@ -1,4 +1,6 @@
-# Kcal-Tracker
+# Nodoka – Kalorienzähler
+
+Früher „Kcal-Tracker“. Webadresse, Repository-Name und die Speicherschlüssel (`kcal-tracker-…`) heißen absichtlich weiter so, damit vorhandene Einträge, Anmeldungen und geteilte Links funktionieren. Das Logo liegt in `tools/logo/`.
 
 Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintragen. Die Daten liegen immer auf dem Gerät, die App geht also auch offline. Mit einem (freiwilligen) Konto werden sie zusätzlich bei Supabase gesichert und zwischen den eigenen Geräten abgeglichen.
 

@@ -1829,3 +1829,25 @@ details summary {
 .ziel-tipps b {
   display: block;
 }
+
+/* Logo und Name über der Anmeldung */
+.app-marke {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 16px;
+}
+
+.app-marke img {
+  border-radius: 22%;
+}
+
+.app-marke b {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.app-marke span {
+  color: var(--grau);
+}

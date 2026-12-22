@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#7fc8a0"/>
+  <g id="onigiri">
+    <path fill="#fffdf7" d="M512 206C592 206 642 256 692 344L810 556C874 676 810 794 684 794H340C214 794 150 676 214 556L332 344C382 256 432 206 512 206Z"/>
+    <path fill="#24382f" d="M390 794V684Q390 658 416 658H608Q634 658 634 684V794Z"/>
+    <g fill="#ffb3a0"><ellipse cx="312" cy="592" rx="44" ry="36"/><ellipse cx="712" cy="592" rx="44" ry="36"/></g>
+    <g fill="none" stroke="#24382f" stroke-linecap="round">
+      <path stroke-width="36" d="M346 500Q398 556 450 500M574 500Q626 556 678 500"/>
+      <path stroke-width="30" d="M470 572Q512 612 554 572"/>
+    </g>
+  </g>
+</svg>
