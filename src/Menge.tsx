@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Blatt } from './Blatt'
 import { LmEditor } from './LmEditor'
+import { MahlzeitWahl } from './MahlzeitenAnpassen'
 import { eintragLoeschen, eintragSpeichern, holeDaten, lmSpeichern } from './store'
-import { MAHLZEITEN } from './types'
 import type { Einheit, Eintrag, GruppenTeil, Lebensmittel, Mahlzeit, Zutat } from './types'
 import { fmt, neueId, zahl } from './util'
 
@@ -239,18 +239,7 @@ export function Menge(props: Props) {
         </p>
       )}
 
-      {props.modus === 'eintrag' && (
-        <>
-          <h3>Mahlzeit</h3>
-          <div className="chips">
-            {MAHLZEITEN.map((m) => (
-              <button key={m.id} className={m.id === mz ? 'chip an' : 'chip'} onClick={() => setMz(m.id)}>
-                {m.name}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+      {props.modus === 'eintrag' && <MahlzeitWahl datum={props.bearbeite?.datum ?? props.datum} wert={mz} onWahl={setMz} />}
 
       <button className="knopf gross" onClick={speichern} disabled={!gueltig}>
         {props.bearbeite

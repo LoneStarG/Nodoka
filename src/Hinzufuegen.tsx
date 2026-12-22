@@ -4,6 +4,7 @@ import { blsLaden, blsSuche } from './bls'
 import { GERICHTE } from './gerichte'
 import { GruppeEditor, GruppeEintragen, GruppenZeile, portionEintragen, RezeptZeile } from './Favoriten'
 import { LmEditor } from './LmEditor'
+import { MahlzeitWahl } from './MahlzeitenAnpassen'
 import { Menge } from './Menge'
 import { produktPerCode, produktSuche } from './off'
 import { gemeinsamPerCode, gemeinsameSuche } from './gemeinsam'
@@ -11,7 +12,6 @@ import { produkteGeladen, produkteLaden, produkteSuche, produktOffline } from '.
 import { Scanner } from './Scanner'
 import { eintragSpeichern, lmSpeichern, useDaten } from './store'
 import { useSync } from './sync'
-import { MAHLZEITEN } from './types'
 import type { Gruppe, GruppenTeil, Lebensmittel, Mahlzeit, Zutat } from './types'
 import { neueId, normal, passt, zahl } from './util'
 
@@ -498,14 +498,7 @@ function Schnell(props: { datum: string; mahlzeit: Mahlzeit; onZurueck: () => vo
         <span>kcal</span>
         <input inputMode="decimal" value={kcalText} onChange={(e) => setKcalText(e.target.value)} placeholder="z. B. 700" />
       </label>
-      <h3>Mahlzeit</h3>
-      <div className="chips">
-        {MAHLZEITEN.map((m) => (
-          <button key={m.id} className={m.id === mz ? 'chip an' : 'chip'} onClick={() => setMz(m.id)}>
-            {m.name}
-          </button>
-        ))}
-      </div>
+      <MahlzeitWahl datum={props.datum} wert={mz} onWahl={setMz} />
       <button className="knopf gross" onClick={speichern} disabled={!ok}>
         Eintragen
       </button>

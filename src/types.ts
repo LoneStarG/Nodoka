@@ -1,8 +1,20 @@
 import type { Profil, Radtyp, SportArt } from './energie'
 import type { GesundheitsProfil, NId } from './naehrstoffe'
 
-export type Mahlzeit = 'frueh' | 'mittag' | 'abend' | 'snack'
+/** id einer Mahlzeit: eine der Vorgaben unten oder eine selbst angelegte */
+export type Mahlzeit = string
 
+/** Selbst angelegte Mahlzeit oder geänderte Vorgabe (siehe mahlzeiten.ts) */
+export interface MahlzeitDef {
+  id: Mahlzeit
+  name: string
+  /** Platz in der Reihenfolge */
+  pos: number
+  /** Gelöscht ab diesem Tag (JJJJ-MM-TT); frühere Tage zeigen die Mahlzeit weiter */
+  weg?: string
+}
+
+/** Vorgaben */
 export const MAHLZEITEN: { id: Mahlzeit; name: string }[] = [
   { id: 'frueh', name: 'Frühstück' },
   { id: 'mittag', name: 'Mittagessen' },
@@ -159,4 +171,6 @@ export interface Daten {
   gruppen: Gruppe[]
   /** Sport-Favoriten (fehlt in älteren Sicherungen) */
   sportFavoriten: SportFavorit[]
+  /** Eigene und geänderte Mahlzeiten; leer = nur die Vorgaben (fehlt in älteren Sicherungen) */
+  mahlzeiten: MahlzeitDef[]
 }

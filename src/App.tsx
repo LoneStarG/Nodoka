@@ -13,7 +13,7 @@ import { useDaten } from './store'
 import { useSync } from './sync'
 import { Verlauf } from './Verlauf'
 import type { Mahlzeit } from './types'
-import { heute, mahlzeitJetzt } from './util'
+import { heute } from './util'
 
 type Reiter = 'heute' | 'verlauf' | 'gesundheit' | 'rezepte' | 'konto'
 
@@ -69,7 +69,7 @@ export function App() {
   return (
     <>
       {reiter === 'heute' && (
-        <Heute datum={datum} setDatum={setDatum} onHinzu={(m) => setHinzu({ mahlzeit: m ?? mahlzeitJetzt() })} />
+        <Heute datum={datum} setDatum={setDatum} onHinzu={(m) => setHinzu({ mahlzeit: m })} />
       )}
       {reiter === 'verlauf' && <Verlauf />}
       {reiter === 'gesundheit' && !gesundheitAus && (
