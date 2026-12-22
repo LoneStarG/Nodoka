@@ -367,7 +367,8 @@ export function nodokaBauen(flaeche: HTMLCanvasElement, groesse: number, dichte:
     clearcoat: 0.25,
     clearcoatRoughness: 0.45,
   })
-  const dunkel = new MeshPhysicalMaterial({ color: '#14211b', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.06 })
+  // Augen fast matt: Glanzlichter sind nur die beiden weißen Punkte, keine echten Spiegelungen
+  const dunkel = new MeshPhysicalMaterial({ color: '#14211b', roughness: 0.7, specularIntensity: 0.35, envMapIntensity: 0.4 })
   const strichFarbe = new MeshPhysicalMaterial({ color: '#1d2f26', roughness: 0.5 })
   const rachen = new MeshPhysicalMaterial({ color: '#7c2230', roughness: 0.6 })
   const zunge = new MeshPhysicalMaterial({ color: '#ff8a86', roughness: 0.45 })
