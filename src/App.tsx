@@ -85,7 +85,7 @@ export function App() {
             <span className="reiter-bild">
               {r.bild}
               {r.id === 'konto' && ungelesen > 0 && (
-                <span className="zaehler" aria-label={`${ungelesen} neue Mitteilungen`}>
+                <span className="neu-zahl" aria-label={`${ungelesen} neue Mitteilungen`}>
                   {ungelesen > 99 ? '99+' : ungelesen}
                 </span>
               )}
