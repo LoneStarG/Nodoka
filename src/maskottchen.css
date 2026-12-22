@@ -1,0 +1,23 @@
+.nodoka {
+  position: relative;
+  width: 232px;
+  height: 232px;
+  margin: 0 auto -6px;
+}
+
+/* Runde Bühne hinter der Figur */
+.nodoka::before {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 28%, #b5e3c8, #7fc8a0 62%, #68b58c);
+}
+
+.nodoka img,
+.nodoka canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

@@ -91,6 +91,8 @@ export async function gemeinsameSuche(text: string): Promise<Lebensmittel[]> {
 
 /** Produkt zum Strichcode; null = nicht vorhanden oder nicht angemeldet */
 export async function gemeinsamPerCode(code: string): Promise<Lebensmittel | null> {
+  // Ohne Internet nicht erst auf die Erneuerung der Anmeldung warten (bis zu 30 Sekunden)
+  if (navigator.onLine === false) return null
   const sb = await angemeldeterClient()
   if (!sb) return null
   const { data, error } = await abfragen((felder) => sb.from('produkte').select(felder).eq('barcode', code).maybeSingle())

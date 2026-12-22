@@ -7,10 +7,11 @@ import { PasswortNeu } from './Konto'
 import { KontoTab } from './KontoTab'
 import { Rezepte } from './Meine'
 import { gesundheitSichtbar } from './naehrstoffe'
-import { adresseAufraeumen, codeAusAdresse } from './rezept'
+import { rezeptErledigt, wartendesRezept } from './rezept'
 import { RezeptEmpfangen } from './RezeptTeilen'
+import { Start } from './Start'
 import { useDaten } from './store'
-import { useSync } from './sync'
+import { backendAktiv, useSync } from './sync'
 import { Verlauf } from './Verlauf'
 import type { Mahlzeit } from './types'
 import { heute } from './util'
@@ -28,21 +29,29 @@ const REITER: { id: Reiter; name: string; bild: string }[] = [
   { id: 'konto', name: 'Konto', bild: '☺' },
 ]
 
+/** Ohne Anmeldung gibt es nur den Startbildschirm */
 export function App() {
+  const { passwortNeu, konto } = useSync()
+  if (passwortNeu) return <PasswortNeu />
+  if (backendAktiv && !konto) return <Start />
+  return <Angemeldet />
+}
+
+function Angemeldet() {
   const [datum, setDatum] = useState(heute())
   const [hinzu, setHinzu] = useState<{ mahlzeit: Mahlzeit } | null>(null)
-  const { passwortNeu, konto, linkAbgelaufen } = useSync()
-  const [reiter, setReiter] = useState<Reiter>(linkAbgelaufen ? 'konto' : 'heute')
+  const { konto } = useSync()
+  const [reiter, setReiter] = useState<Reiter>('heute')
   const gesundheitAus = !gesundheitSichtbar(useDaten().einstellungen.gesundheit)
   const reiterListe = REITER.filter((r) => r.id !== 'gesundheit' || !gesundheitAus)
   // Tab gerade ausgeblendet? Dann weiter unter „Konto"
   if (reiter === 'gesundheit' && gesundheitAus) setReiter('konto')
   const ungelesen = useUngelesen()
   // Über einen Rezept-Link geöffnet? Dann zuerst das Rezept zeigen
-  const [rezeptCode, setRezeptCode] = useState(codeAusAdresse)
+  const [rezeptCode, setRezeptCode] = useState(wartendesRezept)
 
   useEffect(() => {
-    const neu = () => setRezeptCode(codeAusAdresse())
+    const neu = () => setRezeptCode(wartendesRezept())
     window.addEventListener('hashchange', neu)
     return () => window.removeEventListener('hashchange', neu)
   }, [])
@@ -50,14 +59,12 @@ export function App() {
   // Gesundheits-Auswertung für Freunde aktuell halten (nur, wenn sie freigegeben ist)
   useEffect(() => (konto ? berichtRegelmaessig() : undefined), [konto])
 
-  if (passwortNeu) return <PasswortNeu />
-
   if (rezeptCode)
     return (
       <RezeptEmpfangen
         code={rezeptCode}
         onFertig={() => {
-          adresseAufraeumen()
+          rezeptErledigt()
           setRezeptCode(null)
         }}
       />

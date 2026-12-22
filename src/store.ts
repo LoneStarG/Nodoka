@@ -247,62 +247,14 @@ export function gewichtFuer(d: Daten, datum: string): number | null {
   return d.einstellungen.profil?.gewicht ?? null
 }
 
-export function exportText(): string {
-  return JSON.stringify(daten, null, 1)
-}
-
-/** Ersetzt alle Daten. Gibt false zurück, wenn die Datei nicht passt. */
-export function importText(text: string): boolean {
-  try {
-    const neu = pruefen(JSON.parse(text))
-    if (!neu) return false
-    aendern(() => neu)
-    return true
-  } catch {
-    return false
-  }
-}
-
 /** Selbst angelegt? (nicht aus einer Datenbank übernommen, kein Rezept oder Schnelleintrag) */
 export function istEigenes(lm: Lebensmittel): boolean {
   return lm.quelle !== 'rezept' && lm.quelle !== 'schnell' && !/^(p|bls|liste|off):/.test(lm.id)
 }
 
-/** Nur die selbst angelegten Lebensmittel als Datei-Inhalt */
-export function eigeneExportText(): string {
-  return JSON.stringify({ version: 1, art: 'lebensmittel', lebensmittel: daten.lebensmittel.filter(istEigenes) }, null, 1)
-}
-
-/**
- * Selbst angelegte Lebensmittel aus einer Datei ergänzen (auch aus einer Gesamt-Sicherung).
- * Vorhandene bleiben unverändert. null = Datei passt nicht.
- */
-export function eigeneImportieren(text: string): { neu: number; schonDa: number } | null {
-  let roh: unknown
-  try {
-    roh = (JSON.parse(text) as { lebensmittel?: unknown } | null)?.lebensmittel
-  } catch {
-    return null
-  }
-  if (!Array.isArray(roh)) return null
-  const gueltig = (roh as Partial<Lebensmittel>[]).filter(
-    (x): x is Lebensmittel =>
-      !!x &&
-      typeof x.id === 'string' &&
-      typeof x.name === 'string' &&
-      typeof x.kcal100 === 'number' &&
-      Array.isArray(x.einheiten) &&
-      istEigenes(x as Lebensmittel),
-  )
-  const ids = new Set(daten.lebensmittel.map((x) => x.id))
-  const neu: Lebensmittel[] = []
-  for (const x of gueltig) {
-    if (ids.has(x.id)) continue
-    ids.add(x.id)
-    neu.push(x)
-  }
-  if (neu.length) aendern((d) => ({ ...d, lebensmittel: [...d.lebensmittel, ...neu] }))
-  return { neu: neu.length, schonDa: gueltig.length - neu.length }
+/** Liegen auf diesem Gerät schon Einträge? */
+export function hatEintraege(d: Daten): boolean {
+  return d.eintraege.length + d.lebensmittel.length + d.sport.length + Object.keys(d.gewichte).length > 0
 }
 
 /** Browser bitten, die Daten nicht von selbst zu löschen */

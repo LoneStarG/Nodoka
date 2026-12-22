@@ -175,7 +175,35 @@ export function codeAusAdresse(): string | null {
   return codeAusText(location.hash)
 }
 
-/** Entfernt den Rezept-Code aus der Adresszeile, damit er beim Neuladen nicht wiederkommt */
-export function adresseAufraeumen() {
+const WARTET_SCHLUESSEL = 'kcal-tracker-rezept-wartet'
+
+/**
+ * Rezept-Code bis nach dem Anmelden aufheben. Im Speicher statt nur in der Adresse,
+ * weil der Bestätigungslink aus der E-Mail die App in einem neuen Tab öffnet.
+ */
+export function rezeptMerken(code: string) {
+  try {
+    localStorage.setItem(WARTET_SCHLUESSEL, code)
+  } catch {
+    // dann eben nur über die Adresse
+  }
+}
+
+/** Code aus der Adresse oder einer, der noch aufs Anmelden gewartet hat */
+export function wartendesRezept(): string | null {
+  try {
+    return codeAusAdresse() ?? localStorage.getItem(WARTET_SCHLUESSEL)
+  } catch {
+    return codeAusAdresse()
+  }
+}
+
+/** Rezept ist erledigt: Code vergessen, damit er beim Neuladen nicht wiederkommt */
+export function rezeptErledigt() {
+  try {
+    localStorage.removeItem(WARTET_SCHLUESSEL)
+  } catch {
+    // nichts gemerkt
+  }
   if (location.hash.includes(MARKE)) history.replaceState(null, '', location.href.split('#')[0])
 }

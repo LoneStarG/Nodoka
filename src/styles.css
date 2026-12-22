@@ -1829,23 +1829,26 @@ details summary {
 }
 
 /* Logo und Name über der Anmeldung */
-.app-marke {
+.start {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 4px 0 16px;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: calc(24px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
 }
 
-.app-marke img {
-  border-radius: 22%;
+.start-marke {
+  text-align: center;
+  margin-bottom: 20px;
 }
 
-.app-marke b {
-  display: block;
-  font-size: 1.5rem;
+.start-marke h1 {
+  margin: 10px 0 0;
+  font-size: 2rem;
   line-height: 1.2;
 }
 
-.app-marke span {
+.start-marke p {
+  margin: 2px 0 0;
   color: var(--grau);
 }

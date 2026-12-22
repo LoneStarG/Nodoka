@@ -2,7 +2,7 @@
 
 Früher „Kcal-Tracker“. Die App läuft unter <https://lonestarg.github.io/Nodoka/>. Nur die Speicherschlüssel (`kcal-tracker-…`) heißen absichtlich weiter so, damit vorhandene Einträge und Anmeldungen erhalten bleiben. Ein neues Repository darf nicht `kcal-tracker` heißen, sonst fällt die Weiterleitung von GitHub auf dieses hier weg. Das Logo liegt in `tools/logo/`.
 
-Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintragen. Die Daten liegen immer auf dem Gerät, die App geht also auch offline. Mit einem (freiwilligen) Konto werden sie zusätzlich bei Supabase gesichert und zwischen den eigenen Geräten abgeglichen.
+Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintragen. Die App geht nur mit Konto: Ohne Anmeldung zeigt sie den Startbildschirm. Die Daten liegen auf dem Gerät und im Konto bei Supabase, werden zwischen den eigenen Geräten abgeglichen und sind nach dem Anmelden auch offline nutzbar.
 
 ## Was die App kann
 
@@ -13,10 +13,11 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Schnelleintrag (nur Name und kcal)
 - Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet
 - Gewicht pro Tag eintragen; Reiter „Verlauf" mit Gewichts- und kcal-Diagramm samt Statistiken über 7, 30 oder 90 Tage
-- Reiter „Konto": anmelden, danach ein Menü mit Freunden & Mitteilungen, Bedarf & Tagesziel, eigenen Lebensmitteln, Sicherung und Konto-Verwaltung (ohne Konto weiter nutzbar)
+- Startbildschirm mit Anmelden, Konto erstellen und „Passwort vergessen“ (`src/Start.tsx`), oben das animierte 3D-Maskottchen (`src/Maskottchen.tsx`, Modell in `src/nodoka3d.ts`). Einträge, die schon ohne Konto auf dem Gerät liegen, werden beim ersten Anmelden übernommen
+- Reiter „Konto": Menü mit Freunden & Mitteilungen, Bedarf & Tagesziel, eigenen Lebensmitteln und Konto-Verwaltung
 - „Erweiterte Gesundheitswerte“ (oben im Reiter „Konto"): geführte Einrichtung für Bedarf, Tagesziel und Gesundheits-Tab, jede Frage mit Kurzerklärung und „i“. Der Gesundheits-Tab ist bis dahin ausgeblendet (`src/Einrichtung.tsx`, `src/Fragen.tsx`, `src/profil.ts`)
 - Ziele: Tempo eintippen, Skala von 2,5 kg Abnahme bis 1 kg Zunahme pro Woche, Einschätzung aus dem Gesamtprofil, Zielgewicht, eigene Ziele und Tipps (`src/ziel.ts`, `src/ZielFrage.tsx`, Quellen in `docs/ziele.md`)
-- Bedarfsrechner, Sicherung herunterladen und einspielen (alles oder nur die eigenen Lebensmittel)
+- Bedarfsrechner
 - Konto (E-Mail + Passwort): Abgleich von Tagebuch, Gewicht, Rezepten, eigenen Lebensmitteln und Einstellungen zwischen Geräten; beim ersten Anmelden werden die Daten des Geräts übernommen
 - Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, wird zuerst nur ein Vorschlag. Erst nach Prüfung durch die Verwaltung (Konto → „Neue Lebensmittel prüfen") finden es alle anderen bei Suche und Scan
 - Reiter „Gesundheit": Ernährungs-Feedback im Wochenschnitt zu Ballaststoffen, Mineralstoffen, Vitaminen und Omega-3 (Referenzwerte DGE/ÖGE 2025), mit Spanne („realistisch 70–120 %“), Erfassungsgrad, Liste „Nicht mitgerechnet“, Nachtragen vom Etikett (z. B. Mineralwasser) und Lebensmittel-Ideen. Täglich zeigt das Tagebuch nur kcal und die Aufteilung auf Eiweiß, Fett und Kohlenhydrate. Ausblendbar. Keine Diagnose.
@@ -52,7 +53,7 @@ npm run dev
 
 ## Backend (Supabase) einrichten
 
-Ohne Einträge in `.env` läuft die App wie früher nur lokal. So kommt das Konto dazu:
+Ohne Einträge in `.env` läuft die App nur lokal und ohne Startbildschirm. So kommt das Konto dazu:
 
 1. Auf [supabase.com](https://supabase.com/dashboard) ein Projekt anlegen (Region Central EU / Frankfurt).
 2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`, dann `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt) und zuletzt `supabase/2026-12-speicherlimit.sql`. Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
