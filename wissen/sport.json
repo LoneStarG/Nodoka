@@ -1,0 +1,290 @@
+{
+  "titel": "Sport",
+  "beschreibung": "MET-Werte aus dem Compendium of Physical Activities 2024 (`src/energie.ts`).",
+  "eintraege": [
+    {
+      "id": "sport.laufen",
+      "name": "Laufen: MET nach Tempo",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "4,2 km/h (12026, 2.6–3.7 mph)", "wert": 3.3},
+        {"fuer": "6,6 km/h (12028, 4–4.2 mph)", "wert": 6.5},
+        {"fuer": "7,3 km/h (12029, 4.3–4.8 mph)", "wert": 7.8},
+        {"fuer": "8,2 km/h (12030, 5–5.2 mph)", "wert": 8.5},
+        {"fuer": "9,1 km/h (12045, 5.5–5.8 mph)", "wert": 9.0},
+        {"fuer": "9,9 km/h (12050, 6–6.3 mph)", "wert": 9.3},
+        {"fuer": "10,8 km/h (12060, 6.7 mph)", "wert": 10.5},
+        {"fuer": "11,3 km/h (12070, 7 mph)", "wert": 11.0},
+        {"fuer": "12,1 km/h (12080, 7.5 mph)", "wert": 11.8},
+        {"fuer": "12,9 km/h (12090, 8 mph)", "wert": 12.0},
+        {"fuer": "13,8 km/h (12100, 8.6 mph)", "wert": 12.5},
+        {"fuer": "14,5 km/h (12110, 9 mph)", "wert": 13.0},
+        {"fuer": "15,2 km/h (12115, 9.3–9.6 mph)", "wert": 14.8},
+        {"fuer": "16,1 km/h (12120, 10 mph)", "wert": 14.8},
+        {"fuer": "17,7 km/h (12130, 11 mph)", "wert": 16.8},
+        {"fuer": "19,3 km/h (12132, 12 mph)", "wert": 18.5},
+        {"fuer": "20,9 km/h (12134, 13 mph)", "wert": 19.8},
+        {"fuer": "22,5 km/h (12135, 14 mph)", "wert": 23.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "tempo('laufen')", "wert": [[5.1, 3.3], [6.6, 6.5], [7.3, 7.8], [8.2, 8.5], [9.1, 9], [9.9, 9.3], [10.8, 10.5], [11.3, 11], [12.1, 11.8], [12.9, 12], [13.8, 12.5], [14.5, 13], [15.2, 14.8], [16.1, 14.8], [17.7, 16.8], [19.3, 18.5], [20.9, 19.8], [22.5, 23]]}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Running“", "url": "https://pacompendium.com/running/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Tempo = Mitte des mph-Bereichs × 1,609. Bis 24.12.2026 saß der erste Punkt mit 4,2 km/h am unteren Rand (2.6–3.7 mph), dadurch kam langsames Joggen zu hoch heraus: bei 5,9 km/h 5,6 statt 3,3 MET.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.gehen",
+      "name": "Gehen: MET nach Tempo",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "2,4 km/h (17151, unter 2.0 mph)", "wert": 2.3},
+        {"fuer": "3,5 km/h (17152, 2–2.4 mph)", "wert": 2.8},
+        {"fuer": "5,0 km/h (17190, 2.8–3.4 mph)", "wert": 3.8},
+        {"fuer": "6,0 km/h (17200, 3.5–3.9 mph)", "wert": 4.8},
+        {"fuer": "6,7 km/h (17220, 4–4.4 mph)", "wert": 5.5},
+        {"fuer": "7,5 km/h (17230, 4.5–4.9 mph)", "wert": 7.0},
+        {"fuer": "8,5 km/h (17231, 5–5.5 mph)", "wert": 8.5}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "tempo('gehen')", "wert": [[2.4, 2.3], [3.5, 2.8], [5, 3.8], [6, 4.8], [6.8, 5.5], [7.6, 7], [8.5, 8.5]]}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Walking“", "url": "https://pacompendium.com/walking/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Tempo = Mitte des mph-Bereichs. 2,4 km/h für „less than 2.0 mph“ ist eine eigene Festlegung. Code 17170 (4,0 km/h, 3,0 MET) fehlt; die App interpoliert dort 3,1. Oberhalb 8,5 km/h bleibt es bei 8,5 MET (Quelle endet bei 5.5 mph = 8,9 km/h).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.rad",
+      "name": "Radfahren: MET nach Tempo",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "8,9 km/h (01018, 5.5 mph)", "wert": 3.5},
+        {"fuer": "15,1 km/h (01019, 9.4 mph)", "wert": 5.8},
+        {"fuer": "17,7 km/h (01020, 10–11.9 mph)", "wert": 6.8},
+        {"fuer": "20,9 km/h (01030, 12–13.9 mph)", "wert": 8.0},
+        {"fuer": "24,1 km/h (01040, 14–15.9 mph)", "wert": 10.0},
+        {"fuer": "28,2 km/h (01050, 16–19 mph)", "wert": 12.0},
+        {"fuer": "33,8 km/h (01060, über 20 mph)", "wert": 16.8}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "tempo('rad')", "wert": [[8.9, 3.5], [15.1, 5.8], [17.7, 6.8], [20.9, 8], [24.1, 10], [28.2, 12], [33.8, 16.8]]}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Bicycling“", "url": "https://pacompendium.com/bicycling/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "MET-Werte und Codes stimmen; Tempo = Mitte des mph-Bereichs. Die Quelle kennzeichnet 01050 (12,0 MET) selbst als Schätzwert; er gilt für 16–19 mph ohne Windschatten oder über 19 mph im Windschatten. 01060 heißt nur „über 20 mph“ (ab 32,2 km/h); 33,8 km/h (21 mph) ist eigene Festlegung, darüber bleibt es bei 16,8. Daneben nennt die Quelle 01010 (unter 10 mph, 4,0 MET), in der App nicht verwendet.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.inline",
+      "name": "Inlineskaten: MET nach Tempo",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "14,4 km/h (15591, 9 mph)", "wert": 7.5},
+        {"fuer": "17,7 km/h (15592, 11 mph)", "wert": 9.8},
+        {"fuer": "21,3 km/h (15593, 13–13.6 mph)", "wert": 12.3},
+        {"fuer": "24,0 km/h (15594, 15 mph)", "wert": 15.5}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "tempo('inline')", "wert": [[14.4, 7.5], [17.7, 9.8], [21.3, 12.3], [24, 15.5]]}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Sports“", "url": "https://pacompendium.com/sports/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Quelle nennt km/h direkt: „14.4 km/h (9.0 mph), recreational pace“, „21.0 to 21.7 km/h … fast pace“ (App: Mitte, 21,35 abgerundet auf 21,3). Unter 14,4 km/h gibt es keinen Wert; die App bleibt dort bei 7,5 MET und überschätzt langsames Fahren vermutlich.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.schwimmen",
+      "name": "Schwimmen",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "Kraul, locker (18240)", "wert": 5.8},
+        {"fuer": "Kraul, zügig (18230)", "wert": 9.8}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "stufen('schwimmen')", "wert": {"Kraul, locker (18240)": 5.8, "Kraul, zügig (18230)": 9.8}}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Water Activities“", "url": "https://pacompendium.com/water-activities/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "„Swimming laps, freestyle, slow, recreational“ und „… fast, vigorous effort“. „Zügig“ klingt milder als die Quelle („fast, vigorous“); für mittleres Kraultempo gibt es 18290 (ca. 50 yd/min, 8,0 MET). Brustschwimmen fehlt in der App (18265 locker 5,3; 18260 Training 10,3).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.kraft",
+      "name": "Krafttraining",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "Geräte/Hanteln, normale Sätze (02054)", "wert": 3.5},
+        {"fuer": "Schwere Grundübungen (Kniebeuge, Kreuzheben) (02052)", "wert": 5.0},
+        {"fuer": "Sehr intensiv, kaum Pausen (02050)", "wert": 6.0}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "stufen('kraft')", "wert": {"Geräte/Hanteln, normale Sätze (02054)": 3.5, "Schwere Grundübungen (Kniebeuge, Kreuzheben) (02052)": 5, "Sehr intensiv, kaum Pausen (02050)": 6}}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Conditioning Exercise“", "url": "https://pacompendium.com/conditioning-exercise/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "02054 „multiple exercises, 8-15 reps at varied resistance“; 02052 „squats, deadlift, slow or explosive effort“; 02050 „power lifting or body building, vigorous effort“. „Kaum Pausen“ steht bei 02050 nicht in der Quelle, „schwer“ nicht bei 02052 – beides Auslegung der App.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.hiit",
+      "name": "HIIT und Zirkeltraining",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "Zirkel, locker (02034)", "wert": 3.5},
+        {"fuer": "Zirkel mit Körpergewicht (02032)", "wert": 6.0},
+        {"fuer": "HIIT, mittel (02210)", "wert": 7.0},
+        {"fuer": "HIIT, Burpees/Tabata, hart (02214)", "wert": 11.0}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "stufen('hiit')", "wert": {"Zirkel, locker (02034)": 3.5, "Zirkel mit Körpergewicht (02032)": 6, "HIIT, mittel (02210)": 7, "HIIT, Burpees/Tabata, hart (02214)": 11}}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Conditioning Exercise“", "url": "https://pacompendium.com/conditioning-exercise/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Werte und Codes stimmen. 02214 umfasst laut Quelle Burpees, Mountain Climbers, Squat Jumps oder Tabata, vigorous. Mittlerer Zirkel wäre 02035 (5,0 MET), Kettlebell-Zirkel mit wenig Pause 02040 (7,5 MET).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.kurs",
+      "name": "Fitnesskurse",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "Aerobic, sanft (02005)", "wert": 4.8},
+        {"fuer": "Aerobic, allgemein (02000)", "wert": 7.3},
+        {"fuer": "Aerobic, intensiv (02006)", "wert": 8.0},
+        {"fuer": "Spinning-Kurs (01270)", "wert": 9.0}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "stufen('kurs')", "wert": {"Aerobic, sanft (02005)": 4.8, "Aerobic, allgemein (02000)": 7.3, "Aerobic, intensiv (02006)": 8, "Spinning-Kurs (01270)": 9}}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Conditioning Exercise“", "url": "https://pacompendium.com/conditioning-exercise/", "gelesen": "original"},
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Bicycling“", "url": "https://pacompendium.com/bicycling/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Werte und Codes stimmen. 02005 ist Aerobic-Tanz mit wenig Aufprall, mittlere Anstrengung; 02006 mit hohem Aufprall, vigorous; 01270 RPM-/Spinning-Kurs (Tabelle Bicycling).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.crosstrainer",
+      "name": "Crosstrainer",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "mittel (02048)", "wert": 5.0},
+        {"fuer": "intensiv (02049)", "wert": 9.0}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "stufen('crosstrainer')", "wert": {"mittel (02048)": 5, "intensiv (02049)": 9}}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Conditioning Exercise“", "url": "https://pacompendium.com/conditioning-exercise/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Elliptical trainer, moderate bzw. vigorous effort.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.rudern",
+      "name": "Rudergerät",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "unter 100 Watt (02071)", "wert": 5.0},
+        {"fuer": "100–149 Watt (02072)", "wert": 7.5},
+        {"fuer": "150–199 Watt (02073)", "wert": 11.0},
+        {"fuer": "ab 200 Watt (02074)", "wert": 14.0}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "stufen('rudern')", "wert": {"unter 100 Watt (02071)": 5, "100–149 Watt (02072)": 7.5, "150–199 Watt (02073)": 11, "ab 200 Watt (02074)": 14}}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Conditioning Exercise“", "url": "https://pacompendium.com/conditioning-exercise/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Wattstufen und Werte stimmen mit der Quelle überein.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.fussball",
+      "name": "Fußball",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "Freizeit (15610)", "wert": 7.0},
+        {"fuer": "Wettkampf / Training (15605)", "wert": 9.5}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "stufen('fussball')", "wert": {"Freizeit (15610)": 7, "Wettkampf / Training (15605)": 9.5}}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Sports“", "url": "https://pacompendium.com/sports/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "„Soccer, casual, general“ und „Soccer, competitive“. Training steht nicht ausdrücklich in der Quelle; für lockeres Training kann 9,5 zu hoch sein.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.tennis",
+      "name": "Tennis",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "Doppel (15680)", "wert": 6.0},
+        {"fuer": "Einzel (15690)", "wert": 8.0}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "stufen('tennis')", "wert": {"Doppel (15680)": 6, "Einzel (15690)": 8}}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Sports“", "url": "https://pacompendium.com/sports/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Die Quelle führt zwei Zeilen für Doppel: 15680 „Tennis, doubles (Taylor Code 430)“ 6,0 und 15685 „Tennis, doubles“ 4,5 MET. Die App nimmt den höheren Wert; die Quellentabelle begründet den Unterschied nicht.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "sport.yoga",
+      "name": "Yoga",
+      "einheit": "MET",
+      "werte": [
+        {"fuer": "Hatha / allgemein (02150)", "wert": 2.3},
+        {"fuer": "Vinyasa (02185)", "wert": 2.7},
+        {"fuer": "Power-Yoga (02160)", "wert": 4.0}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "stufen('yoga')", "wert": {"Hatha / allgemein (02150)": 2.3, "Vinyasa (02185)": 2.7, "Power-Yoga (02160)": 4}}
+      ],
+      "quellen": [
+        {"titel": "Adult Compendium of Physical Activities 2024, Tabelle „Conditioning Exercise“", "url": "https://pacompendium.com/conditioning-exercise/", "gelesen": "original"},
+        {"titel": "2024 Adult Compendium of Physical Activities, Gesamttabelle (PDF)", "url": "https://pacompendium.com/wp-content/uploads/2024/02/1_2024-adult-compendium_1_2024.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Werte und Codes stimmen; „allgemein“ hat einen eigenen Code (02175), ebenfalls 2,3 MET. Power-Yoga (02160, 4,0) kennzeichnet das Compendium selbst als Schätzwert.",
+      "geprueft": "2026-12-24"
+    }
+  ]
+}

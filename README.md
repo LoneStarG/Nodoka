@@ -10,18 +10,25 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Strichcode scannen (Daten von [Open Food Facts](https://world.openfoodfacts.org), Lizenz ODbL) oder Code eintippen
 - Suche in den eigenen Lebensmitteln, rund 241.000 Markenprodukten aus Deutschland und Österreich (Open Food Facts, auch offline), einer eingebauten Liste (rund 230 Gerichte, Getränke und Grundnahrungsmittel mit Durchschnittswerten) und online
 - Eigene Einheiten je Lebensmittel, z. B. „Scheibe" = 12 g
+- Haushaltsmaße (EL, TL, Tasse, Prise, Handvoll) mit dem passenden Gewicht je Lebensmittel, im Tagebuch, in Rezepten und in Favoriten-Gruppen (`src/masse.ts`; eine eigene Einheit mit gleichem Namen geht vor)
 - Schnelleintrag (nur Name und kcal)
-- Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet
+- Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet; die Menge einer Zutat lässt sich durch Antippen ändern
 - Gewicht pro Tag eintragen; Reiter „Verlauf" mit Gewichts- und kcal-Diagramm samt Statistiken über 7, 30 oder 90 Tage
 - Startbildschirm mit Anmelden, Konto erstellen und „Passwort vergessen“ (`src/Start.tsx`), oben das animierte 3D-Maskottchen (`src/Maskottchen.tsx`, Modell in `src/nodoka3d.ts`). Einträge, die schon ohne Konto auf dem Gerät liegen, werden beim ersten Anmelden übernommen
 - Reiter „Konto": Menü mit Freunden & Mitteilungen, Bedarf & Tagesziel, eigenen Lebensmitteln und Konto-Verwaltung
 - „Erweiterte Gesundheitswerte“ (oben im Reiter „Konto"): geführte Einrichtung für Bedarf, Tagesziel und Gesundheits-Tab, jede Frage mit Kurzerklärung und „i“. Der Gesundheits-Tab ist bis dahin ausgeblendet (`src/Einrichtung.tsx`, `src/Fragen.tsx`, `src/profil.ts`)
 - Ziele: Tempo eintippen, Skala von 2,5 kg Abnahme bis 1 kg Zunahme pro Woche, Einschätzung aus dem Gesamtprofil, Zielgewicht, eigene Ziele und Tipps (`src/ziel.ts`, `src/ZielFrage.tsx`, Quellen in `docs/ziele.md`)
+- Tagesziel nach Zeitabschnitten: Eine Änderung gilt ab heute, frühere Tage behalten ihr Ziel. Abnehmen, Halten und Zunehmen lassen sich auch im Voraus oder nachträglich für einen Zeitraum festlegen (`src/zielzeit.ts`, `src/ZielAbschnitte.tsx`). Das Ziel eines Tages liefert `zielAm()`; `einstellungen.ziel` ist nur die Kopie von heute
 - Bedarfsrechner
+- Schritte vom Handy (Konto → „Schritte vom Handy“): iPhone über einen Kurzbefehl, Android über die App „HC Webhook“. Anzeige im Tagebuch und Verlauf; das Tagesziel ändern sie nicht, weil der Alltag schon im Bedarf steckt
 - Konto (E-Mail + Passwort): Abgleich von Tagebuch, Gewicht, Rezepten, eigenen Lebensmitteln und Einstellungen zwischen Geräten; beim ersten Anmelden werden die Daten des Geräts übernommen
 - Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, wird zuerst nur ein Vorschlag. Erst nach Prüfung durch die Verwaltung (Konto → „Neue Lebensmittel prüfen") finden es alle anderen bei Suche und Scan
 - „Problem/Idee melden“ (Reiter „Konto"): Fehler oder Ideen schicken, auch falsche Produkte. Die Verwaltung liest sie unter Konto → „Meldungen“, hakt sie ab oder kopiert sie als Text
 - Reiter „Gesundheit": Ernährungs-Feedback im Wochenschnitt zu Ballaststoffen, Mineralstoffen, Vitaminen und Omega-3 (Referenzwerte DGE/ÖGE 2025), mit Spanne („realistisch 70–120 %“), Erfassungsgrad, Liste „Nicht mitgerechnet“, Nachtragen vom Etikett (z. B. Mineralwasser) und Lebensmittel-Ideen. Täglich zeigt das Tagebuch nur kcal und die Aufteilung auf Eiweiß, Fett und Kohlenhydrate. Ausblendbar. Keine Diagnose.
+
+## Wissensdatenbank
+
+Alle fachlichen Werte (Nährstoffe, Formeln, Sport, Grenzen, Löffelgewichte) stehen mit Quelle, Prüfdatum und Sicherheit in [`wissen/`](wissen/README.md). `npm run wissen` vergleicht sie mit dem Code. Neue oder geänderte Werte kommen immer im selben Pull Request dort hinein.
 
 ## Entwickeln
 
@@ -41,10 +48,11 @@ npm run dev
 - `supabase/2026-12-meldungen.sql`, `src/meldungen.ts`, `src/Melden.tsx` – „Problem/Idee melden“ und die Liste für die Verwaltung. Vor dem Veröffentlichen einmal im SQL Editor ausführen (nach `2026-12-vorschlaege.sql`)
 - `supabase/schema.sql` – Tabellen, Zugriffsregeln (Row Level Security) und Funktionen
 - `supabase/2026-12-speicherlimit.sql` – 25 MB pro Konto für alles in `daten`, 10 MB verschickte Mitteilungen pro Person. Ist das Konto voll, lehnt der Server nur Neues ab; es bleibt auf dem Gerät, und die App zeigt einen Hinweis. Im Kopf der Datei steht, wie man einem Konto mehr Platz gibt.
-- `src/freunde.ts`, `src/Freunde.tsx`, `supabase/freunde.sql` – Freunde (per Benutzername oder Freundescode), Rezepte an Freunde schicken, Mitteilungen mit Zähler. Freigegebene Daten liest der Server bei jedem Abruf frisch, nach Prüfung von Freundschaft und Freigabe.
-- `src/Freigaben.tsx`, `src/Freundesprofil.tsx` – elf Schalter pro Freund (Standard aus) und das Profil des Freundes mit allem, was er freigegeben hat. **Kommt ein neuer Bereich in die App**, bekommt er einen eigenen Schalter: in `FREIGABE_GRUPPEN` (`src/freunde.ts`), in `freigabe_arten()` und `freund_daten()` (`supabase/freunde.sql`) und im Profil ergänzen.
+- `src/freunde.ts`, `src/Freunde.tsx`, `supabase/freunde.sql` – Freunde (per Benutzername oder Freundescode), Rezepte an Freunde schicken, Mitteilungen mit Zähler (mit dem Auge als gelesen markieren, danach stehen sie im Verlauf). Freigegebene Daten liest der Server bei jedem Abruf frisch, nach Prüfung von Freundschaft und Freigabe.
+- `src/Freigaben.tsx`, `src/Freundesprofil.tsx` – zwölf Schalter pro Freund (Standard aus, Nachfrage beim Einschalten höchstens alle 15 Minuten pro Freund) und das Profil des Freundes mit allem, was er freigegeben hat. **Kommt ein neuer Bereich in die App**, bekommt er einen eigenen Schalter: in `FREIGABE_GRUPPEN` (`src/freunde.ts`), in `freigabe_arten()` und `freund_daten()` (`supabase/freunde.sql`) und im Profil ergänzen.
 - `src/freundbericht.ts` – rechnet die Gesundheits-Auswertung für Freunde auf dem eigenen Handy und legt nur Prozentwerte in der Tabelle `berichte` ab, solange sie jemand sehen darf
-- `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql`, `vorschlaege_test.sql`, `meldungen_test.sql` und `speicherlimit_test.sql`)
+- `src/schritte.ts`, `src/SchritteSeite.tsx`, `supabase/2026-12-schritte.sql` – Schritte vom Handy. Web-Apps dürfen Apple Health und Health Connect nicht lesen, deshalb schickt das Handy die Tageswerte ohne Anmeldung, aber mit einem geheimen Code je Konto an `schritte_melden` (iPhone) oder `schritte_health_connect` (Android). Der Server legt sie in `daten` ab (Art `schritte`), der normale Abgleich holt sie.
+- `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql`, `vorschlaege_test.sql`, `meldungen_test.sql`, `speicherlimit_test.sql` und `schritte_test.sql`)
 - `src/off.ts` – Anbindung an Open Food Facts
 - `src/produkte.ts` + `public/produkte.txt` – Markenprodukte aus dem Datenexport von Open Food Facts (Lizenz [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), nur Produkte aus DE/AT mit stimmigen Nährwerten, sortiert nach Beliebtheit. Wird erst beim ersten Suchen geladen (ca. 7 MB komprimiert) und dann offline vorgehalten. Neu erzeugen mit `tools/produkte_bauen.py` (Anleitung in der Datei), danach `PRODUKTE_STAND` anpassen.
 - `src/gerichte.ts` – eingebaute Liste mit Durchschnittswerten
@@ -58,7 +66,7 @@ npm run dev
 Ohne Einträge in `.env` läuft die App nur lokal und ohne Startbildschirm. So kommt das Konto dazu:
 
 1. Auf [supabase.com](https://supabase.com/dashboard) ein Projekt anlegen (Region Central EU / Frankfurt).
-2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`, dann `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt) und zuletzt `supabase/2026-12-speicherlimit.sql`. Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
+2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`, dann `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt), `supabase/2026-12-speicherlimit.sql` und zuletzt `supabase/2026-12-schritte.sql`. Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
 3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/Nodoka/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links). Wie lange diese Links gelten, steht unter **Authentication → Sign In / Providers → Email → Email OTP expiration** (3600 Sekunden). Wer das ändert, passt auch `LINK_GUELTIG` in `src/sync.ts` an.
 4. Unter **Project Settings → API Keys** die Project URL und den **Publishable key** (`sb_publishable_…`, bei älteren Projekten `anon`) in `.env` eintragen. Diese beiden sind öffentlich und dürfen ins Repository. Den Secret- bzw. `service_role`-Schlüssel niemals eintragen.
 

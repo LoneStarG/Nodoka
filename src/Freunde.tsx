@@ -39,6 +39,7 @@ export function Freunde(props: { onZurueck: () => void }) {
   const [laedt, setLaedt] = useState(true)
   const [offen, setOffen] = useState<Freund | null>(null)
   const [rezept, setRezept] = useState<string | null>(null)
+  const [verlauf, setVerlauf] = useState(false)
 
   const laden = useCallback(async () => {
     const [p, l, m] = await Promise.all([meinProfil(), freundeListe(), posteingang()])
@@ -48,9 +49,12 @@ export function Freunde(props: { onZurueck: () => void }) {
     setProfil(p.wert)
     if (l.ok) setListe(l.wert ?? [])
     if (m.ok) {
-      setPost(m.wert ?? [])
-      // Gesehen = gelesen (offene Anfragen bleiben unten in der Liste stehen)
-      if ((m.wert ?? []).some((x) => !x.gelesen)) void gelesen(null)
+      const alle = m.wert ?? []
+      setPost(alle)
+      // Anfragen gelten als gelesen, sobald man sie sieht: Sie stehen bis zur Antwort
+      // unter „Freundschaftsanfragen“. Alles andere hakt man selbst mit dem Auge ab.
+      const anfragen = alle.filter((x) => x.art === 'anfrage' && !x.gelesen).map((x) => x.id)
+      if (anfragen.length) void gelesen(anfragen)
     }
   }, [])
 
@@ -83,15 +87,32 @@ export function Freunde(props: { onZurueck: () => void }) {
 
   const aktion = async (p: Promise<{ ok: boolean; fehler?: string }>) => {
     const r = await p
-    if (!r.ok && r.fehler) setFehler(r.fehler)
     await laden()
+    if (!r.ok && r.fehler) setFehler(r.fehler)
   }
+
+  /** null = alle. Verschwindet sofort aus der Liste und steht dann nur noch im Verlauf. */
+  const abhaken = (ids: string[] | null) => {
+    setPost((alt) => alt.map((m) => (!ids || ids.includes(m.id) ? { ...m, gelesen: true } : m)))
+    void aktion(gelesen(ids))
+  }
+
+  if (verlauf)
+    return (
+      <MitteilungsVerlauf
+        post={post}
+        fehler={fehler}
+        onRezept={setRezept}
+        onLoeschen={(id) => aktion(mitteilungLoeschen(id))}
+        onZurueck={() => setVerlauf(false)}
+      />
+    )
 
   const freunde = liste.filter((f) => f.status === 'freund')
   const eingehend = liste.filter((f) => f.status === 'eingehend')
   const ausgehend = liste.filter((f) => f.status === 'ausgehend')
   // Anfragen stehen unten bei „Freundschaftsanfragen“, solange sie offen sind
-  const hinweise = post.filter((m) => m.art !== 'anfrage')
+  const neue = post.filter((m) => m.art !== 'anfrage' && !m.gelesen)
 
   return (
     <Blatt titel="Freunde & Mitteilungen" onZurueck={props.onZurueck}>
@@ -102,21 +123,35 @@ export function Freunde(props: { onZurueck: () => void }) {
 
       {profil?.benutzername && (
         <>
-          {hinweise.length > 0 && (
-            <>
-              <h3>Mitteilungen</h3>
-              <div className="karte liste-karte">
-                {hinweise.slice(0, 30).map((m) => (
-                  <MitteilungZeile
-                    key={m.id}
-                    m={m}
-                    onRezept={(code) => setRezept(code)}
-                    onWeg={() => aktion(mitteilungLoeschen(m.id))}
-                  />
-                ))}
-              </div>
-            </>
-          )}
+          <div className="titel-zeile">
+            <h3>Neue Mitteilungen</h3>
+            <button className="text-knopf" onClick={() => setVerlauf(true)}>
+              Verlauf
+            </button>
+          </div>
+          <div className="karte liste-karte">
+            {neue.length === 0 && <p className="hinweis">Nichts Neues. Ältere Mitteilungen findest du im Verlauf.</p>}
+            {neue.map((m) => (
+              <MitteilungZeile key={m.id} m={m} onRezept={setRezept}>
+                <button
+                  className="mini auge"
+                  aria-label="Als gelesen markieren"
+                  title="Als gelesen markieren"
+                  onClick={() => abhaken([m.id])}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </MitteilungZeile>
+            ))}
+            {neue.length > 1 && (
+              <button className="text-knopf mittig" onClick={() => abhaken(null)}>
+                Alle als gelesen markieren
+              </button>
+            )}
+          </div>
 
           {eingehend.length > 0 && (
             <>
@@ -196,7 +231,41 @@ export function Freunde(props: { onZurueck: () => void }) {
   )
 }
 
-function MitteilungZeile(props: { m: Mitteilung; onRezept: (code: string) => void; onWeg: () => void }) {
+/** Alle Mitteilungen, neueste zuerst; noch nicht abgehakte mit rotem Punkt */
+function MitteilungsVerlauf(props: {
+  post: Mitteilung[]
+  fehler: string
+  onRezept: (code: string) => void
+  onLoeschen: (id: string) => void
+  onZurueck: () => void
+}) {
+  return (
+    <Blatt titel="Verlauf der Mitteilungen" onZurueck={props.onZurueck}>
+      {props.fehler && <p className="fehler">{props.fehler}</p>}
+      {props.post.length === 0 ? (
+        <p className="hinweis mitte">Noch keine Mitteilungen.</p>
+      ) : (
+        <>
+          <div className="karte liste-karte">
+            {props.post.map((m) => (
+              <MitteilungZeile key={m.id} m={m} onRezept={props.onRezept}>
+                <button className="mini" aria-label="Mitteilung löschen" onClick={() => props.onLoeschen(m.id)}>
+                  ✕
+                </button>
+              </MitteilungZeile>
+            ))}
+          </div>
+          <p className="hinweis">
+            Hier stehen deine letzten 200 Mitteilungen. Gelesene werden nach etwa sechs Monaten automatisch gelöscht.
+          </p>
+        </>
+      )}
+    </Blatt>
+  )
+}
+
+/** children: Knopf am Ende der Zeile (abhaken oder löschen) */
+function MitteilungZeile(props: { m: Mitteilung; onRezept: (code: string) => void; children: ReactNode }) {
   const { m } = props
   const wer = name(m.von_name)
   let text: string
@@ -212,7 +281,7 @@ function MitteilungZeile(props: { m: Mitteilung; onRezept: (code: string) => voi
         )
       break
     case 'anfrage':
-      text = `${wer} möchte mit dir befreundet sein`
+      text = `${wer} hat dir eine Freundschaftsanfrage geschickt`
       break
     case 'angenommen':
       text = `${wer} hat deine Freundschaftsanfrage angenommen`
@@ -232,9 +301,7 @@ function MitteilungZeile(props: { m: Mitteilung; onRezept: (code: string) => voi
         <small>{wann(m.erstellt)}</small>
       </span>
       {knopf}
-      <button className="mini" aria-label="Mitteilung löschen" onClick={props.onWeg}>
-        ✕
-      </button>
+      {props.children}
     </div>
   )
 }

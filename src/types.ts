@@ -1,6 +1,7 @@
 import type { Profil, Radtyp, SportArt } from './energie'
 import type { GesundheitsProfil, NId } from './naehrstoffe'
 import type { EigenesZiel } from './ziel'
+import type { ZielAbschnitt } from './zielzeit'
 
 /** id einer Mahlzeit: eine der Vorgaben unten oder eine selbst angelegte */
 export type Mahlzeit = string
@@ -38,6 +39,9 @@ export interface Zutat {
   kh100?: number
   /** Lebensmittel, aus dem die Zutat stammt (für Mikronährstoffe; fehlt bei älteren Rezepten) */
   lmId?: string
+  /** So wurde die Menge eingegeben, z. B. 2 × „Scheibe" (fehlt bei älteren Rezepten) */
+  einheit?: string
+  anzahl?: number
 }
 
 /**
@@ -114,6 +118,7 @@ export interface Gruppe {
 }
 
 export interface Einstellungen {
+  /** Tagesziel von heute; für einen bestimmten Tag gilt zielAm() aus zielzeit.ts */
   ziel: number
   /** Angaben aus dem Bedarfsrechner (fehlt in älteren Daten) */
   profil?: Profil
@@ -167,6 +172,8 @@ export interface Daten {
   eintraege: Eintrag[]
   /** Gewicht in kg je Tag (JJJJ-MM-TT) */
   gewichte: Record<string, number>
+  /** Schritte je Tag (JJJJ-MM-TT), kommen über den Server vom Handy (fehlt in älteren Daten) */
+  schritte: Record<string, number>
   einstellungen: Einstellungen
   /** Sport-Einträge (fehlt in Sicherungen vor Dezember 2026) */
   sport: SportEintrag[]
@@ -176,4 +183,6 @@ export interface Daten {
   sportFavoriten: SportFavorit[]
   /** Eigene und geänderte Mahlzeiten; leer = nur die Vorgaben (fehlt in älteren Sicherungen) */
   mahlzeiten: MahlzeitDef[]
+  /** Tagesziel nach Zeitabschnitten; leer = einstellungen.ziel gilt für alle Tage (fehlt in älteren Daten) */
+  zielAbschnitte: ZielAbschnitt[]
 }

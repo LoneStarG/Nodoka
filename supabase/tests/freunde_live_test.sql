@@ -4,7 +4,7 @@
 -- Legt drei Test-Konten an, spielt alles durch und macht am Ende ALLES
 -- rückgängig (der Block endet absichtlich mit einer Fehlermeldung, dadurch
 -- bleibt nichts in der Datenbank). Das Ergebnis steht in der Fehlermeldung:
---   "TEST OK: 47 von 47 Prüfungen bestanden"  → alles gut
+--   "TEST OK: 49 von 49 Prüfungen bestanden"  → alles gut
 --   "TEST FEHLER: …"                            → Liste der fehlgeschlagenen Prüfungen
 do $test$
 declare
@@ -28,11 +28,16 @@ begin
     (b, 'gewichte', to_char(current_date - 1, 'YYYY-MM-DD'), '80.1', 1),
     (b, 'eintraege', 'test1', jsonb_build_object('id', 'test1', 'datum', to_char(current_date, 'YYYY-MM-DD'), 'name', 'Müsli', 'menge', '60 g',
       'mahlzeit', 'm1', 'kcal', 230, 'e', 8, 'f', 4, 'kh', 40), 1),
+    (b, 'schritte', to_char(current_date, 'YYYY-MM-DD'), '8123', 1),
     (b, 'mahlzeiten', 'm1', '{"id":"m1","name":"Vor dem Training","pos":1.5,"weg":"2026-12-01"}', 1),
     (b, 'mahlzeiten', 'm2', '{"id":"m2","name":"Geheime Mahlzeit","pos":2.5}', 1),
     (b, 'sport', 's1', jsonb_build_object('id', 's1', 'datum', to_char(current_date, 'YYYY-MM-DD'), 'name', 'Laufen',
       'details', '6 km in 35 min', 'minuten', 35, 'km', 6, 'kcal', 400, 'kg', 80.1), 1),
     (b, 'einstellungen', '_', '{"ziel":1800,"profil":{"geschlecht":"w","geburtsjahr":1990,"groesse":170,"gewicht":80.1,"plan":-500,"zielgewicht":70}}', 1),
+    (b, 'zielAbschnitte', '1970-01-01', '{"id":"1970-01-01","ab":"1970-01-01","ziel":1500,"plan":-900}', 1),
+    (b, 'zielAbschnitte', to_char(current_date - 100, 'YYYY-MM-DD'), '{"ziel":1600,"plan":-700}', 1),
+    (b, 'zielAbschnitte', to_char(current_date - 5, 'YYYY-MM-DD'), '{"ziel":1800,"plan":-500}', 1),
+    (b, 'zielAbschnitte', to_char(current_date + 20, 'YYYY-MM-DD'), '{"ziel":2345,"plan":0}', 1),
     (b, 'lebensmittel', 'l1', '{"id":"l1","name":"Privates Produkt","quelle":"eigen"}', 1),
     (b, 'lebensmittel', 'r1', '{"id":"r1","name":"Chili","quelle":"rezept","einheiten":[{"name":"Portion","gramm":300}],"rezept":{"portionen":2,"zutaten":[{"name":"Bohnen","gramm":600,"kcal100":90,"lmId":"privat-1"}]}}', 1),
     (b, 'gruppen', 'g1', '{"id":"g1","name":"Mein Frühstück","teile":[{"name":"Brot","kcal":100,"menge":"1","lmId":"privat-1"},{"name":"Apfel","kcal":50,"menge":"1","lmId":"bls:F110100"}]}', 1),
@@ -102,16 +107,20 @@ begin
   else fehl := fehl || ('Voll-Freigabe falsch: ' || j::text); end if;
 
   -- alte App-Version: „Tagebuch“ bringt den Sport mit, sonst nichts Neues
-  if j ? 'sport' and j ->> 'ziel' = '1800' and not j ?| array['koerper', 'ziele', 'kalorien', 'naehrwerte', 'rezepte', 'favoriten', 'gesundheit']
+  if j ? 'sport' and j ->> 'ziel' = '1800' and not j ?| array['koerper', 'ziele', 'kalorien', 'naehrwerte', 'rezepte', 'favoriten', 'schritte', 'gesundheit']
      and not (j #> '{tagebuch,0}') ? 'e' then ok := ok + 1;
   else fehl := fehl || ('Alte Schalter geben Neues frei: ' || coalesce(j::text, 'null')); end if;
+  -- Tagesziel je Zeitabschnitt: ab Beginn des Zeitraums, nichts Geplantes, kein Tempo
+  if jsonb_array_length(j -> 'ziel_verlauf') = 2 and j #>> '{ziel_verlauf,0,1}' = '1600' and j #>> '{ziel_verlauf,1,1}' = '1800'
+     and j::text not like '%2345%' and j::text not like '%700%' then ok := ok + 1;
+  else fehl := fehl || ('Ziel je Zeitabschnitt falsch: ' || coalesce(j::text, 'null')); end if;
   if jsonb_array_length(j -> 'mahlzeiten') = 1 and j #>> '{mahlzeiten,0,name}' = 'Vor dem Training' then ok := ok + 1;
   else fehl := fehl || ('Mahlzeiten-Namen falsch: ' || coalesce(j::text, 'null')); end if;
 
   -- jeder Schalter einzeln: genau der eigene Teil wird sichtbar, kein anderer
   perform set_config('request.jwt.claims', jsonb_build_object('sub', b, 'role', 'authenticated')::text, true);
   perform public.freigaben_schalten(a, array['gewicht', 'verlauf', 'tagebuch', 'sport'], false);
-  foreach x in array array['gewicht', 'verlauf', 'koerper', 'ziele', 'kalorien', 'naehrwerte', 'tagebuch', 'rezepte', 'favoriten', 'sport', 'gesundheit'] loop
+  foreach x in array array['gewicht', 'verlauf', 'koerper', 'ziele', 'kalorien', 'naehrwerte', 'tagebuch', 'rezepte', 'favoriten', 'sport', 'schritte', 'gesundheit'] loop
     perform set_config('request.jwt.claims', jsonb_build_object('sub', b, 'role', 'authenticated')::text, true);
     perform public.freigaben_schalten(a, array[x], true);
     if x = 'gesundheit' then perform public.bericht_setzen('{"werte":[{"id":"FE"}]}'); end if;
@@ -119,7 +128,7 @@ begin
     j := public.freund_daten(b);
     if j ? x and (select count(*) from jsonb_object_keys(j) k where k <> x
          and not (k = 'verlauf_relativ' and x = 'verlauf')
-         and not (k = 'ziel' and x in ('ziele', 'kalorien', 'tagebuch'))
+         and not (k in ('ziel', 'ziel_verlauf') and x in ('ziele', 'kalorien', 'tagebuch'))
          and not (k = 'mahlzeiten' and x = 'tagebuch')
          and not (k = 'sport_favoriten' and x = 'favoriten')) = 0
        and j::text not like '%80.1%' = (x <> 'gewicht') and j::text not like '%privat-1%' and j::text not like '%Privates%'

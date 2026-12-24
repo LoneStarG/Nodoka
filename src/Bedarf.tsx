@@ -8,7 +8,7 @@ import { fmt } from './util'
 import { ZIEL_QUELLEN } from './ziel'
 
 /** Bedarfsrechner: Grundumsatz × Bewegungsfaktor aus dem echten Tagesablauf (alles auf einer Seite) */
-export function Bedarf(props: { onZiel: (kcal: number) => void }) {
+export function Bedarf(props: { onZiel: (kcal: number, plan: number) => void }) {
   const gp = useDaten().einstellungen.gesundheit
   const entwurf = useProfilEntwurf()
   const { p, b } = entwurf
@@ -31,8 +31,9 @@ export function Bedarf(props: { onZiel: (kcal: number) => void }) {
 
   const uebernehmen = () => {
     if (!b) return
+    // Erst das Ziel: Die Abschnitte merken sich dabei den bisherigen Plan für frühere Tage
+    props.onZiel(b.ziel, p.plan)
     e.speichern()
-    props.onZiel(b.ziel)
     setGespeichert(true)
   }
 
@@ -88,7 +89,7 @@ export function Bedarf(props: { onZiel: (kcal: number) => void }) {
               Als Ziel übernehmen
             </button>
           </div>
-          {gespeichert && <p className="hinweis">Angaben gespeichert.</p>}
+          {gespeichert && <p className="hinweis">Angaben gespeichert. Das neue Ziel gilt ab heute, frühere Tage bleiben, wie sie waren.</p>}
         </>
       ) : (
         <p className="hinweis">Bitte Geburtsjahr, Größe und Gewicht eingeben.</p>

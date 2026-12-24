@@ -5,10 +5,10 @@ import { HERKUNFT_TEXT, werteFuer, type Herkunft, type Hinweis, type LmWerte } f
 import { NAEHRSTOFFE, referenz, type NId, type Person, type Referenz, type Status } from './naehrstoffe'
 import type { Daten, Eintrag, Lebensmittel } from './types'
 import { tagVerschieben } from './util'
+import { zielAm } from './zielzeit'
 
 /** Ein Tag zählt erst, wenn mindestens so viel vom Tagesziel eingetragen ist (eigene Heuristik) */
 export const TAG_MIN_ANTEIL = 0.6
-
 
 export interface Quelle {
   name: string
@@ -95,20 +95,14 @@ function lmVon(e: Eintrag, eigene: Map<string, Lebensmittel>): Lebensmittel | un
   return undefined
 }
 
-/** Tagesziel ohne Sport (für die 60-%-Regel) */
-function tagesziel(d: Daten): number {
-  return d.einstellungen.ziel > 0 ? d.einstellungen.ziel : 2000
-}
-
 /** Welche Tage im Zeitraum (bis einschließlich heute) zählen? */
 export function gezaehlteTage(d: Daten, bis: string, zeitraum: number): string[] {
   const kcal = new Map<string, number>()
   for (const e of d.eintraege) kcal.set(e.datum, (kcal.get(e.datum) ?? 0) + e.kcal)
-  const min = tagesziel(d) * TAG_MIN_ANTEIL
   const tage: string[] = []
   for (let i = 0; i < zeitraum; i++) {
     const t = tagVerschieben(bis, -i)
-    if ((kcal.get(t) ?? 0) >= min) tage.push(t)
+    if ((kcal.get(t) ?? 0) >= zielAm(d, t) * TAG_MIN_ANTEIL) tage.push(t)
   }
   return tage
 }
@@ -123,6 +117,7 @@ interface Posten {
 function status(id: NId, mitte: number, hi: number, ref: Referenz | null, art: string, erfasst: number): Status {
   if (art === 'info' || !ref) return 'info'
   if (erfasst < 0.5) return 'wenig'
+  // Schwellen: eigene Festlegung (wissen/ziele.json)
   const q = mitte / ref.wert
   if (art === 'grenze') return q <= 1 ? 'rahmen' : q <= 1.3 ? 'blick' : 'viel'
   if (q >= 0.9) return 'gut'
@@ -200,8 +195,9 @@ export function bericht(d: Daten, p: Person | null, bis: string): Bericht {
     // dazu 10 % für Portionsgrößen und systematische Abweichungen (eigene Annahme)
     const dLo = Math.sqrt(varLo) / n + 0.1 * bekannt
     const dHi = Math.sqrt(varHi) / n + 0.1 * bekannt
-    // Jodsalz im Haushalt fehlt in den Einträgen: ca. 20 µg Jod pro g, bei 1,5–3 g Salz am Tag
-    const jod = def.id === 'ID' ? (p?.gp.jodsalz === 'ja' ? [30, 60] : p?.gp.jodsalz === 'nein' ? [0, 0] : [0, 60]) : [0, 0]
+    // Jodsalz im Haushalt fehlt in den Einträgen: ca. 20 µg Jod pro g, im Median etwa 1 g
+    // Salz am Tag (BfR). Die Obergrenze von 3 g ist eine eigene Annahme.
+    const jod = def.id === 'ID' ? (p?.gp.jodsalz === 'ja' ? [20, 60] : p?.gp.jodsalz === 'nein' ? [0, 0] : [0, 60]) : [0, 0]
     const mitte = bekannt + hoch + jod[0]
     const lo = Math.max(0, bekannt - dLo)
     const hi = bekannt + dHi + hoch * 1.5 + offenHi / n + jod[1]

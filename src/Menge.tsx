@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Blatt } from './Blatt'
 import { LmEditor } from './LmEditor'
 import { MahlzeitWahl } from './MahlzeitenAnpassen'
+import { haushaltsmasse } from './masse'
 import { eintragLoeschen, eintragSpeichern, holeDaten, lmSpeichern } from './store'
 import type { Einheit, Eintrag, GruppenTeil, Lebensmittel, Mahlzeit, Zutat } from './types'
 import { fmt, neueId, zahl } from './util'
@@ -15,6 +16,8 @@ interface Props {
   bearbeite?: Eintrag
   /** Teil einer Favoriten-Gruppe, dessen Menge geändert wird */
   bearbeiteTeil?: GruppenTeil
+  /** Zutat eines Rezepts, deren Menge geändert wird */
+  bearbeiteZutat?: Zutat
   onFertig: () => void
   onZurueck: () => void
   onZutat?: (z: Zutat) => void
@@ -25,12 +28,13 @@ interface Props {
 export function mengeText(anzahl: number, einheit: string, gramm: number | undefined, basis: 'g' | 'ml' | undefined) {
   if (gramm === undefined) return `${fmt(anzahl, 2)} × ${einheit}`
   if (einheit === basis) return `${fmt(anzahl, 0)} ${basis}`
-  return `${fmt(anzahl, 2)} × ${einheit} (${fmt(gramm, 0)} ${basis ?? 'g'})`
+  return `${fmt(anzahl, 2)} × ${einheit} (${fmt(gramm, gramm < 10 ? 1 : 0)} ${basis ?? 'g'})`
 }
 
-function optionenVon(lm: Lebensmittel): Einheit[] {
+/** Wählbare Einheiten: eigene, dann Haushaltsmaße (EL, TL …), dann g/ml */
+export function optionenVon(lm: Lebensmittel): Einheit[] {
   if (lm.nurPortion) return lm.einheiten.length ? lm.einheiten : [{ name: 'Portion', gramm: 100 }]
-  return [...lm.einheiten, { name: lm.basis, gramm: 1 }]
+  return [...lm.einheiten, ...haushaltsmasse(lm).einheiten, { name: lm.basis, gramm: 1 }]
 }
 
 function startMenge(lm: Lebensmittel, bearbeite?: { einheit?: string; anzahl?: number }): { einheit: string; anzahl: number } {
@@ -45,6 +49,15 @@ function startMenge(lm: Lebensmittel, bearbeite?: { einheit?: string; anzahl?: n
   return erste ? { einheit: erste.name, anzahl: 1 } : { einheit: lm.basis, anzahl: 100 }
 }
 
+/** Bisherige Menge einer Zutat; passt die Einheit nicht mehr (oder fehlt sie bei älteren Rezepten), in Gramm */
+function zutatMenge(lm: Lebensmittel, z: Zutat): { einheit: string; anzahl: number } {
+  const opt = optionenVon(lm)
+  const u = opt.find((o) => o.name === z.einheit)
+  if (u && z.anzahl && Math.abs(z.anzahl * u.gramm - z.gramm) < 0.01) return { einheit: u.name, anzahl: z.anzahl }
+  if (lm.nurPortion) return { einheit: opt[0].name, anzahl: z.gramm / opt[0].gramm }
+  return { einheit: lm.basis, anzahl: z.gramm }
+}
+
 function runde1(n: number): number {
   return Math.round(n * 10) / 10
 }
@@ -52,7 +65,9 @@ function runde1(n: number): number {
 /** Menge wählen (Gramm, Portion oder eigene Einheit) und eintragen */
 export function Menge(props: Props) {
   const [lm, setLm] = useState(props.lm)
-  const start = startMenge(props.lm, props.bearbeite ?? props.bearbeiteTeil)
+  const start = props.bearbeiteZutat
+    ? zutatMenge(props.lm, props.bearbeiteZutat)
+    : startMenge(props.lm, props.bearbeite ?? props.bearbeiteTeil)
   const [einheit, setEinheit] = useState(start.einheit)
   const [anzahlText, setAnzahlText] = useState(fmt(start.anzahl, 2))
   const [mz, setMz] = useState<Mahlzeit>(props.bearbeite?.mahlzeit ?? props.mahlzeit)
@@ -60,14 +75,19 @@ export function Menge(props: Props) {
   const [neuName, setNeuName] = useState('')
   const [neuGramm, setNeuGramm] = useState('')
   const [editor, setEditor] = useState(false)
+  const [masseOffen, setMasseOffen] = useState(false)
 
   const optionen = optionenVon(lm)
+  const masse = haushaltsmasse(lm)
+  const istMass = (name: string) => masse.einheiten.some((m) => m.name === name)
   const gewaehlt = optionen.find((o) => o.name === einheit) ?? optionen[0]
   const istBasis = !lm.nurPortion && gewaehlt.name === lm.basis
   const anzahl = zahl(anzahlText)
   const gueltig = anzahl > 0
   const gramm = gueltig ? anzahl * gewaehlt.gramm : 0
   const kcal = (gramm * lm.kcal100) / 100
+  // Bei unbekannten Lebensmitteln erst auf Wunsch zeigen: „1 EL Banane" braucht kaum jemand
+  const zeigeMasse = masse.sicher || masseOffen || istMass(gewaehlt.name)
   const existiert = holeDaten().lebensmittel.some((x) => x.id === lm.id)
 
   const waehle = (o: Einheit) => {
@@ -107,7 +127,9 @@ export function Menge(props: Props) {
         e100: lm.e100,
         f100: lm.f100,
         kh100: lm.kh100,
-        lmId: lm.id,
+        lmId: lm.id || undefined,
+        einheit: gewaehlt.name,
+        anzahl,
       })
       return
     }
@@ -164,7 +186,7 @@ export function Menge(props: Props) {
 
   return (
     <Blatt
-      titel={props.bearbeite ? 'Eintrag ändern' : props.modus === 'zutat' ? 'Zutat' : props.modus === 'teil' ? 'Zur Gruppe' : 'Menge'}
+      titel={props.bearbeite ? 'Eintrag ändern' : props.bearbeiteZutat ? 'Zutat ändern' : props.modus === 'zutat' ? 'Zutat' : props.modus === 'teil' ? 'Zur Gruppe' : 'Menge'}
       onZurueck={props.onZurueck}
       aktion={
         <button className="text-knopf" onClick={() => setEditor(true)}>
@@ -189,12 +211,17 @@ export function Menge(props: Props) {
 
       <h3>Einheit</h3>
       <div className="chips">
-        {optionen.map((o) => (
+        {optionen.filter((o) => zeigeMasse || !istMass(o.name)).map((o) => (
           <button key={o.name} className={o.name === gewaehlt.name ? 'chip an' : 'chip'} onClick={() => waehle(o)}>
             {o.name}
             {!lm.nurPortion && o.name !== lm.basis && <small> {fmt(o.gramm)} {lm.basis}</small>}
           </button>
         ))}
+        {!zeigeMasse && (
+          <button className="chip neu" onClick={() => setMasseOffen(true)}>
+            EL, TL …
+          </button>
+        )}
         {!lm.nurPortion && (
           <button className="chip neu" onClick={() => setNeu(!neu)}>
             + eigene
@@ -217,6 +244,14 @@ export function Menge(props: Props) {
         </div>
       )}
 
+      {istMass(gewaehlt.name) && (
+        <p className="hinweis">
+          {masse.sicher ? 'Durchschnittswert' : 'Grob geschätzt'}
+          {gewaehlt.name === 'EL' || gewaehlt.name === 'TL' ? ', Löffel gestrichen voll' : gewaehlt.name === 'Tasse' ? ', Tasse mit 200 ml' : ''}
+          . Passt das Gewicht nicht, leg unter „+ eigene" „{gewaehlt.name}" mit deinem Wert an.
+        </p>
+      )}
+
       <h3>Anzahl</h3>
       <div className="zaehler">
         <button onClick={() => schritt(-1)} aria-label="weniger">
@@ -235,7 +270,7 @@ export function Menge(props: Props) {
       </div>
       {!istBasis && !lm.nurPortion && gueltig && (
         <p className="hinweis mitte">
-          = {fmt(gramm, 0)} {lm.basis}
+          = {fmt(gramm, gramm < 10 ? 1 : 0)} {lm.basis}
         </p>
       )}
 
@@ -245,7 +280,9 @@ export function Menge(props: Props) {
         {props.bearbeite
           ? 'Speichern'
           : props.modus === 'zutat'
-            ? 'Zutat hinzufügen'
+            ? props.bearbeiteZutat
+              ? 'Übernehmen'
+              : 'Zutat hinzufügen'
             : props.modus === 'teil'
               ? props.bearbeiteTeil
                 ? 'Übernehmen'

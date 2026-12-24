@@ -5,6 +5,7 @@ import type { GesundheitsProfil } from './naehrstoffe'
 import { profilSetzen, useDaten } from './store'
 import { fmt, heute, zahl } from './util'
 import { MUSKELN, SPORT_TAGE } from './ziel'
+import { zielwerteAm } from './zielzeit'
 
 const ARBEITSTAG: Tagesablauf = { schlaf: 7.5, sitzen: 8, stehen: 2, gehen: 1, schwer: 0 }
 const FREITAG: Tagesablauf = { schlaf: 8.5, sitzen: 1, stehen: 3, gehen: 2, schwer: 0 }
@@ -23,7 +24,7 @@ export const FREI_VORLAGEN: typeof ARBEIT_VORLAGEN = [
 ]
 
 /** Gespeichertes Profil mit Standardwerten auffüllen (auch bei kaputten Sicherungen) */
-function vollstaendig(p: Partial<Profil> | undefined, gp: GesundheitsProfil | undefined): Profil {
+export function vollstaendig(p: Partial<Profil> | undefined, gp: GesundheitsProfil | undefined): Profil {
   const tag = (t: Partial<Tagesablauf> | undefined, s: Tagesablauf): Tagesablauf => {
     const n = (k: keyof Tagesablauf) => (Number.isFinite(t?.[k]) && (t?.[k] as number) >= 0 ? (t?.[k] as number) : s[k])
     return { schlaf: n('schlaf'), sitzen: n('sitzen'), stehen: n('stehen'), gehen: n('gehen'), schwer: n('schwer') }
@@ -60,7 +61,10 @@ export function useProfilEntwurf() {
   const daten = useDaten()
   const gespeichert = daten.einstellungen.profil
   const gp = daten.einstellungen.gesundheit
-  const [p, setP] = useState<Profil>(() => vollstaendig(gespeichert, gp))
+  const [p, setP] = useState<Profil>(() => {
+    const voll = vollstaendig(gespeichert, gp)
+    return gespeichert ? { ...voll, plan: zielwerteAm(daten, heute()).plan ?? voll.plan } : voll
+  })
   const [text, setText] = useState<ProfilText>(() => ({
     jahr: p.geburtsjahr ? String(p.geburtsjahr) : '',
     groesse: txt(p.groesse),
@@ -101,7 +105,10 @@ export function useProfilEntwurf() {
     zuViel: ruheStunden(p.arbeitstag) < 0 || ruheStunden(p.freitag) < 0,
     aendern,
     eingeben,
-    speichern: () => profilSetzen({ ...p, gewicht: kg }),
+    /** plan: Abnehmen/Zunehmen in kcal pro Tag; wer sein bisheriges Ziel behält, behält auch den Plan */
+    speichern: (plan = p.plan) => profilSetzen({ ...p, plan, gewicht: kg }),
+    /** Zuletzt übernommener Plan */
+    planBisher: gespeichert?.plan ?? 0,
   }
 }
 
