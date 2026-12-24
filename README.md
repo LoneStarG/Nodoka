@@ -10,6 +10,7 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Strichcode scannen (Daten von [Open Food Facts](https://world.openfoodfacts.org), Lizenz ODbL) oder Code eintippen
 - Suche in den eigenen Lebensmitteln, rund 241.000 Markenprodukten aus Deutschland und Österreich (Open Food Facts, auch offline), einer eingebauten Liste (rund 230 Gerichte, Getränke und Grundnahrungsmittel mit Durchschnittswerten) und online
 - Eigene Einheiten je Lebensmittel, z. B. „Scheibe" = 12 g
+- Haushaltsmaße (EL, TL, Tasse, Prise, Handvoll) mit dem passenden Gewicht je Lebensmittel, im Tagebuch, in Rezepten und in Favoriten-Gruppen (`src/masse.ts`; eine eigene Einheit mit gleichem Namen geht vor)
 - Schnelleintrag (nur Name und kcal)
 - Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet; die Menge einer Zutat lässt sich durch Antippen ändern
 - Gewicht pro Tag eintragen; Reiter „Verlauf" mit Gewichts- und kcal-Diagramm samt Statistiken über 7, 30 oder 90 Tage
