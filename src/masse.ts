@@ -1,6 +1,6 @@
 // Haushaltsmaße (EL, TL, Tasse …) mit dem Gewicht, das zum Lebensmittel passt.
-// Gestrichene Löffel, Tasse = 200 ml. Durchschnittswerte aus üblichen Küchenmaß-Tabellen,
-// gerundet. Sie werden nur berechnet und nicht am Lebensmittel gespeichert; eine eigene
+// Gestrichene Löffel (EL 15 ml, TL 5 ml), Tasse = 200 ml. Quellen und Sicherheit je Regel:
+// wissen/masse.json. Sie werden nur berechnet und nicht am Lebensmittel gespeichert; eine eigene
 // Einheit mit gleichem Namen geht vor.
 import { kategorieZuBls } from './mikro'
 import type { Einheit, Lebensmittel } from './types'
@@ -28,54 +28,57 @@ interface Regel {
 const FLUESSIG = { EL: 15, TL: 5, Tasse: 200 }
 
 /** Die erste passende Regel gilt */
-const REGELN: Regel[] = [
+export const REGELN: Regel[] = [
   // Aufstriche vor „Butter" und „Creme"
-  { wort: /^(erdnussbutter|nutella|tahini?|nougatcreme|(erdnuss|haselnuss|cashew|cashewnuss|mandel|nuss|sesam)mus)$/, kcal: [450, 720], masse: { EL: 20, TL: 10 } },
-  { wort: /^(creme|crème|butter|mus)$/, ganz: /nougat|nuss|peanut|mandel|cashew/, kcal: [450, 720], masse: { EL: 20, TL: 10 } },
-  { wort: /(marmelade|konfitüre|fruchtaufstrich|gelee|pflaumenmus)$/, kcal: [120, 300], masse: { EL: 20, TL: 10 } },
-  { wort: /(honig|sirup|dicksaft)$/, kcal: [230, 420], masse: { EL: 20, TL: 8, Tasse: 280 }, ml: FLUESSIG },
+  { wort: /^(erdnussbutter|nutella|tahini?|nougatcreme|(erdnuss|haselnuss|cashew|cashewnuss|mandel|nuss|sesam)mus)$/, kcal: [450, 720], masse: { EL: 17, TL: 6 } },
+  { wort: /^(creme|crème|butter|mus)$/, ganz: /nougat|nuss|peanut|mandel|cashew/, kcal: [450, 720], masse: { EL: 17, TL: 6 } },
+  { wort: /(marmelade|konfitüre|fruchtaufstrich|gelee|pflaumenmus)$/, kcal: [120, 300], masse: { EL: 20, TL: 7 } },
+  { wort: /(honig|sirup|dicksaft)$/, kcal: [230, 420], masse: { EL: 20, TL: 7, Tasse: 280 }, ml: FLUESSIG },
   // Fette
-  { wort: /(öl|schmalz)$/, kcal: [780, 930], masse: { EL: 10, TL: 4, Tasse: 180 }, ml: { EL: 11, TL: 4, Tasse: 200 } },
+  { wort: /(öl|schmalz)$/, kcal: [780, 930], masse: { EL: 14, TL: 4.5, Tasse: 180 }, ml: FLUESSIG },
   { wort: /^(.*margarine|butter|.*rahmbutter|butterschmalz|ghee|kräuterbutter)$/, kcal: [340, 780], masse: { EL: 15, TL: 5, Tasse: 190 } },
   // Backen
-  { wort: /^(backpulver|natron)$/, kcal: [0, 250], masse: { EL: 10, TL: 3, Prise: 0.5 } },
-  { wort: /^(puderzucker|staubzucker)$/, kcal: [370, 410], masse: { EL: 10, TL: 3, Tasse: 120 } },
+  { wort: /^(backpulver|natron)$/, kcal: [0, 250], masse: { EL: 12, TL: 4, Prise: 0.5 } },
+  { wort: /^(puderzucker|staubzucker)$/, kcal: [370, 410], masse: { EL: 8, TL: 2.5, Tasse: 100 } },
   { wort: /^(erythrit|xylit|xucker)$/, kcal: [0, 410], masse: { EL: 15, TL: 5, Tasse: 170 } },
-  { wort: /zucker$/, kcal: [300, 410], masse: { EL: 15, TL: 5, Tasse: 170, Prise: 0.5 } },
-  { wort: /(stärke|speisestärke)$/, kcal: [320, 390], masse: { EL: 10, TL: 3, Tasse: 120 } },
-  { wort: /(mehl|semmelbrösel|kleie)$/, kcal: [150, 480], masse: { EL: 10, TL: 3, Tasse: 110 } },
-  { wort: /^(kakao|kakaopulver|backkakao|trinkschokoladenpulver)$/, kcal: [230, 450], masse: { EL: 8, TL: 3, Tasse: 100 } },
-  { wort: /^(.*(protein|eiweiß|eiweiss|molken|milch)pulver|whey)$/, kcal: [300, 520], masse: { EL: 10, TL: 3 } },
+  { wort: /zucker$/, kcal: [300, 410], masse: { EL: 13, TL: 4, Tasse: 170, Prise: 0.5 } },
+  { wort: /(stärke|speisestärke)$/, kcal: [320, 390], masse: { EL: 8, TL: 3, Tasse: 110 } },
+  { wort: /(mehl|semmelbrösel|kleie)$/, kcal: [150, 480], masse: { EL: 8, TL: 2.5, Tasse: 105 } },
+  { wort: /^(kakao|kakaopulver|backkakao|trinkschokoladenpulver)$/, kcal: [230, 450], masse: { EL: 5, TL: 2, Tasse: 70 } },
+  { wort: /^(.*(protein|eiweiß|eiweiss|molken|milch)pulver|whey)$/, kcal: [300, 520], masse: { EL: 7, TL: 2.5 } },
   { wort: /^(instantkaffee|instantkaffeepulver)$/, kcal: [0, 480], masse: { EL: 5, TL: 2 } },
   // Würzen
-  { wort: /^(salz|(meer|stein|speise|jod|kräuter|gewürz|koch)salz)$/, kcal: [0, 40], masse: { EL: 15, TL: 5, Prise: 0.5 } },
+  { wort: /^(salz|(meer|stein|speise|jod|kräuter|gewürz|koch)salz)$/, kcal: [0, 40], masse: { EL: 18, TL: 6, Prise: 0.5 } },
   { wort: /^(pfeffer|zimt|currypulver|kurkuma|kreuzkümmel|paprikapulver|muskat|oregano|thymian|basilikum)$/, allein: true, kcal: [0, 420], masse: { EL: 7, TL: 2, Prise: 0.5 } },
   { wort: /^(petersilie|schnittlauch|dill|koriander)$/, allein: true, kcal: [0, 330], masse: { EL: 4, TL: 1 } },
   { wort: /(ketchup|mayonnaise|mayo|remoulade|senf|pesto|tomatenmark|hummus|dressing|sojasauce|sojasoße|aioli|ajvar)$/, kcal: [30, 780], masse: { EL: 15, TL: 5 } },
   // Milchprodukte
-  { wort: /(quark|frischkäse|fraîche|fraiche|schmand|mascarpone|ricotta|hüttenkäse)$/, kcal: [40, 480], masse: { EL: 20, TL: 8, Tasse: 200 }, ml: FLUESSIG },
+  { wort: /(quark|frischkäse|fraîche|fraiche|schmand|mascarpone|ricotta|hüttenkäse)$/, kcal: [40, 480], masse: { EL: 15, TL: 5, Tasse: 200 }, ml: FLUESSIG },
   { wort: /(joghurt|jogurt|skyr|kefir)$/, kcal: [30, 180], masse: FLUESSIG },
-  { wort: /^(parmesan|reibekäse|grana|pecorino)$/, kcal: [330, 480], masse: { EL: 8, TL: 3, Tasse: 80 } },
+  { wort: /^(parmesan|reibekäse|grana|pecorino)$/, kcal: [330, 480], masse: { EL: 6, TL: 2, Tasse: 80 } },
   // Körner und Samen
-  { wort: /^(.*haferflocken|flocken|mehrkornflocken|(dinkel|hirse|schmelz)flocken)$/, kcal: [320, 420], masse: { EL: 10, TL: 3, Tasse: 80 } },
-  { wort: /(müsli|müslimischung|granola)$/, kcal: [300, 520], masse: { EL: 10, Tasse: 90 } },
+  { wort: /^(.*haferflocken|flocken|mehrkornflocken|(dinkel|hirse|schmelz)flocken)$/, kcal: [320, 420], masse: { EL: 6, TL: 2, Tasse: 80 } },
+  { wort: /(müsli|müslimischung|granola)$/, kcal: [300, 520], masse: { EL: 7, Tasse: 95 } },
   { wort: /^(leinsamen|chiasamen|chia|sesam|mohn|hanfsamen|flohsamen|flohsamenschalen)$/, allein: true, kcal: [170, 620], masse: { EL: 10, TL: 3 } },
   { wort: /^(sonnenblumenkerne?|kürbiskerne?|pinienkerne?)$/, kcal: [480, 680], masse: { EL: 10, TL: 3, Handvoll: 25 } },
-  { wort: /^(grieß|.*weizengrieß|couscous|bulgur|polenta|quinoa|hirse|amaranth)$/, kcal: [50, 220], masse: { EL: 15, Tasse: 150 } },
-  { wort: /^(grieß|.*weizengrieß|couscous|bulgur|polenta|quinoa|hirse|amaranth)$/, kcal: [300, 400], masse: { EL: 12, TL: 4, Tasse: 160 } },
+  { wort: /^(grieß|.*weizengrieß|polenta)$/, kcal: [50, 220], masse: { EL: 15, Tasse: 200 } },
+  { wort: /^(couscous|bulgur|quinoa|hirse|amaranth)$/, kcal: [50, 220], masse: { EL: 12, Tasse: 150 } },
+  { wort: /^(grieß|.*weizengrieß|couscous|bulgur|polenta|quinoa|hirse|amaranth)$/, kcal: [300, 400], masse: { EL: 10, TL: 3.5, Tasse: 135 } },
   { wort: /^(reis|(basmati|langkorn|jasmin|risotto|rundkorn|natur|wild|vollkorn)reis)$/, kcal: [80, 220], masse: { EL: 15, Tasse: 150 } },
-  { wort: /^(reis|(basmati|langkorn|jasmin|risotto|rundkorn|natur|wild|vollkorn)reis)$/, kcal: [300, 400], masse: { EL: 15, TL: 5, Tasse: 180 } },
+  { wort: /^(reis|(basmati|langkorn|jasmin|risotto|rundkorn|natur|wild|vollkorn)reis)$/, kcal: [300, 400], masse: { EL: 13, TL: 4, Tasse: 170 } },
   { wort: /^((berg|teller|beluga)?linsen?|(kicher)?erbsen?|(kidney|augen|garten|mung|soja)?bohnen?|(zucker|gemüse)?mais)$/, kcal: [30, 380], masse: { EL: 15, Tasse: 160 } },
   // Nüsse und Obst
-  { wort: /^(.*nuss|.*nüsse|.*nusskerne|mandeln?|pistazien?|nussmischung|studentenfutter)$/, ganz: /gemahlen|gehackt|gehobelt/, kcal: [480, 750], masse: { EL: 7, TL: 3, Tasse: 90 } },
+  { wort: /^(.*nuss|.*nüsse|.*nusskerne|mandeln?|pistazien?|nussmischung|studentenfutter)$/, ganz: /gemahlen|gehackt|gehobelt/, kcal: [480, 750], masse: { EL: 7, TL: 2.5, Tasse: 90 } },
   { wort: /^((erd|hasel|wal|para|pekan|cashew|macadamia|kokos)?(nuss|nüsse|nusskerne)|mandeln?|pistazien?|nussmischung|studentenfutter)$/, kcal: [430, 750], masse: { Handvoll: 25, EL: 10 } },
   { wort: /^kokosraspeln?$/, kcal: [550, 720], masse: { EL: 6, TL: 2, Tasse: 70 } },
   { wort: /^(rosinen?|sultaninen?|cranberries|cranberry)$/, kcal: [250, 380], masse: { EL: 10, Handvoll: 25 } },
-  { wort: /^(heidelbeeren?|blaubeeren?|himbeeren?|brombeeren?|johannisbeeren?|beerenmischung)$/, allein: true, kcal: [20, 90], masse: { Handvoll: 50, EL: 15, Tasse: 120 } },
+  { wort: /^(heidelbeeren?|blaubeeren?|himbeeren?|brombeeren?|johannisbeeren?|beerenmischung)$/, allein: true, kcal: [20, 90], masse: { Handvoll: 50, EL: 9, Tasse: 120 } },
   { wort: /^(apfelmus|apfelmark|.*kompott)$/, kcal: [30, 130], masse: FLUESSIG },
   // Flüssiges
   { wort: /(milch|sahne|cuisine|essig|wasser|saft|brühe|(hafer|soja|mandel|reis|kokos)drink)$/, kcal: [0, 380], masse: FLUESSIG },
 ]
+
+const REIS = /\b(basmati|langkorn|jasmin|risotto|rundkorn|natur|wild|vollkorn)?reis\b/g
 
 /** Fertiges Essen, dessen Name nur nach einer Zutat klingt */
 const GERICHT =
@@ -87,11 +90,12 @@ const BEIWORT =
 /** Grobe Schätzung, wenn das Lebensmittel nicht erkannt wird */
 const GROB: Regel['masse'] = { EL: 15, TL: 5, Tasse: 150 }
 
-function regelFuer(name: string, kcal: number): Regel | undefined {
+export function regelFuer(name: string, kcal: number): Regel | undefined {
   const ganz = name.toLowerCase()
   // „Kürbissuppe mit Kokosmilch" ist keine Kokosmilch: nur der Teil vor „mit", „in", Komma … zählt
   const kopf = ganz.split(/\s(?:mit|in|aus|von|für|auf|und|ohne|weniger)\s|[,(]/)[0]
-  if (GERICHT.test(kopf)) return undefined
+  // „Reis" endet auf „eis", ist aber keins
+  if (GERICHT.test(kopf.replace(REIS, ''))) return undefined
   const woerter = kopf.split(/[^\p{L}]+/u).filter(Boolean)
   return REGELN.find(
     (r) =>

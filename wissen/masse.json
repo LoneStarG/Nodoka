@@ -1,0 +1,839 @@
+{
+  "titel": "Haushaltsmaße",
+  "beschreibung": "Gestrichene Löffel und Tasse in g (`src/masse.ts`). Umgerechnet auf 15, 5 und 200 ml.",
+  "eintraege": [
+    {
+      "id": "masse.nussmus",
+      "name": "Nussmus und Nuss-Nougat-Creme",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Erdnussmus)", "wert": 17.1},
+        {"fuer": "TL (Erdnussmus)", "wert": 5.7},
+        {"fuer": "EL (Tahin)", "wert": 16.2},
+        {"fuer": "TL (Tahin)", "wert": 5.4}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Erdnussmus', 620)", "wert": {"EL": 17, "TL": 6}},
+        {"ausdruck": "mass('Creme Haselnuss', 540)", "wert": {"EL": 17, "TL": 6}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "\"1/2 cup\" Erdnussbutter 135 g, Tahin 128 g; geteilt durch 118,3 ml, mal Löffelvolumen. Nougatcreme selbst nicht belegt. Bis 24.12.2026 rechnete die App mit EL 20, TL 10.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.marmelade",
+      "name": "Marmelade, Konfitüre, Gelee",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 21.6},
+        {"fuer": "TL", "wert": 7.2}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Marmelade', 250)", "wert": {"EL": 20, "TL": 7}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1/4 cup\" Konfitüre 85 g; infranken: Tasse 150 ml = 200 g, also 20 g je 15 ml. Bis 24.12.2026 rechnete die App mit EL 20, TL 10.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.honig",
+      "name": "Honig, Sirup, Dicksaft",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Honig)", "wert": 21.3},
+        {"fuer": "TL (Honig)", "wert": 7.1},
+        {"fuer": "Tasse (Honig)", "wert": 284.0},
+        {"fuer": "EL (Ahornsirup)", "wert": 19.8},
+        {"fuer": "TL (Ahornsirup)", "wert": 6.6},
+        {"fuer": "Tasse (Ahornsirup)", "wert": 264.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Honig', 320)", "wert": {"EL": 20, "TL": 7, "Tasse": 280}},
+        {"ausdruck": "mass('Ahornsirup', 260, 'ml')", "wert": {"EL": 15, "TL": 5, "Tasse": 200}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "rechner-portal.de: Küchenmaße-Umrechner", "url": "https://rechner-portal.de/kochen-ernaehrung/masse-gewichte/kuechenmasse-umrechner", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1 tablespoon\" Honig 21 g; \"1/2 cup\" Ahornsirup 156 g. In ml gilt FLUESSIG (siehe dort). Bis 24.12.2026 rechnete die App mit EL 20, TL 8, Tasse 280.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.oel",
+      "name": "Öl und Schmalz",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Öl)", "wert": [13.7, 13.8]},
+        {"fuer": "TL (Öl)", "wert": 4.6},
+        {"fuer": "Tasse (Öl)", "wert": [183.0, 184.0]},
+        {"fuer": "EL (Schmalz)", "wert": 13.0},
+        {"fuer": "TL (Schmalz)", "wert": 4.3},
+        {"fuer": "Tasse (Schmalz)", "wert": 173.0},
+        {"fuer": "EL in ml", "wert": 15},
+        {"fuer": "TL in ml", "wert": 5},
+        {"fuer": "Tasse in ml", "wert": 200}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Olivenöl', 884)", "wert": {"EL": 14, "TL": 4.5, "Tasse": 180}},
+        {"ausdruck": "mass('Olivenöl', 820, 'ml')", "wert": {"EL": 15, "TL": 5, "Tasse": 200}}
+      ],
+      "quellen": [
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "t-online.de: Wiegen ohne Waage (gehäufte Löffel, Tasse 250 ml)", "url": "https://www.t-online.de/heim-garten/haushaltstipps/id_100380770/wiegen-ohne-waage-so-messen-sie-zutaten-mit-loeffel-und-tasse.html", "gelesen": "sekundaer"},
+        {"titel": "hkk (2023): Nährwert-ABC, Nährwerttabelle", "url": "https://assets.hkk.de/fileadmin/dateien/allgemeines_uebergeordnet/broschueren-infoblaetter/bgm/broschuere_naehrwert-abc_austausch-und-naehrwerttabellen_2023.pdf", "gelesen": "sekundaer"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Echter Widerspruch: USDA 1 cup Öl 216 bis 218 g, 1 tbsp 14 g; t-online EL 14 g. hkk und infranken dagegen EL 10 g, was nur einem Löffel von rund 11 ml entspricht. Auch der ml-Zweig (EL 11, TL 4) widerspricht den 15/5 ml, die überall sonst gelten. 10 g unterschätzt rund 35 kcal je EL. Bis 24.12.2026 rechnete die App mit EL 10, TL 4, Tasse 180.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.butter",
+      "name": "Butter und Margarine",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Butter)", "wert": 14.3},
+        {"fuer": "TL (Butter)", "wert": 4.8},
+        {"fuer": "Tasse (Butter)", "wert": 191.0},
+        {"fuer": "EL (Margarine, streichfähig)", "wert": 14.4},
+        {"fuer": "TL (Margarine, streichfähig)", "wert": 4.8},
+        {"fuer": "Tasse (Margarine, streichfähig)", "wert": 192.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Butter', 740)", "wert": {"EL": 15, "TL": 5, "Tasse": 190}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "hkk (2023): Nährwert-ABC, Nährwerttabelle", "url": "https://assets.hkk.de/fileadmin/dateien/allgemeines_uebergeordnet/broschueren-infoblaetter/bgm/broschuere_naehrwert-abc_austausch-und-naehrwerttabellen_2023.pdf", "gelesen": "sekundaer"}
+      ],
+      "notiz": "USDA: Butter 1 tbsp 14 g, 1 tsp 5 g; hkk nennt Margarine EL 10 g (Ausreißer nach unten).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.backpulver",
+      "name": "Backpulver und Natron",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Backpulver)", "wert": 12.2},
+        {"fuer": "TL (Backpulver)", "wert": 4.1},
+        {"fuer": "EL (Natron)", "wert": 18.3},
+        {"fuer": "TL (Natron)", "wert": 6.1}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Backpulver', 90)", "wert": {"EL": 12, "TL": 4, "Prise": 0.5}}
+      ],
+      "abweichung": "Natron ist mit 18 g je EL schwerer, die App nimmt den Backpulver-Wert. kcal hat es keine.",
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "t-online.de: Wiegen ohne Waage (gehäufte Löffel, Tasse 250 ml)", "url": "https://www.t-online.de/heim-garten/haushaltstipps/id_100380770/wiegen-ohne-waage-so-messen-sie-zutaten-mit-loeffel-und-tasse.html", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1 teaspoon\" Backpulver 4 g, \"1/2 teaspoon\" Natron 3 g; beide stark gerundet, vor allem Natron unsicher. t-online: gehäuft TL 6, EL 15. Für Kalorien fast bedeutungslos, für Natrium nicht. Nicht belegt: Prise 0.5 g. Bis 24.12.2026 rechnete die App mit EL 10, TL 3, Prise 0.5.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.puderzucker",
+      "name": "Puderzucker",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 7.2},
+        {"fuer": "TL", "wert": 2.4},
+        {"fuer": "Tasse", "wert": 96.0}
+      ],
+      "sicherheit": "offen",
+      "app": [
+        {"ausdruck": "mass('Puderzucker', 400)", "wert": {"EL": 8, "TL": 2.5, "Tasse": 100}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1 cup\" ungesiebt 113 g. Widerspruch: infranken Tasse 150 ml = 100 g, umgerechnet 10 g je EL und 133 g je 200 ml. Bis 24.12.2026 rechnete die App mit EL 10, TL 3, Tasse 120.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.erythrit",
+      "name": "Erythrit und Xylit",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "mass('Erythrit', 0)", "wert": {"EL": 15, "TL": 5, "Tasse": 170}}
+      ],
+      "quellen": [],
+      "notiz": "Datenblätter zur Schüttdichte noch zu lesen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.zucker",
+      "name": "Zucker",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 12.6},
+        {"fuer": "TL", "wert": 4.2},
+        {"fuer": "Tasse", "wert": 167.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Zucker', 400)", "wert": {"EL": 13, "TL": 4, "Tasse": 170, "Prise": 0.5}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"},
+        {"titel": "hkk (2023): Nährwert-ABC, Nährwerttabelle", "url": "https://assets.hkk.de/fileadmin/dateien/allgemeines_uebergeordnet/broschueren-infoblaetter/bgm/broschuere_naehrwert-abc_austausch-und-naehrwerttabellen_2023.pdf", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1 cup\" 198 g. EL 15 liegt knapp unter der 20-%-Grenze (+19,5 %); deutsche Tabellen: EL 15 (infranken), TL 5 (hkk, infranken). Die eigene Tasse (170 g je 200 ml) ergibt 12,8 g je EL. Nicht belegt: Prise 0.5 g. Bis 24.12.2026 rechnete die App mit EL 15, TL 5, Tasse 170, Prise 0.5.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.staerke",
+      "name": "Speisestärke",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Maisstärke)", "wert": 7.1},
+        {"fuer": "TL (Maisstärke)", "wert": 2.4},
+        {"fuer": "Tasse (Maisstärke)", "wert": 95.0},
+        {"fuer": "EL (Kartoffelstärke)", "wert": 9.6},
+        {"fuer": "TL (Kartoffelstärke)", "wert": 3.2},
+        {"fuer": "Tasse (Kartoffelstärke)", "wert": 128.0}
+      ],
+      "sicherheit": "offen",
+      "app": [
+        {"ausdruck": "mass('Speisestärke', 350)", "wert": {"EL": 8, "TL": 3, "Tasse": 110}}
+      ],
+      "abweichung": "Ein Mittelwert für Mais- und Kartoffelstärke.",
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "hkk (2023): Nährwert-ABC, Nährwerttabelle", "url": "https://assets.hkk.de/fileadmin/dateien/allgemeines_uebergeordnet/broschueren-infoblaetter/bgm/broschuere_naehrwert-abc_austausch-und-naehrwerttabellen_2023.pdf", "gelesen": "sekundaer"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1/4 cup\" Maisstärke 28 g, \"1 cup\" Kartoffelstärke 152 g. Bis 24.12.2026 rechnete die App mit EL 10, TL 3, Tasse 120.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.mehl",
+      "name": "Mehl, Semmelbrösel, Kleie",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Weizenmehl)", "wert": 7.6},
+        {"fuer": "TL (Weizenmehl)", "wert": 2.5},
+        {"fuer": "Tasse (Weizenmehl)", "wert": 101.0},
+        {"fuer": "EL (Semmelbrösel)", "wert": [6.8, 7.1]},
+        {"fuer": "TL (Semmelbrösel)", "wert": [2.3, 2.4]},
+        {"fuer": "Tasse (Semmelbrösel)", "wert": [91.0, 95.0]}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Weizenmehl', 340)", "wert": {"EL": 8, "TL": 2.5, "Tasse": 105}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "rechner-portal.de: Küchenmaße-Umrechner", "url": "https://rechner-portal.de/kochen-ernaehrung/masse-gewichte/kuechenmasse-umrechner", "gelesen": "sekundaer"},
+        {"titel": "hkk (2023): Nährwert-ABC, Nährwerttabelle", "url": "https://assets.hkk.de/fileadmin/dateien/allgemeines_uebergeordnet/broschueren-infoblaetter/bgm/broschuere_naehrwert-abc_austausch-und-naehrwerttabellen_2023.pdf", "gelesen": "sekundaer"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1 cup\" Mehl 120 g, Brösel 108 g (USDA) bzw. 1/4 cup 28 g. rechner-portal: EL gestrichen 8,3 g. hkk: EL 10 g ohne Angabe gestrichen/gehäuft; infranken EL 15 g, aber TL 3 g (in sich widersprüchlich). Kleie nicht belegt. Bis 24.12.2026 rechnete die App mit EL 10, TL 3, Tasse 110.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.kakao",
+      "name": "Kakaopulver",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 5.3},
+        {"fuer": "TL", "wert": 1.8},
+        {"fuer": "Tasse", "wert": 71.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Kakaopulver', 350)", "wert": {"EL": 5, "TL": 2, "Tasse": 70}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1/2 cup\" 42 g. infranken: EL gestrichen 5 g, TL 4 g, Tasse 150 ml 90 g (in sich widersprüchlich). Trinkschokoladenpulver ist gezuckert und vermutlich schwerer, nicht belegt. Bis 24.12.2026 rechnete die App mit EL 8, TL 3, Tasse 100.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.proteinpulver",
+      "name": "Protein-, Molken- und Milchpulver",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Magermilchpulver)", "wert": 7.1},
+        {"fuer": "TL (Magermilchpulver)", "wert": 2.4},
+        {"fuer": "EL (Vollmilchpulver)", "wert": 6.3},
+        {"fuer": "TL (Vollmilchpulver)", "wert": 2.1}
+      ],
+      "sicherheit": "offen",
+      "app": [
+        {"ausdruck": "mass('Proteinpulver', 380)", "wert": {"EL": 7, "TL": 2.5}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "Belegt ist nur Milchpulver (\"1/4 cup\" 28 g, \"1/2 cup\" 50 g). Für Protein- und Molkenpulver keine Quelle gelesen; Herstellerangabe zum Messlöffel ist genauer. Bis 24.12.2026 rechnete die App mit EL 10, TL 3.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.instantkaffee",
+      "name": "Instantkaffee",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [],
+      "sicherheit": "offen",
+      "app": [
+        {"ausdruck": "mass('Instantkaffee', 100)", "wert": {"EL": 5, "TL": 2}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "Nur Espressopulver gelesen: \"1 tablespoon\" 7 g, also 7,1 g je EL und 2,4 g je TL. Fein gemahlen, nicht auf gefriergetrocknete Körner übertragbar.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.salz",
+      "name": "Salz",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 18.3},
+        {"fuer": "TL", "wert": 6.1}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Salz', 0)", "wert": {"EL": 18, "TL": 6, "Prise": 0.5}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "rechner-portal.de: Küchenmaße-Umrechner", "url": "https://rechner-portal.de/kochen-ernaehrung/masse-gewichte/kuechenmasse-umrechner", "gelesen": "sekundaer"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1 tablespoon\" 18 g; rechner-portal TL 6 g; infranken TL 5 g, EL 10 g. Nicht belegt: Prise 0.5 g. Bis 24.12.2026 rechnete die App mit EL 15, TL 5, Prise 0.5.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.gewuerze",
+      "name": "Gemahlene Gewürze und getrocknete Kräuter",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "mass('Zimt', 250)", "wert": {"EL": 7, "TL": 2, "Prise": 0.5}}
+      ],
+      "quellen": [],
+      "notiz": "Keine Quelle gelesen Nachzulesen: USDA SR, Gruppe Spices and Herbs. Gemahlenes und gerebelte Blätter dürften weit auseinanderliegen, eine gemeinsame Regel ist fraglich. Nicht belegt: Prise 0.5 g.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.kraeuter",
+      "name": "Frische Kräuter",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "mass('Petersilie', 40)", "wert": {"EL": 4, "TL": 1}}
+      ],
+      "quellen": [],
+      "notiz": "Keine Quelle gelesen Nachzulesen: USDA SR, Petersilie und Schnittlauch gehackt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.sossen",
+      "name": "Soßen, Senf, Pesto, Tomatenmark",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Mayonnaise)", "wert": 14.3},
+        {"fuer": "TL (Mayonnaise)", "wert": 4.8},
+        {"fuer": "EL (Pesto)", "wert": 14.2},
+        {"fuer": "TL (Pesto)", "wert": 4.7},
+        {"fuer": "EL (Tomatenmark)", "wert": 14.7},
+        {"fuer": "TL (Tomatenmark)", "wert": 4.9}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Ketchup', 105)", "wert": {"EL": 15, "TL": 5}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "hkk (2023): Nährwert-ABC, Nährwerttabelle", "url": "https://assets.hkk.de/fileadmin/dateien/allgemeines_uebergeordnet/broschueren-infoblaetter/bgm/broschuere_naehrwert-abc_austausch-und-naehrwerttabellen_2023.pdf", "gelesen": "sekundaer"}
+      ],
+      "notiz": "USDA: Mayonnaise 1 tbsp 14 g; hkk nennt 10 g. Ketchup, Senf, Hummus, Sojasoße nicht einzeln belegt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.quark",
+      "name": "Quark, Frischkäse, Schmand",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Frischkäse)", "wert": 14.4},
+        {"fuer": "TL (Frischkäse)", "wert": 4.8},
+        {"fuer": "Tasse (Frischkäse)", "wert": 192.0},
+        {"fuer": "EL (Ricotta)", "wert": 15.6},
+        {"fuer": "TL (Ricotta)", "wert": 5.2},
+        {"fuer": "Tasse (Ricotta)", "wert": 208.0},
+        {"fuer": "EL (Hüttenkäse)", "wert": [13.3, 14.3]},
+        {"fuer": "TL (Hüttenkäse)", "wert": [4.4, 4.8]},
+        {"fuer": "Tasse (Hüttenkäse)", "wert": [178.0, 191.0]},
+        {"fuer": "EL (saure Sahne)", "wert": [14.4, 14.6]},
+        {"fuer": "TL (saure Sahne)", "wert": [4.8, 4.9]},
+        {"fuer": "Tasse (saure Sahne)", "wert": [192.0, 194.0]}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Magerquark', 67)", "wert": {"EL": 15, "TL": 5, "Tasse": 200}}
+      ],
+      "quellen": [
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "hkk (2023): Nährwert-ABC, Nährwerttabelle", "url": "https://assets.hkk.de/fileadmin/dateien/allgemeines_uebergeordnet/broschueren-infoblaetter/bgm/broschuere_naehrwert-abc_austausch-und-naehrwerttabellen_2023.pdf", "gelesen": "sekundaer"}
+      ],
+      "notiz": "USDA: Frischkäse 1 tbsp 15 g, Ricotta 1 cup 246 g, Hüttenkäse 210 bis 226 g. hkk: Schmand EL 15 g. Quark selbst nicht gelesen. Bis 24.12.2026 rechnete die App mit EL 20, TL 8, Tasse 200.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.joghurt",
+      "name": "Joghurt, Skyr, Kefir",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 15.5},
+        {"fuer": "TL", "wert": 5.2},
+        {"fuer": "Tasse", "wert": [206.0, 207.0]}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Joghurt', 65)", "wert": {"EL": 15, "TL": 5, "Tasse": 200}}
+      ],
+      "quellen": [
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Joghurt steht in der Quelle nur als Becher; Näherung über Buttermilch, 1 cup 244 bis 245 g.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.reibekaese",
+      "name": "Geriebener Hartkäse",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": [5.1, 6.3]},
+        {"fuer": "TL", "wert": [1.7, 2.1]},
+        {"fuer": "Tasse", "wert": [68.0, 85.0]}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Parmesan', 400)", "wert": {"EL": 6, "TL": 2, "Tasse": 80}}
+      ],
+      "quellen": [
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "USDA: 1 tbsp 5 g, 1 cup 100 g; King Arthur \"1/2 cup\" 50 g. Bis 24.12.2026 rechnete die App mit EL 8, TL 3, Tasse 80.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.haferflocken",
+      "name": "Haferflocken",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 5.6},
+        {"fuer": "TL", "wert": 1.9},
+        {"fuer": "Tasse", "wert": 75.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Haferflocken', 370)", "wert": {"EL": 6, "TL": 2, "Tasse": 80}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "rechner-portal.de: Küchenmaße-Umrechner", "url": "https://rechner-portal.de/kochen-ernaehrung/masse-gewichte/kuechenmasse-umrechner", "gelesen": "sekundaer"},
+        {"titel": "hkk (2023): Nährwert-ABC, Nährwerttabelle", "url": "https://assets.hkk.de/fileadmin/dateien/allgemeines_uebergeordnet/broschueren-infoblaetter/bgm/broschuere_naehrwert-abc_austausch-und-naehrwerttabellen_2023.pdf", "gelesen": "sekundaer"},
+        {"titel": "t-online.de: Wiegen ohne Waage (gehäufte Löffel, Tasse 250 ml)", "url": "https://www.t-online.de/heim-garten/haushaltstipps/id_100380770/wiegen-ohne-waage-so-messen-sie-zutaten-mit-loeffel-und-tasse.html", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1 cup\" 89 g; rechner-portal EL 5,25 g. hkk: EL 10 g ohne Füllangabe, t-online: gehäuft EL 9 g, TL 4 g. 10 g ist also ein gehäufter Löffel. Bis 24.12.2026 rechnete die App mit EL 10, TL 3, Tasse 80.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.muesli",
+      "name": "Müsli und Granola",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 7.2},
+        {"fuer": "Tasse", "wert": 96.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Müsli', 380)", "wert": {"EL": 7, "Tasse": 95}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "\"1 cup\" Granola 113 g; loses Müsli nicht einzeln belegt. Bis 24.12.2026 rechnete die App mit EL 10, Tasse 90.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.samen",
+      "name": "Leinsamen, Sesam, Mohn, Chia",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Leinsamen)", "wert": 8.9},
+        {"fuer": "TL (Leinsamen)", "wert": 3.0},
+        {"fuer": "EL (Sesam)", "wert": 9.0},
+        {"fuer": "TL (Sesam)", "wert": 3.0},
+        {"fuer": "EL (Mohn)", "wert": 9.1},
+        {"fuer": "TL (Mohn)", "wert": 3.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Leinsamen', 500)", "wert": {"EL": 10, "TL": 3}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "\"1/4 cup\" Leinsamen 35 g, \"1/2 cup\" Sesam 71 g, \"2 tablespoons\" Mohn 18 g. Chia, Hanf und Flohsamenschalen nicht belegt; Flohsamenschalen dürften deutlich leichter sein.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.kerne",
+      "name": "Sonnenblumen-, Kürbis- und Pinienkerne",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Sonnenblumenkerne)", "wert": 8.9},
+        {"fuer": "TL (Sonnenblumenkerne)", "wert": 3.0},
+        {"fuer": "EL (Pinienkerne)", "wert": 9.0},
+        {"fuer": "TL (Pinienkerne)", "wert": 3.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Kürbiskerne', 560)", "wert": {"EL": 10, "TL": 3, "Handvoll": 25}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "hkk (2023): Nährwert-ABC, Nährwerttabelle", "url": "https://assets.hkk.de/fileadmin/dateien/allgemeines_uebergeordnet/broschueren-infoblaetter/bgm/broschuere_naehrwert-abc_austausch-und-naehrwerttabellen_2023.pdf", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1/4 cup\" Sonnenblumenkerne 35 g, \"1/2 cup\" Pinienkerne 71 g. hkk schreibt \"25 g, 1 EL\", das ist für einen Esslöffel nicht plausibel. Kürbiskerne nicht belegt. Nicht belegt: Handvoll 25 g.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.koerner-gekocht",
+      "name": "Couscous, Bulgur, Polenta gekocht",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Bulgur)", "wert": 11.5},
+        {"fuer": "Tasse (Bulgur)", "wert": 154.0},
+        {"fuer": "EL (Buchweizengrütze)", "wert": 10.7},
+        {"fuer": "Tasse (Buchweizengrütze)", "wert": 142.0},
+        {"fuer": "EL (Maisgrieß)", "wert": 15.3},
+        {"fuer": "Tasse (Maisgrieß)", "wert": 205.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Couscous', 120)", "wert": {"EL": 12, "Tasse": 150}},
+        {"ausdruck": "mass('Polenta', 70)", "wert": {"EL": 15, "Tasse": 200}}
+      ],
+      "quellen": [
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"}
+      ],
+      "notiz": "USDA 1 cup gekocht: Bulgur 182 g, Buchweizen 168 g, Maisgrieß 242 g. Couscous, Quinoa, Hirse nicht gelesen. Körniges ist je EL leichter, breiige Polenta schwerer (Tasse 205 g). Bis 24.12.2026 rechnete die App mit EL 15, Tasse 150.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.koerner-roh",
+      "name": "Grieß, Couscous, Bulgur, Quinoa roh",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Bulgur)", "wert": 8.9},
+        {"fuer": "TL (Bulgur)", "wert": 3.0},
+        {"fuer": "Tasse (Bulgur)", "wert": 118.0},
+        {"fuer": "EL (Weizengrieß)", "wert": 10.3},
+        {"fuer": "TL (Weizengrieß)", "wert": 3.4},
+        {"fuer": "Tasse (Weizengrieß)", "wert": 138.0},
+        {"fuer": "EL (Maisgrieß)", "wert": 8.7},
+        {"fuer": "TL (Maisgrieß)", "wert": 2.9},
+        {"fuer": "Tasse (Maisgrieß)", "wert": 117.0},
+        {"fuer": "EL (Quinoa)", "wert": 11.2},
+        {"fuer": "TL (Quinoa)", "wert": 3.7},
+        {"fuer": "Tasse (Quinoa)", "wert": 150.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Couscous', 350)", "wert": {"EL": 10, "TL": 3.5, "Tasse": 135}}
+      ],
+      "abweichung": "Ein Mittelwert für Bulgur, Grieß und Quinoa.",
+      "quellen": [
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"},
+        {"titel": "hkk (2023): Nährwert-ABC, Nährwerttabelle", "url": "https://assets.hkk.de/fileadmin/dateien/allgemeines_uebergeordnet/broschueren-infoblaetter/bgm/broschuere_naehrwert-abc_austausch-und-naehrwerttabellen_2023.pdf", "gelesen": "sekundaer"}
+      ],
+      "notiz": "USDA Bulgur 1 cup 140 g; King Arthur Hartweizengrieß 163, Maismehl grob 138, Quinoa 177 g. Couscous, Hirse, Amaranth nicht belegt. Bis 24.12.2026 rechnete die App mit EL 12, TL 4, Tasse 160.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.reis-gekocht",
+      "name": "Reis gekocht",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "mass('Reis', 130)", "wert": {"EL": 15, "Tasse": 150}}
+      ],
+      "quellen": [],
+      "notiz": "Keine Quelle gelesen Nachzulesen: USDA SR, Reis gekocht je cup.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.reis-roh",
+      "name": "Reis roh",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 12.6},
+        {"fuer": "TL", "wert": 4.2},
+        {"fuer": "Tasse", "wert": 167.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Reis', 350)", "wert": {"EL": 13, "TL": 4, "Tasse": 170}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "t-online.de: Wiegen ohne Waage (gehäufte Löffel, Tasse 250 ml)", "url": "https://www.t-online.de/heim-garten/haushaltstipps/id_100380770/wiegen-ohne-waage-so-messen-sie-zutaten-mit-loeffel-und-tasse.html", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1/2 cup\" 99 g. EL 15 liegt knapp unter der Grenze (+19,5 %); t-online: gehäuft EL 16 g, TL 8 g. Bis 24.12.2026 rechnete die App mit EL 15, TL 5, Tasse 180.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.huelsenfruechte",
+      "name": "Hülsenfrüchte, Erbsen, Mais",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [],
+      "sicherheit": "offen",
+      "app": [
+        {"ausdruck": "mass('Linsen', 115)", "wert": {"EL": 15, "Tasse": 160}}
+      ],
+      "quellen": [
+        {"titel": "t-online.de: Wiegen ohne Waage (gehäufte Löffel, Tasse 250 ml)", "url": "https://www.t-online.de/heim-garten/haushaltstipps/id_100380770/wiegen-ohne-waage-so-messen-sie-zutaten-mit-loeffel-und-tasse.html", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Keine Quelle gelesen Nachzulesen: USDA SR, Linsen/Bohnen/Kichererbsen roh und gekocht je cup. Einzige gelesene Angabe: Mais gehäuft EL 16 g, Tasse 250 ml 250 g. Die Regel gilt für roh und gekocht zugleich (30 bis 380 kcal).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.nuesse-gehackt",
+      "name": "Nüsse gehackt oder gemahlen",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (gemahlen, Mandelmehl)", "wert": 6.1},
+        {"fuer": "TL (gemahlen, Mandelmehl)", "wert": 2.0},
+        {"fuer": "Tasse (gemahlen, Mandelmehl)", "wert": 81.0},
+        {"fuer": "EL (gehackt, Walnuss/Cashew)", "wert": 7.2},
+        {"fuer": "TL (gehackt, Walnuss/Cashew)", "wert": 2.4},
+        {"fuer": "Tasse (gehackt, Walnuss/Cashew)", "wert": 96.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Mandeln gemahlen', 610)", "wert": {"EL": 7, "TL": 2.5, "Tasse": 90}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"}
+      ],
+      "notiz": "\"1 cup\" Mandelmehl 96 g, gehackte Walnüsse 113 g. infranken: Tasse 150 ml gemahlen 70 g, also 93 je 200 ml. Abweichung nur beim TL und nur knapp 1 g. Bis 24.12.2026 rechnete die App mit EL 7, TL 3, Tasse 90.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.nuesse-ganz",
+      "name": "Nüsse ganz",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 9.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Mandeln', 610)", "wert": {"Handvoll": 25, "EL": 10}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "\"1 cup\" ganze Haselnüsse und Erdnüsse je 142 g. Nicht belegt: Handvoll 25 g.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.kokosraspel",
+      "name": "Kokosraspel",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": 5.4},
+        {"fuer": "TL", "wert": 1.8},
+        {"fuer": "Tasse", "wert": 72.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Kokosraspel', 650)", "wert": {"EL": 6, "TL": 2, "Tasse": 70}}
+      ],
+      "quellen": [
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "\"1 cup\" fein (desiccated) 85 g; grob (shredded) nur 53 g, also 3,4 g je EL.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.rosinen",
+      "name": "Rosinen und getrocknete Cranberries",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Rosinen)", "wert": [9.2, 9.4]},
+        {"fuer": "EL (Cranberries getrocknet)", "wert": 7.2}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Rosinen', 300)", "wert": {"EL": 10, "Handvoll": 25}}
+      ],
+      "quellen": [
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "USDA Rosinen 1 cup 145 g, King Arthur 149 g; Cranberries \"1/2 cup\" 57 g. Nicht belegt: Handvoll 25 g.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.beeren",
+      "name": "Beeren",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Heidelbeeren)", "wert": 9.2},
+        {"fuer": "Tasse (Heidelbeeren)", "wert": 123.0},
+        {"fuer": "EL (Brombeeren)", "wert": 9.1},
+        {"fuer": "Tasse (Brombeeren)", "wert": 122.0},
+        {"fuer": "EL (Himbeeren)", "wert": 7.8},
+        {"fuer": "Tasse (Himbeeren)", "wert": 104.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Heidelbeeren', 45)", "wert": {"Handvoll": 50, "EL": 9, "Tasse": 120}}
+      ],
+      "quellen": [
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "USDA 1 cup roh: Heidelbeeren 145 g, Brombeeren 144 g, Himbeeren 123 g. Nicht belegt: Handvoll 50 g. Bis 24.12.2026 rechnete die App mit EL 15, Tasse 120, Handvoll 50.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.apfelmus",
+      "name": "Apfelmus und Kompott",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL", "wert": [15.5, 16.2]},
+        {"fuer": "TL", "wert": [5.2, 5.4]},
+        {"fuer": "Tasse", "wert": [206.0, 216.0]}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Apfelmus', 60)", "wert": {"EL": 15, "TL": 5, "Tasse": 200}}
+      ],
+      "quellen": [
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "King Arthur Baking: Ingredient Weight Chart (gerundete Tabelle eines Mehlherstellers)", "url": "https://kingarthurbaking.com/learn/ingredient-weight-chart", "gelesen": "original"}
+      ],
+      "notiz": "USDA 1 cup ungesüßt 244 g, gesüßt 255 g.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.fluessig",
+      "name": "Flüssiges (Milch, Sahne, Saft)",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [
+        {"fuer": "EL (Milch)", "wert": 15.5},
+        {"fuer": "TL (Milch)", "wert": 5.2},
+        {"fuer": "Tasse (Milch)", "wert": [206.0, 207.0]},
+        {"fuer": "EL (Schlagsahne)", "wert": [15.1, 15.2]},
+        {"fuer": "TL (Schlagsahne)", "wert": [5.0, 5.1]},
+        {"fuer": "Tasse (Schlagsahne)", "wert": [201.0, 202.0]},
+        {"fuer": "EL (Orangensaft)", "wert": 15.7},
+        {"fuer": "TL (Orangensaft)", "wert": 5.2},
+        {"fuer": "Tasse (Orangensaft)", "wert": 210.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "mass('Milch', 65, 'ml')", "wert": {"EL": 15, "TL": 5, "Tasse": 200}}
+      ],
+      "quellen": [
+        {"titel": "USDA (2002): Nutritive Value of Foods, Home and Garden Bulletin 72, Tabelle 9 (nur bis einschl. Bulgur lesbar)", "url": "https://www.canr.msu.edu/uploads/236/66640/hg72_2002.pdf", "gelesen": "original"},
+        {"titel": "Wikibooks Kochbuch: Maßangaben", "url": "https://de.wikibooks.org/wiki/Kochbuch/_Ma%C3%9Fangaben", "gelesen": "sekundaer"}
+      ],
+      "notiz": "USDA 1 cup: Milch 244 bis 245 g, Sahne 238 bis 239 g, Saft 248 g; höchstens 5 % schwerer als Wasser. In ml gilt der Wert per Definition.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.grob",
+      "name": "Grobe Schätzung für Unbekanntes",
+      "einheit": "g je Maß (gestrichen; EL 15 ml, TL 5 ml, Tasse 200 ml)",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/masse.ts", "text": "{ EL: 15, TL: 5, Tasse: 150 }"}
+      ],
+      "quellen": [],
+      "notiz": "Eigene Festlegung. In sich unstimmig: EL 15 g entspräche einer Tasse von 200 g, Tasse 150 g einem EL von 11 g. Die gelesenen Dichten reichen von 0,22 (grobe Kokosraspel) bis 1,44 g/ml.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.loeffel-tasse",
+      "name": "Volumen von Esslöffel, Teelöffel und Tasse",
+      "einheit": "ml",
+      "werte": [
+        {"fuer": "EL", "wert": 15},
+        {"fuer": "TL", "wert": 5},
+        {"fuer": "Tasse", "wert": [150, 250]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/masse.ts", "text": "const FLUESSIG = { EL: 15, TL: 5, Tasse: 200 }"}
+      ],
+      "quellen": [
+        {"titel": "Wikibooks Kochbuch: Maßangaben", "url": "https://de.wikibooks.org/wiki/Kochbuch/_Ma%C3%9Fangaben", "gelesen": "sekundaer"},
+        {"titel": "rechner-portal.de: Küchenmaße-Umrechner", "url": "https://rechner-portal.de/kochen-ernaehrung/masse-gewichte/kuechenmasse-umrechner", "gelesen": "sekundaer"},
+        {"titel": "infranken.de: Küchenmaße umrechnen (gestrichene Löffel, Tasse 150 ml)", "url": "https://www.infranken.de/ratgeber/genuss/rezepte/kuechenmasse-umrechnen-kochen-und-backen-mit-tassen-el-und-tl-art-6341270", "gelesen": "sekundaer"},
+        {"titel": "t-online.de: Wiegen ohne Waage (gehäufte Löffel, Tasse 250 ml)", "url": "https://www.t-online.de/heim-garten/haushaltstipps/id_100380770/wiegen-ohne-waage-so-messen-sie-zutaten-mit-loeffel-und-tasse.html", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Wikibooks: gestrichener EL/TL \"(ca. 15 ml / 5 ml)\". Die Tasse ist nicht genormt: infranken 150 ml, t-online 250 ml; 200 ml ist eine Festlegung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.prise",
+      "name": "Prise",
+      "einheit": "g",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/masse.ts", "text": "Prise: 0.5"}
+      ],
+      "quellen": [],
+      "notiz": "Keine Quelle gelesen. Derselbe Wert für Salz und leichte Gewürze ist nicht plausibel.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "masse.handvoll",
+      "name": "Handvoll",
+      "einheit": "g",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/masse.ts", "text": "Handvoll: 25"},
+        {"datei": "src/masse.ts", "text": "Handvoll: 50"}
+      ],
+      "quellen": [],
+      "notiz": "Keine Quelle gelesen. Nachzulesen: DGE-Empfehlungen zu Nüssen.",
+      "geprueft": "2026-12-24"
+    }
+  ]
+}

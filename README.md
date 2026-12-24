@@ -24,6 +24,10 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, wird zuerst nur ein Vorschlag. Erst nach Prüfung durch die Verwaltung (Konto → „Neue Lebensmittel prüfen") finden es alle anderen bei Suche und Scan
 - Reiter „Gesundheit": Ernährungs-Feedback im Wochenschnitt zu Ballaststoffen, Mineralstoffen, Vitaminen und Omega-3 (Referenzwerte DGE/ÖGE 2025), mit Spanne („realistisch 70–120 %“), Erfassungsgrad, Liste „Nicht mitgerechnet“, Nachtragen vom Etikett (z. B. Mineralwasser) und Lebensmittel-Ideen. Täglich zeigt das Tagebuch nur kcal und die Aufteilung auf Eiweiß, Fett und Kohlenhydrate. Ausblendbar. Keine Diagnose.
 
+## Wissensdatenbank
+
+Alle fachlichen Werte (Nährstoffe, Formeln, Sport, Grenzen, Löffelgewichte) stehen mit Quelle, Prüfdatum und Sicherheit in [`wissen/`](wissen/README.md). `npm run wissen` vergleicht sie mit dem Code. Neue oder geänderte Werte kommen immer im selben Pull Request dort hinein.
+
 ## Entwickeln
 
 ```powershell

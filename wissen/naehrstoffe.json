@@ -1,0 +1,656 @@
+{
+  "titel": "Nährstoffe",
+  "beschreibung": "Referenzwerte und Annahmen für den Gesundheits-Tab (`src/naehrstoffe.ts`, `src/mikro.ts`, `src/auswertung.ts`). Ausführlich: `docs/naehrstoffe.md`.",
+  "eintraege": [
+    {
+      "id": "naehrstoff.ballaststoffe",
+      "name": "Ballaststoffe",
+      "einheit": "g/Tag",
+      "werte": [
+        {"fuer": "Erwachsene ab 19, auch Schwangere und Stillende (mindestens)", "wert": 30}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('FIBT')", "wert": {"m20": 30, "m30": 30, "m55": 30, "m70": 30, "w20": 30, "w30": 30, "w55": 30, "w70": 30, "schwanger": 30, "stillend": 30}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Ballaststoffe, Richtwert, Ableitung 2021", "url": "https://www.dge.de/wissenschaft/referenzwerte/ballaststoffe/", "gelesen": "original"},
+        {"titel": "DGE/ÖGE (Mai 2026): Erratum Nr. 1 zur 3. Auflage", "url": "https://www.dge.de/fileadmin/dok/wissenschaft/referenzwerte/Erratum_Referenzwerte_1_2026.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Dazu mindestens 14,6 g je 1000 kcal. Das Erratum Mai 2026 ändert keinen Referenzwert, nur eine Einheit in Tabelle 3 (g/100 g statt mg/100 g).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.salz",
+      "name": "Speisesalz (Obergrenze)",
+      "einheit": "g/Tag",
+      "werte": [
+        {"fuer": "Erwachsene (höchstens)", "wert": 6}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('NACL')", "wert": {"m20": 6, "m30": 6, "m55": 6, "m70": 6, "w20": 6, "w30": 6, "w55": 6, "w70": 6, "schwanger": 6, "stillend": 6}}
+      ],
+      "quellen": [
+        {"titel": "DGE-Presseinformation 03/2016: Speisesalz", "url": "https://www.dge.de/fileadmin/dok/presse/meldungen/2011-2018/DGE-Pressemeldung-aktuell-03-2016-Speisesalz_01.pdf", "gelesen": "original"},
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Natrium", "url": "https://www.dge.de/wissenschaft/referenzwerte/natrium/", "gelesen": "original"},
+        {"titel": "WHO: Fact sheet Healthy diet", "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet", "gelesen": "original"}
+      ],
+      "notiz": "Zitat DGE: „bis zu 6 g pro Tag“. Der Orientierungswert ist von 2016 und steht nicht auf der Referenzwert-Seite Natrium (dort nur Schätzwert 1500 mg Natrium). WHO: unter 5 g.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.gesaettigte-fette",
+      "name": "Gesättigte Fettsäuren (Obergrenze)",
+      "einheit": "% der Energie",
+      "werte": [
+        {"fuer": "Erwachsene (höchstens)", "wert": 10}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "(ref('FASAT', 'm', 30, {}, 2000) * 9) / 2000", "wert": 0.1}
+      ],
+      "quellen": [
+        {"titel": "DGE-Leitlinie Fett (2015), Kapitel 13 Umsetzung", "url": "https://www.dge.de/fileadmin/dok/wissenschaft/leitlinien/fette/13-Umsetzung-DGE-Leitlinie-Fett-2015.pdf", "gelesen": "original"},
+        {"titel": "WHO: Fact sheet Healthy diet", "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet", "gelesen": "original"},
+        {"titel": "EU-Kommission, Knowledge4Policy: Dietary fats, Tabelle 4 (gibt EFSA 2010 wieder)", "url": "https://knowledge-for-policy.ec.europa.eu/health-promotion-knowledge-gateway/dietary-fats-table-4_en", "gelesen": "sekundaer"}
+      ],
+      "notiz": "DGE: „Gesättigte Fettsäuren 7 En% bis 10 En%“. WHO: „No more than 10%“. EFSA nennt keine Zahl („as low as is possible“). 9 kcal/g ist der übliche Rechenfaktor. Die App nennt auch die ÖGE, dieser Beleg ist nicht geprüft.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.freie-zucker",
+      "name": "Freie Zucker (Obergrenze)",
+      "einheit": "% der Energie",
+      "werte": [
+        {"fuer": "Erwachsene (höchstens)", "wert": 10}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "(ref('SUGAR', 'm', 30, {}, 2000) * 4) / 2000", "wert": 0.1}
+      ],
+      "abweichung": "Die Datenbanken kennen nur Gesamtzucker, auch aus Obst und Milch. Der Vergleich ist deshalb nur eine Orientierung.",
+      "quellen": [
+        {"titel": "DAG/DDG/DGE: Quantitative recommendation on sugar intake in Germany", "url": "https://www.dge.de/wissenschaft/stellungnahmen-und-positionspapiere/stellungnahmen/quantitative-recommendation-on-sugar-intake-in-germany/", "gelesen": "original"},
+        {"titel": "WHO: Fact sheet Healthy diet", "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet", "gelesen": "original"}
+      ],
+      "notiz": "DGE: „no more than 10% of total energy intake“ (50 g bei 2000 kcal). Freie Zucker umfassen auch Zucker aus Honig, Sirup, Fruchtsaft und Fruchtsaftkonzentrat. WHO: unter 5 % bringt möglichen Zusatznutzen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.calcium",
+      "name": "Calcium",
+      "einheit": "mg/Tag",
+      "werte": [
+        {"fuer": "Männer und Frauen ab 19 (alle Altersgruppen)", "wert": 1000},
+        {"fuer": "Schwangere ab 19", "wert": 1000},
+        {"fuer": "Stillende ab 19", "wert": 1000},
+        {"fuer": "Stillende unter 19", "wert": 1200}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('CA')", "wert": {"m20": 1000, "m30": 1000, "m55": 1000, "m70": 1000, "w20": 1000, "w30": 1000, "w55": 1000, "w70": 1000, "schwanger": 1000, "stillend": 1000}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Empfohlene Calciumzufuhr", "url": "https://www.dge.de/wissenschaft/referenzwerte/calcium/", "gelesen": "original"}
+      ],
+      "notiz": "Schwangere und Stillende unter 19 brauchen mehr; die App rechnet unter 19 mit Erwachsenenwerten.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.magnesium",
+      "name": "Magnesium",
+      "einheit": "mg/Tag",
+      "werte": [
+        {"fuer": "Männer ab 19", "wert": 350},
+        {"fuer": "Frauen ab 19", "wert": 300},
+        {"fuer": "Schwangere", "wert": 300},
+        {"fuer": "Stillende", "wert": 300}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('MG')", "wert": {"m20": 350, "m30": 350, "m55": 350, "m70": 350, "w20": 300, "w30": 300, "w55": 300, "w70": 300, "schwanger": 300, "stillend": 300}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Schätzwerte, Ableitung 2021", "url": "https://www.dge.de/wissenschaft/referenzwerte/magnesium/", "gelesen": "original"}
+      ],
+      "notiz": "In allen vier Altersgruppen gleich. Einstufung Schätzwert stimmt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.kalium",
+      "name": "Kalium",
+      "einheit": "mg/Tag",
+      "werte": [
+        {"fuer": "Männer und Frauen ab 19", "wert": 4000},
+        {"fuer": "Schwangere", "wert": 4000},
+        {"fuer": "Stillende", "wert": 4400}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('K')", "wert": {"m20": 4000, "m30": 4000, "m55": 4000, "m70": 4000, "w20": 4000, "w30": 4000, "w55": 4000, "w70": 4000, "schwanger": 4000, "stillend": 4400}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Schätzwerte, Ableitung 2016", "url": "https://www.dge.de/wissenschaft/referenzwerte/kalium/", "gelesen": "original"}
+      ],
+      "notiz": "In allen vier Altersgruppen gleich. Einstufung Schätzwert stimmt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.zink",
+      "name": "Zink",
+      "einheit": "mg/Tag",
+      "werte": [
+        {"fuer": "Männer ab 19, niedrige Phytatzufuhr", "wert": 11},
+        {"fuer": "Männer ab 19, mittlere Phytatzufuhr", "wert": 14},
+        {"fuer": "Männer ab 19, hohe Phytatzufuhr", "wert": 16},
+        {"fuer": "Frauen ab 19, niedrige Phytatzufuhr", "wert": 7},
+        {"fuer": "Frauen ab 19, mittlere Phytatzufuhr", "wert": 8},
+        {"fuer": "Frauen ab 19, hohe Phytatzufuhr", "wert": 10},
+        {"fuer": "Schwangere 1. Trimester, niedrig", "wert": 7},
+        {"fuer": "Schwangere 1. Trimester, mittel", "wert": 9},
+        {"fuer": "Schwangere 1. Trimester, hoch", "wert": 11},
+        {"fuer": "Schwangere 2. und 3. Trimester, niedrig", "wert": 9},
+        {"fuer": "Schwangere 2. und 3. Trimester, mittel", "wert": 11},
+        {"fuer": "Schwangere 2. und 3. Trimester, hoch", "wert": 13},
+        {"fuer": "Stillende, niedrig", "wert": 11},
+        {"fuer": "Stillende, mittel", "wert": 13},
+        {"fuer": "Stillende, hoch", "wert": 14}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('ZN')", "wert": {"m20": 14, "m30": 14, "m55": 14, "m70": 14, "w20": 8, "w30": 8, "w55": 8, "w70": 8, "schwanger": 11, "stillend": 13}},
+        {"ausdruck": "[ref('ZN', 'm', 30, { ernaehrung: 'vegan' }), ref('ZN', 'w', 30, { ernaehrung: 'vegan' })]", "wert": [16, 10]},
+        {"ausdruck": "['schwanger', 'stillend'].map((phase) => ref('ZN', 'w', 30, { phase, ernaehrung: 'vegan' }))", "wert": [13, 14]}
+      ],
+      "abweichung": "Schwanger: Die App nimmt den Wert ab dem 2. Trimester. Vegetarisch und vegan zählen vereinfacht als hohe Phytatzufuhr.",
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Empfohlene Zinkzufuhr, Ableitung 2019", "url": "https://www.dge.de/wissenschaft/referenzwerte/zink/", "gelesen": "original"}
+      ],
+      "notiz": "„Vegetarisch/vegan = hoch“ ist eine Vereinfachung: Die DGE ordnet solche Kost mit vorrangig hoch ausgemahlenen, gekeimten oder fermentierten Getreideprodukten der mittleren Stufe zu. Phytatstufen: 330/660/990 mg am Tag. Fußnote e nennt einen Schätzwert; für welche Zeilen, war nicht lesbar. Bis 24.12.2026 rechnete die App schwanger mit 10 mg.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.jod",
+      "name": "Jod",
+      "einheit": "µg/Tag",
+      "werte": [
+        {"fuer": "Männer und Frauen ab 19", "wert": 150},
+        {"fuer": "Schwangere", "wert": 220},
+        {"fuer": "Stillende", "wert": 230}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('ID')", "wert": {"m20": 150, "m30": 150, "m55": 150, "m70": 150, "w20": 150, "w30": 150, "w55": 150, "w70": 150, "schwanger": 220, "stillend": 230}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Empfohlene Jodzufuhr, Ableitung 2025", "url": "https://www.dge.de/wissenschaft/referenzwerte/jod/", "gelesen": "original"}
+      ],
+      "notiz": "Überschrift „Empfohlene Jodzufuhr“. DGE rät Schwangeren und Stillenden zusätzlich zu 100 µg (Schwangere bis 150 µg) als Präparat, bei Schilddrüsenerkrankung nach ärztlicher Rücksprache.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.folat",
+      "name": "Folat",
+      "einheit": "µg Folat-Äquivalente/Tag",
+      "werte": [
+        {"fuer": "Männer und Frauen ab 19", "wert": 300},
+        {"fuer": "Schwangere", "wert": 550},
+        {"fuer": "Stillende", "wert": 450}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('FOL')", "wert": {"m20": 300, "m30": 300, "m55": 300, "m70": 300, "w20": 300, "w30": 300, "w55": 300, "w70": 300, "schwanger": 550, "stillend": 450}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Folat, Ableitung 2015", "url": "https://www.dge.de/wissenschaft/referenzwerte/folat/", "gelesen": "original"}
+      ],
+      "notiz": "1 µg Äquivalent = 1 µg Nahrungsfolat = 0,5 µg Folsäure. Bei Kinderwunsch und im 1. Schwangerschaftsdrittel zusätzlich 400 µg Folsäure. Als Schätzwert sind nur Säuglingswerte markiert.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.vitamin-c",
+      "name": "Vitamin C",
+      "einheit": "mg/Tag",
+      "werte": [
+        {"fuer": "Männer ab 19", "wert": 110},
+        {"fuer": "Frauen ab 19", "wert": 95},
+        {"fuer": "Raucher", "wert": 155},
+        {"fuer": "Raucherinnen", "wert": 135},
+        {"fuer": "Schwangere ab dem 4. Monat", "wert": 105},
+        {"fuer": "Stillende", "wert": 125}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('VITC')", "wert": {"m20": 110, "m30": 110, "m55": 110, "m70": 110, "w20": 95, "w30": 95, "w55": 95, "w70": 95, "schwanger": 105, "stillend": 125}},
+        {"ausdruck": "[ref('VITC', 'm', 30, { raucher: true }), ref('VITC', 'w', 30, { raucher: true })]", "wert": [155, 135]}
+      ],
+      "abweichung": "Schwanger: 105 mg gilt erst ab dem 4. Monat, die App nimmt ihn durchgehend.",
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Empfohlene Vitamin-C-Zufuhr, Ableitung 2015", "url": "https://www.dge.de/wissenschaft/referenzwerte/vitamin-c/", "gelesen": "original"}
+      ],
+      "notiz": "105 mg gilt erst ab dem 4. Monat; vorher nennt die Tabelle keinen eigenen Wert (also 95). Die App nimmt 105 durchgehend. Rauchen wird bei schwanger/stillend nicht berücksichtigt; dafür nennt die DGE-Seite keinen Wert.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.vitamin-b12",
+      "name": "Vitamin B12",
+      "einheit": "µg/Tag",
+      "werte": [
+        {"fuer": "Männer und Frauen ab 19", "wert": 4.0},
+        {"fuer": "Schwangere", "wert": 4.5},
+        {"fuer": "Stillende", "wert": 5.5}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('VITB12')", "wert": {"m20": 4, "m30": 4, "m55": 4, "m70": 4, "w20": 4, "w30": 4, "w55": 4, "w70": 4, "schwanger": 4.5, "stillend": 5.5}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Schätzwerte, Ableitung 2018", "url": "https://www.dge.de/wissenschaft/referenzwerte/vitamin-b12/", "gelesen": "original"}
+      ],
+      "notiz": "In allen vier Altersgruppen gleich. Einstufung stimmt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.vitamin-a",
+      "name": "Vitamin A",
+      "einheit": "µg RAE/Tag",
+      "werte": [
+        {"fuer": "Männer 19 bis unter 65", "wert": 850},
+        {"fuer": "Männer ab 65", "wert": 800},
+        {"fuer": "Frauen ab 19", "wert": 700},
+        {"fuer": "Schwangere", "wert": 800},
+        {"fuer": "Stillende", "wert": 1300}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('VITAA')", "wert": {"m20": 850, "m30": 850, "m55": 850, "m70": 800, "w20": 700, "w30": 700, "w55": 700, "w70": 700, "schwanger": 800, "stillend": 1300}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Empfohlene Vitamin A-Zufuhr", "url": "https://www.dge.de/wissenschaft/referenzwerte/vitamin-a/", "gelesen": "original"}
+      ],
+      "notiz": "RAE = Retinol-Aktivitätsäquivalente (1 µg Retinol = 12 µg Beta-Carotin). Altersgrenze 65 und Einstufung stimmen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.vitamin-e",
+      "name": "Vitamin E",
+      "einheit": "mg RRR-α-Tocopherol/Tag",
+      "werte": [
+        {"fuer": "Männer und Frauen ab 19", "wert": 8},
+        {"fuer": "Schwangere", "wert": 8},
+        {"fuer": "Stillende", "wert": 13}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('VITE')", "wert": {"m20": 8, "m30": 8, "m55": 8, "m70": 8, "w20": 8, "w30": 8, "w55": 8, "w70": 8, "schwanger": 8, "stillend": 13}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Schätzwerte", "url": "https://www.dge.de/wissenschaft/referenzwerte/vitamin-e/", "gelesen": "original"}
+      ],
+      "notiz": "1 mg RRR-α-Tocopherol = 2 mg all-rac-α-Tocopherol. Einstufung stimmt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.vitamin-b1",
+      "name": "Vitamin B1 (Thiamin)",
+      "einheit": "mg/Tag",
+      "werte": [
+        {"fuer": "Männer 19 bis unter 25", "wert": 1.3},
+        {"fuer": "Männer 25 bis unter 65", "wert": 1.2},
+        {"fuer": "Männer ab 65", "wert": 1.1},
+        {"fuer": "Frauen ab 19", "wert": 1.0},
+        {"fuer": "Schwangere 2. Trimester", "wert": 1.2},
+        {"fuer": "Schwangere 3. Trimester", "wert": 1.3},
+        {"fuer": "Stillende", "wert": 1.3}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('THIA')", "wert": {"m20": 1.3, "m30": 1.2, "m55": 1.2, "m70": 1.1, "w20": 1, "w30": 1, "w55": 1, "w70": 1, "schwanger": 1.3, "stillend": 1.3}}
+      ],
+      "abweichung": "Schwanger: Die App nimmt den höchsten Wert (3. Trimester).",
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Empfohlene Thiaminzufuhr", "url": "https://www.dge.de/wissenschaft/referenzwerte/thiamin/", "gelesen": "original"}
+      ],
+      "notiz": "Schwanger 1,3 gilt nur im 3. Trimester; für das 1. Trimester hat die Tabelle keine Zeile (also 1,0). Einheitswert der App = höchster Wert.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.vitamin-b2",
+      "name": "Vitamin B2 (Riboflavin)",
+      "einheit": "mg/Tag",
+      "werte": [
+        {"fuer": "Männer 19 bis unter 51", "wert": 1.4},
+        {"fuer": "Männer ab 51", "wert": 1.3},
+        {"fuer": "Frauen 19 bis unter 51", "wert": 1.1},
+        {"fuer": "Frauen ab 51", "wert": 1.0},
+        {"fuer": "Schwangere 2. Trimester", "wert": 1.3},
+        {"fuer": "Schwangere 3. Trimester", "wert": 1.4},
+        {"fuer": "Stillende", "wert": 1.4}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('RIBF')", "wert": {"m20": 1.4, "m30": 1.4, "m55": 1.3, "m70": 1.3, "w20": 1.1, "w30": 1.1, "w55": 1, "w70": 1, "schwanger": 1.4, "stillend": 1.4}}
+      ],
+      "abweichung": "Schwanger: Die App nimmt den höchsten Wert (3. Trimester).",
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Empfohlene Riboflavinzufuhr, Ableitung 2015", "url": "https://www.dge.de/wissenschaft/referenzwerte/riboflavin/", "gelesen": "original"}
+      ],
+      "notiz": "Schwanger 1,4 gilt nur im 3. Trimester; für das 1. Trimester keine Zeile (also 1,1). Einheitswert der App = höchster Wert.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.niacin",
+      "name": "Niacin",
+      "einheit": "mg Niacin-Äquivalente/Tag",
+      "werte": [
+        {"fuer": "Männer 19 bis unter 25", "wert": 16},
+        {"fuer": "Männer 25 bis unter 65", "wert": 15},
+        {"fuer": "Männer ab 65", "wert": 14},
+        {"fuer": "Frauen 19 bis unter 25", "wert": 13},
+        {"fuer": "Frauen 25 bis unter 51", "wert": 12},
+        {"fuer": "Frauen ab 51", "wert": 11},
+        {"fuer": "Schwangere 2. Trimester", "wert": 14},
+        {"fuer": "Schwangere 3. Trimester", "wert": 16},
+        {"fuer": "Stillende", "wert": 16}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('NIAEQ')", "wert": {"m20": 16, "m30": 15, "m55": 15, "m70": 14, "w20": 13, "w30": 12, "w55": 11, "w70": 11, "schwanger": 16, "stillend": 16}}
+      ],
+      "abweichung": "Schwanger: Die App nimmt den höchsten Wert (16 mg, 3. Trimester).",
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Empfohlene Niacinzufuhr, Ableitung 2015", "url": "https://www.dge.de/wissenschaft/referenzwerte/niacin/", "gelesen": "original"}
+      ],
+      "notiz": "Für das 1. Trimester hat die Tabelle keine Zeile (also 12–13). Bis 24.12.2026 rechnete die App schwanger mit 15 mg.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.vitamin-b6",
+      "name": "Vitamin B6",
+      "einheit": "mg/Tag",
+      "werte": [
+        {"fuer": "Männer ab 19", "wert": 1.6},
+        {"fuer": "Frauen ab 19", "wert": 1.4},
+        {"fuer": "Schwangere 1. Trimester", "wert": 1.5},
+        {"fuer": "Schwangere 2. und 3. Trimester", "wert": 1.8},
+        {"fuer": "Stillende", "wert": 1.6}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('VITB6')", "wert": {"m20": 1.6, "m30": 1.6, "m55": 1.6, "m70": 1.6, "w20": 1.4, "w30": 1.4, "w55": 1.4, "w70": 1.4, "schwanger": 1.8, "stillend": 1.6}}
+      ],
+      "abweichung": "Schwanger: Die App fragt das Trimester nicht ab und nimmt den höchsten Wert (1,8 mg).",
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Vitamin B6, Ableitung 2019", "url": "https://www.dge.de/wissenschaft/referenzwerte/vitamin-b6/", "gelesen": "original"}
+      ],
+      "notiz": "Bis 24.12.2026 rechnete die App schwanger mit 1,6 mg, das steht in keiner Zeile der Quelle.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.omega3-ala",
+      "name": "Omega-3 (Alpha-Linolensäure)",
+      "einheit": "% der Energie",
+      "werte": [
+        {"fuer": "alle Altersgruppen", "wert": 0.5}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "(ref('ALA', 'm', 30, {}, 2000) * 9) / 2000", "wert": 0.005}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Fett, essenzielle Fettsäuren", "url": "https://www.dge.de/wissenschaft/referenzwerte/fett-essenzielle-fettsaeuren/", "gelesen": "original"},
+        {"titel": "EU-Kommission, Knowledge4Policy: Dietary fats, Tabelle 4 (gibt EFSA 2010 wieder)", "url": "https://knowledge-for-policy.ec.europa.eu/health-promotion-knowledge-gateway/dietary-fats-table-4_en", "gelesen": "sekundaer"}
+      ],
+      "notiz": "DGE-Fußnote c: „Hierbei handelt es sich um Schätzwerte.“ EFSA nennt ebenfalls 0,5 %.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.omega3-epa-dha",
+      "name": "Omega-3 (EPA + DHA)",
+      "einheit": "mg/Tag",
+      "werte": [
+        {"fuer": "Erwachsene, EPA + DHA (EFSA)", "wert": 250},
+        {"fuer": "Schwangere und Stillende, zusätzlich DHA (EFSA)", "wert": [100, 200]},
+        {"fuer": "Schwangere und Stillende, DHA mindestens (DGE)", "wert": 200}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('EPADHA')", "wert": {"m20": 250, "m30": 250, "m55": 250, "m70": 250, "w20": 250, "w30": 250, "w55": 250, "w70": 250, "schwanger": 350, "stillend": 350}}
+      ],
+      "abweichung": "Schwanger und stillend rechnet die App mit 250 + 100 mg, also dem unteren Ende des EFSA-Zuschlags.",
+      "quellen": [
+        {"titel": "EFSA (2012): long-chain omega-3 fatty acids", "url": "https://www.efsa.europa.eu/en/press/news/120727", "gelesen": "original"},
+        {"titel": "EU-Kommission, Knowledge4Policy: Dietary fats, Tabelle 4 (gibt EFSA 2010 wieder)", "url": "https://knowledge-for-policy.ec.europa.eu/health-promotion-knowledge-gateway/dietary-fats-table-4_en", "gelesen": "sekundaer"},
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Fett, essenzielle Fettsäuren, Fußnote d", "url": "https://www.dge.de/wissenschaft/referenzwerte/fett-essenzielle-fettsaeuren/", "gelesen": "original"}
+      ],
+      "notiz": "„250mg a day is an adequate intake“. Den Zuschlag von 100–200 mg DHA für Schwangere und Stillende gibt es nur in der Wiedergabe der EU-Kommission zu lesen, das EFSA-Gutachten selbst ist nicht eingesehen. Die DGE nennt mindestens 200 mg DHA am Tag.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.vitamin-d",
+      "name": "Vitamin D",
+      "einheit": "µg/Tag",
+      "werte": [
+        {"fuer": "Männer und Frauen ab 19, auch Schwangere und Stillende", "wert": 20}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('VITD')", "wert": {"m20": 20, "m30": 20, "m55": 20, "m70": 20, "w20": 20, "w30": 20, "w55": 20, "w70": 20, "schwanger": 20, "stillend": 20}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Schätzwerte bei fehlender endogener Synthese", "url": "https://www.dge.de/wissenschaft/referenzwerte/vitamin-d/", "gelesen": "original"}
+      ],
+      "notiz": "Übliche Lebensmittel liefern laut DGE 2 bis 4 µg am Tag. Einstufung und Einschränkung stimmen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.vitamin-k",
+      "name": "Vitamin K",
+      "einheit": "µg/Tag",
+      "werte": [
+        {"fuer": "Männer 19 bis unter 51", "wert": 70},
+        {"fuer": "Männer ab 51", "wert": 80},
+        {"fuer": "Frauen 19 bis unter 51", "wert": 60},
+        {"fuer": "Frauen ab 51", "wert": 65},
+        {"fuer": "Schwangere", "wert": 60},
+        {"fuer": "Stillende", "wert": 60}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('VITK')", "wert": {"m20": 70, "m30": 70, "m55": 80, "m70": 80, "w20": 60, "w30": 60, "w55": 65, "w70": 65, "schwanger": 60, "stillend": 60}}
+      ],
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Schätzwerte, Ableitung 2000", "url": "https://www.dge.de/wissenschaft/referenzwerte/vitamin-k/", "gelesen": "original"}
+      ],
+      "notiz": "Altersgrenze 51 und Einstufung stimmen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.altersgrenzen",
+      "name": "Altersgrenzen Erwachsener",
+      "einheit": "Jahre",
+      "werte": [
+        {"fuer": "Gruppe 1", "wert": [19, 25]},
+        {"fuer": "Gruppe 2", "wert": [25, 51]},
+        {"fuer": "Gruppe 3", "wert": [51, 65]},
+        {"fuer": "Gruppe 4, ab", "wert": 65}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/naehrstoffe.ts", "text": "const alt = a >= 65"},
+        {"datei": "src/naehrstoffe.ts", "text": "const mittel = a >= 51 && a < 65"},
+        {"datei": "src/naehrstoffe.ts", "text": "const jung = a < 25"}
+      ],
+      "abweichung": "Unter 19 Jahren nimmt die App die Werte für junge Erwachsene. Die DGE hat dort zum Teil andere.",
+      "quellen": [
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Niacin, Altersgruppen", "url": "https://www.dge.de/wissenschaft/referenzwerte/niacin/", "gelesen": "original"},
+        {"titel": "DGE/ÖGE (3. Auflage 2025): Thiamin, Altersgruppen", "url": "https://www.dge.de/wissenschaft/referenzwerte/thiamin/", "gelesen": "original"}
+      ],
+      "notiz": "Obergrenze jeweils ausschließend („bis unter“). Einschränkungen: Unter 19 gelten andere DGE-Werte, z. B. 15 bis unter 19: Vitamin A 950/800 µg, B1 1,4/1,1 mg, B2 1,6/1,2 mg, Magnesium 330/260 mg, Vitamin C 105/90 mg; der Quellentext der App weist darauf nicht hin. alterAus() rechnet nur Jahr minus Geburtsjahr, der Wechsel kann also bis zu ein Jahr zu früh kommen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.erratum-2026",
+      "name": "DGE-Erratum Mai 2026",
+      "einheit": "–",
+      "werte": [
+        {"fuer": "geänderte Referenzwerte", "wert": 0}
+      ],
+      "sicherheit": "belegt",
+      "app": [],
+      "quellen": [
+        {"titel": "DGE/ÖGE (Mai 2026): Erratum Nr. 1 zur 3. Auflage", "url": "https://www.dge.de/fileadmin/dok/wissenschaft/referenzwerte/Erratum_Referenzwerte_1_2026.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Einzige Korrektur: Kapitel Ballaststoffe, S. 6, Tabelle 3, Spaltenüberschrift „g/100 g“ statt „mg/100 g“. Die DGE will das Dokument fortlaufend ergänzen, also regelmäßig neu ansehen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.jodsalz-gehalt",
+      "name": "Jodgehalt von Jodsalz",
+      "einheit": "µg je g Salz",
+      "werte": [
+        {"fuer": "Durchschnitt", "wert": 20},
+        {"fuer": "erlaubter Bereich", "wert": [15, 25]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/auswertung.ts", "text": "ca. 20 µg Jod pro g"}
+      ],
+      "quellen": [
+        {"titel": "BfR: Fragen und Antworten zur Jodversorgung", "url": "https://www.bfr.bund.de/fragen-und-antworten/thema/jodversorgung-in-deutschland-wieder-ruecklaeufig-tipps-fuer-eine-gute-jodversorgung/", "gelesen": "original"},
+        {"titel": "BfR: Declining iodine intake in the population, S. 1 und 10–11", "url": "https://www.bfr.bund.de/cm/349/declining-iodine-intake-in-the-population-model-scenarios-to-improve-iodine-intake.pdf", "gelesen": "original"}
+      ],
+      "notiz": "BfR: „durchschnittlich 20 Milligramm pro Kilogramm“, Mindestgehalt 15, Höchstgehalt 25 mg/kg. Das BfR schlägt 30 mg/kg als Höchstgehalt vor.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.jodsalz-haushalt",
+      "name": "Jod aus Jodsalz im Haushalt",
+      "einheit": "µg Jod/Tag",
+      "werte": [
+        {"fuer": "Frauen, die Jodsalz verwenden (Median)", "wert": 18},
+        {"fuer": "Männer, die Jodsalz verwenden (Median)", "wert": 21}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/auswertung.ts", "text": "'ja' ? [20, 60]"}
+      ],
+      "abweichung": "Die Spanne bis 60 µg (3 g Salz) ist eine eigene Annahme.",
+      "quellen": [
+        {"titel": "BfR: Declining iodine intake in the population, S. 1 und 10–11", "url": "https://www.bfr.bund.de/cm/349/declining-iodine-intake-in-the-population-model-scenarios-to-improve-iodine-intake.pdf", "gelesen": "original"},
+        {"titel": "BfR: Blutdrucksenkung durch weniger Salz in Lebensmitteln, Abschnitt 3.4.4", "url": "https://www.bfr.bund.de/cm/343/blutdrucksenkung-durch-weniger-salz-in-lebensmitteln.pdf", "gelesen": "original"}
+      ],
+      "notiz": "BfR: zusätzlich im Median „18 and 21 µg of iodine per day“, also etwa 1 g Haushaltssalz. Die App rechnet 20 µg (bis 24.12.2026: 30 µg).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.wasser-typisch",
+      "name": "Typische Mineralwasserwerte (obere Grenze)",
+      "einheit": "mg/l",
+      "werte": [
+        {"fuer": "Calcium, höchste gefundene Werte", "wert": [579, 654]},
+        {"fuer": "Magnesium, höchste gefundene Werte", "wert": [122, 182]},
+        {"fuer": "Natrium, höchste gefundene Werte", "wert": [241, 924]},
+        {"fuer": "Kalium, ein natriumreiches Wasser", "wert": 16.1}
+      ],
+      "sicherheit": "offen",
+      "app": [
+        {"ausdruck": "mikro.WASSER.typisch", "wert": {"MG": [0, 12], "CA": [0, 35], "K": [0, 2], "NACL": [0, 0.05]}},
+        {"ausdruck": "mikro.WASSER_MAX", "wert": {"CA": 70, "MG": 20, "K": 3, "NACL": 0.25}}
+      ],
+      "quellen": [
+        {"titel": "OSD e. V. (2025): Mineralwasser mit viel Calcium, Tabelle", "url": "https://www.osd-ev.org/application/files/7317/6250/6303/Mineralwasser_mit_viel_Calcium_Tabelle_2025.pdf", "gelesen": "sekundaer"},
+        {"titel": "REWE: Staatl. Fachingen Still, Mineralstoffangaben", "url": "https://www.rewe.de/shop/p/staatl-fachingen-heilwasser-still-0-75l/6677282", "gelesen": "sekundaer"},
+        {"titel": "Mineral- und Tafelwasser-Verordnung, Anlage 6 (zu § 9 Abs. 3)", "url": "https://www.gesetze-im-internet.de/min_tafelwv/anlage_6.html", "gelesen": "original"}
+      ],
+      "notiz": "Spanne für Wasser ohne Angaben: Mg 0–120, Ca 0–350, K 0–20, Na bis 200 mg/l, eigene Festlegung. Höhere Etikettwerte bleiben jetzt gültig bis Ca 700, Mg 200, Na 1000 mg/l (bis 24.12.2026 wurden sie ab dem 1,5-Fachen der Spanne gelöscht). Es fehlt eine repräsentative Übersicht der Wässer im Handel. Die Calciumliste ist nach Calcium ausgewählt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.toleranz-etikett",
+      "name": "EU-Toleranzen für Nährwertangaben",
+      "einheit": "relative Abweichung in %",
+      "werte": [
+        {"fuer": "Vitamine", "wert": [-35, 50]},
+        {"fuer": "Mineralstoffe", "wert": [-35, 45]},
+        {"fuer": "Zucker, Ballaststoffe bei 10–40 g/100 g", "wert": [-20, 20]},
+        {"fuer": "Gesättigte Fette ab 4 g/100 g", "wert": [-20, 20]},
+        {"fuer": "Salz ab 1,25 g/100 g", "wert": [-20, 20]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "[['VITC', 10], ['MG', 10], ['FIBT', 5], ['FIBT', 20], ['FIBT', 50], ['FASAT', 2], ['FASAT', 10], ['NACL', 0.5], ['NACL', 2]].map(([id, v]) => mikro.etikettSpanne(id, v))", "wert": [[0.35, 0.5], [0.35, 0.45], [0.4, 0.4], [0.2, 0.2], [0.16, 0.16], [0.4, 0.4], [0.2, 0.2], [0.75, 0.75], [0.2, 0.2]]}
+      ],
+      "quellen": [
+        {"titel": "EU-Kommission (2012): Guidance document on tolerances, Tabellen 1–3 (Kopie bei FSAI)", "url": "https://www.fsai.ie/getmedia/71c87819-77a7-4bf2-b741-2f11cf019c2d/EU-guidance-tolerances.pdf", "gelesen": "original"}
+      ],
+      "notiz": "EU-Leitfaden, keine Verordnung. Kleine Gehalte haben feste Grenzen: Zucker und Ballaststoffe unter 10 g ±2 g, über 40 g ±8 g; gesättigte Fette unter 4 g ±0,8 g; Salz unter 1,25 g ±0,375 g. Die App rechnet genau so, als Anteil höchstens 100 %. Bis 24.12.2026 galt −35/+50 % für alles.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.wasser-calciumhaltig",
+      "name": "Calciumreiches Mineralwasser, Schwelle",
+      "einheit": "mg/l",
+      "werte": [
+        {"fuer": "„calciumhaltig“, mehr als", "wert": 150}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/tipps.ts", "text": "(über 150 mg/l)"}
+      ],
+      "quellen": [
+        {"titel": "Mineral- und Tafelwasser-Verordnung, Anlage 6 (zu § 9 Abs. 3)", "url": "https://www.gesetze-im-internet.de/min_tafelwv/anlage_6.html", "gelesen": "original"}
+      ],
+      "notiz": "„Der Calciumgehalt beträgt mehr als 150 mg/l“. Amtlich heißt es „calciumhaltig“, nicht „calciumreich“; OSD spricht erst ab 300 mg/l von calciumreich. Laut buzer.de ist Anlage 6 weiter in Kraft.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.wasser-magnesiumhaltig",
+      "name": "Magnesiumreiches Mineralwasser, Schwelle",
+      "einheit": "mg/l",
+      "werte": [
+        {"fuer": "„magnesiumhaltig“, mehr als", "wert": 50}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/tipps.ts", "text": "(über 50 mg/l)"}
+      ],
+      "quellen": [
+        {"titel": "Mineral- und Tafelwasser-Verordnung, Anlage 6 (zu § 9 Abs. 3)", "url": "https://www.gesetze-im-internet.de/min_tafelwv/anlage_6.html", "gelesen": "original"}
+      ],
+      "notiz": "„Der Magnesiumgehalt beträgt mehr als 50 mg/l“. Amtlich heißt es „magnesiumhaltig“.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "naehrstoff.eisen",
+      "name": "Eisen",
+      "einheit": "mg/Tag",
+      "werte": [
+        {"fuer": "Männer ab 19", "wert": 11},
+        {"fuer": "Frauen mit Regelblutung", "wert": 16},
+        {"fuer": "Frauen ohne Regelblutung vor den Wechseljahren", "wert": 11},
+        {"fuer": "Frauen nach den Wechseljahren", "wert": 14},
+        {"fuer": "Frauen ab 65", "wert": 14},
+        {"fuer": "Schwangere", "wert": 27},
+        {"fuer": "Nach der Geburt, stillend oder nicht", "wert": 16}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "refs('FE')", "wert": {"m20": 11, "m30": 11, "m55": 11, "m70": 11, "w20": 16, "w30": 16, "w55": 14, "w70": 14, "schwanger": 27, "stillend": 16}},
+        {"ausdruck": "ref('FE', 'w', 40, { menstruation: false })", "wert": 11},
+        {"ausdruck": "ref('FE', 'w', 45, { menstruation: false, menopause: true })", "wert": 14},
+        {"ausdruck": "ref('FE', 'w', 54, { menstruation: true })", "wert": 16}
+      ],
+      "abweichung": "Hormonspirale oder entfernte Gebärmutter nennt die DGE nicht eigens, die App zählt sie als „ohne Regelblutung“. Nicht stillende Frauen nach einer Geburt erkennt sie nicht.",
+      "quellen": [
+        {"titel": "DGE/ÖGE: Referenzwerte Eisen, Tabelle und Fußnote d", "url": "https://www.dge.de/wissenschaft/referenzwerte/eisen/", "gelesen": "original"},
+        {"titel": "DGE: FAQ Eisen, Fragen 3 und 4", "url": "https://www.dge.de/gesunde-ernaehrung/faq/eisen/", "gelesen": "original"},
+        {"titel": "EFSA (2015): Dietary Reference Values for iron", "url": "https://www.efsa.europa.eu/en/efsajournal/pub/4254", "gelesen": "original"},
+        {"titel": "Gesundheitsportal Österreich: Eisen", "url": "https://www.gesundheit.gv.at/leben/ernaehrung/vitamine-mineralstoffe/spurenelemente/eisen.html", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Nach den Wechseljahren sind sich die Quellen uneinig: DGE 14 mg, EFSA 11 mg. Die App folgt der DGE. Begründung in docs/recherche/eisen.md.",
+      "geprueft": "2026-12-24"
+    }
+  ]
+}

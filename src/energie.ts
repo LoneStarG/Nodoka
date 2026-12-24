@@ -36,7 +36,8 @@ export interface Profil {
 }
 
 /**
- * PAR-Werte (Vielfaches des Grundumsatzes) nach FAO/WHO/UNU 2004, Tabelle 5.1.
+ * PAR-Werte (Vielfaches des Grundumsatzes) nach FAO/WHO/UNU 2004, Tabelle 5.1;
+ * „Gehen, Haushalt“ ist ein Mittel aus zwei Zeilen (wissen/energie.json).
  * PAL = Summe(Stunden × PAR) / 24.
  */
 export const TAETIGKEITEN: { id: keyof Tagesablauf | 'ruhe'; name: string; bsp: string; par: number }[] = [
@@ -138,18 +139,18 @@ export function bedarf(p: Profil, kg: number): Bedarf | null {
 // ─────────────────────────── Sport ───────────────────────────
 
 /** Werte aus dem Compendium of Physical Activities 2024 (km/h → MET), Zwischenwerte werden interpoliert */
-const LAUFEN_MET: [number, number][] = [
-  [4.2, 3.3], [6.6, 6.5], [7.3, 7.8], [8.2, 8.5], [9.1, 9.0], [9.9, 9.3], [10.8, 10.5], [11.3, 11.0],
+export const LAUFEN_MET: [number, number][] = [
+  [5.1, 3.3], [6.6, 6.5], [7.3, 7.8], [8.2, 8.5], [9.1, 9.0], [9.9, 9.3], [10.8, 10.5], [11.3, 11.0],
   [12.1, 11.8], [12.9, 12.0], [13.8, 12.5], [14.5, 13.0], [15.2, 14.8], [16.1, 14.8], [17.7, 16.8],
   [19.3, 18.5], [20.9, 19.8], [22.5, 23.0],
 ]
-const GEHEN_MET: [number, number][] = [
-  [2.4, 2.3], [3.5, 2.8], [5.0, 3.8], [6.0, 4.8], [6.7, 5.5], [7.5, 7.0], [8.5, 8.5],
+export const GEHEN_MET: [number, number][] = [
+  [2.4, 2.3], [3.5, 2.8], [5.0, 3.8], [6.0, 4.8], [6.8, 5.5], [7.6, 7.0], [8.5, 8.5],
 ]
-const RAD_MET: [number, number][] = [
+export const RAD_MET: [number, number][] = [
   [8.9, 3.5], [15.1, 5.8], [17.7, 6.8], [20.9, 8.0], [24.1, 10.0], [28.2, 12.0], [33.8, 16.8],
 ]
-const INLINE_MET: [number, number][] = [
+export const INLINE_MET: [number, number][] = [
   [14.4, 7.5], [17.7, 9.8], [21.3, 12.3], [24.0, 15.5],
 ]
 
@@ -350,7 +351,7 @@ export function radLeistung(kmh: number, kg: number, rad: Radtyp, hm: number, mi
   const m = kg + r.kg
   const flach = r.crr * m * G * v + 0.5 * 1.2 * r.cda * v ** 3
   const steigen = (m * G * hm) / (min * 60)
-  return flach / 0.97 + steigen
+  return (flach + steigen) / 0.97
 }
 
 /** Ruheumsatz in der Zeit (1 MET = 1 kcal je kg und Stunde) */

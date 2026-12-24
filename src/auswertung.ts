@@ -117,6 +117,7 @@ interface Posten {
 function status(id: NId, mitte: number, hi: number, ref: Referenz | null, art: string, erfasst: number): Status {
   if (art === 'info' || !ref) return 'info'
   if (erfasst < 0.5) return 'wenig'
+  // Schwellen: eigene Festlegung (wissen/ziele.json)
   const q = mitte / ref.wert
   if (art === 'grenze') return q <= 1 ? 'rahmen' : q <= 1.3 ? 'blick' : 'viel'
   if (q >= 0.9) return 'gut'
@@ -194,8 +195,9 @@ export function bericht(d: Daten, p: Person | null, bis: string): Bericht {
     // dazu 10 % für Portionsgrößen und systematische Abweichungen (eigene Annahme)
     const dLo = Math.sqrt(varLo) / n + 0.1 * bekannt
     const dHi = Math.sqrt(varHi) / n + 0.1 * bekannt
-    // Jodsalz im Haushalt fehlt in den Einträgen: ca. 20 µg Jod pro g, bei 1,5–3 g Salz am Tag
-    const jod = def.id === 'ID' ? (p?.gp.jodsalz === 'ja' ? [30, 60] : p?.gp.jodsalz === 'nein' ? [0, 0] : [0, 60]) : [0, 0]
+    // Jodsalz im Haushalt fehlt in den Einträgen: ca. 20 µg Jod pro g, im Median etwa 1 g
+    // Salz am Tag (BfR). Die Obergrenze von 3 g ist eine eigene Annahme.
+    const jod = def.id === 'ID' ? (p?.gp.jodsalz === 'ja' ? [20, 60] : p?.gp.jodsalz === 'nein' ? [0, 0] : [0, 60]) : [0, 0]
     const mitte = bekannt + hoch + jod[0]
     const lo = Math.max(0, bekannt - dLo)
     const hi = bekannt + dHi + hoch * 1.5 + offenHi / n + jod[1]

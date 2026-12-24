@@ -61,7 +61,7 @@ Spalte **Art**: *Ziel* = Wert soll erreicht werden („Abdeckung“). *Orientier
 
 ## 4. Referenzwerte (DGE/ÖGE 2025, Erwachsene, pro Tag)
 
-Angegeben als Männer / Frauen; ein Wert gilt für beide. Werte für 19–<25 und 25–<51 Jahre sind meist gleich. Abweichungen für Ältere sind genannt. Alle Werte stammen direkt von den DGE-Einzelseiten. Vor dem Bau gegen das DGE-Erratum vom Mai 2026 prüfen (Inhalt noch nicht eingesehen).
+Angegeben als Männer / Frauen; ein Wert gilt für beide. Werte für 19–<25 und 25–<51 Jahre sind meist gleich. Abweichungen für Ältere sind genannt. Alle Werte stammen direkt von den DGE-Einzelseiten. Das DGE-Erratum vom Mai 2026 ändert keinen Referenzwert (geprüft 24.12.2026). Maßgeblich ist `wissen/naehrstoffe.json`.
 
 | Nährstoff | 19–<51 | 51–<65 | ≥ 65 | Schwanger | Stillend | Art |
 |---|---|---|---|---|---|---|
@@ -267,7 +267,7 @@ Die Gründe sind meist unterschiedliche Methoden (Biomarker, Bilanzstudien oder 
 
 1. ~~**BLS-Füllquote messen**~~ erledigt, siehe Abschnitt 13. (Jod, Vitamin D, Vitamin K, B12, Einzelfettsäuren). Die BLS-Excel-Datei muss dafür von einem Rechner mit Zugang zu blsdb.de geladen werden; dann `python3 -I tools/recherche/bls_fuellquote.py BLS_4_0_Daten_2025_DE.xlsx`.
 2. **OFF-API v3 prüfen:** Liefert sie je Nährstoff die Quelle (Packung, Hersteller, geschätzt)?
-3. **DGE-Erratum Mai 2026** einsehen und Werte abgleichen.
+3. ~~**DGE-Erratum Mai 2026** einsehen~~ erledigt am 24.12.2026: betrifft nur eine Spaltenüberschrift bei Ballaststoffen.
 4. Einige EFSA-Bedarfswerte sind nur über Sekundärquellen belegt (siehe `referenzwerte.md`, Abschnitt 9). Für die App unkritisch, weil DGE die Hauptquelle ist.
 5. Prüfen, ob BLS-Werte für Brot und Wurst schon Jodsalz annehmen.
 6. Spannen je Herkunft an echten Daten kalibrieren (z. B. Etikett gegen BLS bei Produkten, die beides haben).

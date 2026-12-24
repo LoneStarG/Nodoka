@@ -41,6 +41,21 @@ const SPANNE: Record<Exclude<Herkunft, 'k' | 'r'>, [number, number]> = {
   u: [0.4, 0.4],
   o: [0.5, 0.5],
 }
+/**
+ * Erlaubte Abweichung auf Etiketten nach dem EU-Leitfaden (wissen/naehrstoffe.json, toleranz-etikett).
+ * Bei kleinen Gehalten gilt eine feste Menge in g; als Anteil höchstens 100 %.
+ */
+export function etikettSpanne(id: NId, v: number): [number, number] {
+  const g = NDEF[id].gruppe
+  if (g === 'mineral') return [0.35, 0.45]
+  if (g !== 'basis') return SPANNE.e
+  if (!(v > 0)) return [0, 0]
+  const fest =
+    id === 'FASAT' ? (v < 4 ? 0.8 : 0) : id === 'NACL' ? (v < 1.25 ? 0.375 : 0) : v < 10 ? 2 : v > 40 ? 8 : 0
+  const r = fest ? Math.min(1, fest / v) : 0.2
+  return [r, r]
+}
+
 const SPANNE_K: Record<1 | 2 | 3, [number, number]> = { 1: [0.5, 0.5], 2: [0.75, 0.75], 3: [1, 1] }
 
 // ---------------------------------------------------------------------------
@@ -106,7 +121,13 @@ export interface Hinweis {
   proLiter?: boolean
 }
 
-const WASSER: Hinweis = {
+/**
+ * Mehr pro 100 ml ist bei Wasser vermutlich ein Eingabefehler. Bewusst über den höchsten gefundenen
+ * Etikettwerten (Ca 654, Mg 182, Na 924 mg/l), eigene Festlegung: wissen/naehrstoffe.json.
+ */
+export const WASSER_MAX: Partial<Record<NId, number>> = { CA: 70, MG: 20, K: 3, NACL: 0.25 }
+
+export const WASSER: Hinweis = {
   text: 'Mineralwasser kann viel Magnesium und Calcium liefern. Die Werte stehen auf dem Etikett.',
   // mg pro 100 ml (Mg 1–120 mg/l, Ca 5–350 mg/l, Na bis 200 mg/l, K bis 20 mg/l); Salz in g
   typisch: { MG: [0, 12], CA: [0, 35], K: [0, 2], NACL: [0, 0.05] },
@@ -227,7 +248,7 @@ function ausMikro(m: Mikro | undefined, ziel: Partial<Record<NId, Wert>>) {
   for (const [id, x] of Object.entries(m) as [NId, [number, MikroHerkunft]][]) {
     if (!x || !(id in NDEF) || !Number.isFinite(x[0]) || ziel[id]) continue
     const h = x[1] === 'n' || x[1] === 'e' || x[1] === 'o' ? x[1] : 'o'
-    ziel[id] = { v: x[0], h, r: SPANNE[h] }
+    ziel[id] = { v: x[0], h, r: h === 'o' ? SPANNE.o : etikettSpanne(id, x[0]) }
   }
 }
 
@@ -268,9 +289,9 @@ function einfacheWerte(lm: Lebensmittel): LmWerte {
   }
   // Bei Wasser unplausibel hohe Werte verwerfen (häufiger Faktor-10-Fehler bei OFF)
   if (hinweis) {
-    for (const [id, [, hi]] of Object.entries(hinweis.typisch) as [NId, [number, number]][]) {
+    for (const [id, hoechstens] of Object.entries(WASSER_MAX) as [NId, number][]) {
       const w = werte[id]
-      if (w && w.h !== 'n' && w.v > hi * 1.5) delete werte[id]
+      if (w && w.h !== 'n' && w.v > hoechstens) delete werte[id]
     }
   }
   return { werte, hinweis, ueber }

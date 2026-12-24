@@ -1,0 +1,737 @@
+{
+  "titel": "Ziele",
+  "beschreibung": "Einschätzung von Zielen und Schwellen im Bericht (`src/ziel.ts`, `src/auswertung.ts`, `src/profil.ts`). Ausführlich: `docs/ziele.md`.",
+  "eintraege": [
+    {
+      "id": "ziel.fett-energie-max",
+      "name": "Höchste Energie aus Körperfett",
+      "einheit": "kcal je kg Fett und Tag",
+      "werte": [
+        {"fuer": "Modellwert", "wert": 69},
+        {"fuer": "Spanne laut Quelle", "wert": [63, 75]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "const FETT_KCAL = 69"}
+      ],
+      "quellen": [
+        {"titel": "Alpert SS (2005): A limit on the energy transfer rate from the human fat store in hypophagia, J Theor Biol 233:1–13, Abstract", "url": "https://www.sciencedirect.com/science/article/abs/pii/S0022519304004175", "gelesen": "abstract"},
+        {"titel": "Baye (2008): Calculating the Daily Calorie Deficit For Maximum Fat Loss (zitiert Alpert)", "url": "https://baye.com/calculating-the-daily-calorie-deficit-for-maximum-fat-loss/", "gelesen": "sekundaer"},
+        {"titel": "Protokl: How Big a Calorie Deficit Is Too Big? The Alpert Limit (Blog, zu 22 kcal/lb)", "url": "https://protokl.app/blog/alpert-limit-fat-loss", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Abstract: „(290±25) kJ/kg d“, geteilt durch 4,184 = 69 (63–75). Modell aus Versuchsdaten, keine Messung an der einzelnen Person. Eine Korrektur auf etwa 22 kcal/lb (48 kcal/kg) kursiert nur auf Blogs; kein Fachartikel und kein Erratum gefunden. Volltext nicht gelesen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.fett-stufen",
+      "name": "Stufen für die Belastung der Fettreserven",
+      "einheit": "Anteil am Höchstwert",
+      "werte": [
+        {"fuer": "ehrgeizig ab", "wert": 0.45},
+        {"fuer": "sehr fordernd ab", "wert": 0.7},
+        {"fuer": "kritisch ab", "wert": 1}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "stufe(anteil, [0.45, 0.7, 1])"}
+      ],
+      "quellen": [
+        {"titel": "Alpert SS (2005): A limit on the energy transfer rate from the human fat store in hypophagia, J Theor Biol 233:1–13, Abstract", "url": "https://www.sciencedirect.com/science/article/abs/pii/S0022519304004175", "gelesen": "abstract"}
+      ],
+      "notiz": "1 folgt aus dem Modell von Alpert, 0,45 und 0,7 sind eigene Festlegungen. 0,7 entspricht 48 kcal/kg und deckt damit zufällig auch den kursierenden niedrigeren Wert ab.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.tempo-muskeln",
+      "name": "Tempo, bei dem Muskeln erhalten bleiben",
+      "einheit": "% Körpergewicht pro Woche",
+      "werte": [
+        {"fuer": "Sportler mit Krafttraining, langsam", "wert": 0.7},
+        {"fuer": "Empfehlung Kraftsport", "wert": [0.5, 1]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "rate <= 0.7 && roh > 1 ? 1 : roh"}
+      ],
+      "quellen": [
+        {"titel": "Garthe I u. a. (2011): Effect of Two Different Weight-Loss Rates…, Int J Sport Nutr Exerc Metab 21:97–104, Results und Tabelle 3", "url": "https://www.paulogentil.com/pdf/Effect%20of%20Two%20Different%20Weight-Loss%20Rates%20on%20Body%20Composition%20and%20Strength%20and%20Power-Related%20Performance%20in%20Elite%20Athletes.pdf", "gelesen": "original"},
+        {"titel": "Helms ER, Aragon AA, Fitschen PJ (2014): Evidence-based recommendations for natural bodybuilding contest preparation, Abstract", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492", "gelesen": "original"}
+      ],
+      "notiz": "Garthe: erreicht wurden 0,7 % (langsam) und 1,0 % (schnell), geplant waren 0,7 und 1,4 %. Fettfreie Masse +2,1 % gegenüber −0,2 % (unverändert). 24 Leistungssportler mit Krafttraining, nicht ohne Weiteres auf Untrainierte übertragbar.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.tempo-stufen",
+      "name": "Stufen für das Abnehmtempo",
+      "einheit": "% Körpergewicht pro Woche",
+      "werte": [
+        {"fuer": "ehrgeizig ab", "wert": 1},
+        {"fuer": "sehr fordernd ab", "wert": 1.5},
+        {"fuer": "kritisch ab", "wert": 2}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "stufe(rate, [1, 1.5, 2])"}
+      ],
+      "quellen": [
+        {"titel": "Helms ER, Aragon AA, Fitschen PJ (2014): Evidence-based recommendations for natural bodybuilding contest preparation, Abstract", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492", "gelesen": "original"},
+        {"titel": "Garthe I u. a. (2011): Effect of Two Different Weight-Loss Rates…, Int J Sport Nutr Exerc Metab 21:97–104, Results und Tabelle 3", "url": "https://www.paulogentil.com/pdf/Effect%20of%20Two%20Different%20Weight-Loss%20Rates%20on%20Body%20Composition%20and%20Strength%20and%20Power-Related%20Performance%20in%20Elite%20Athletes.pdf", "gelesen": "original"}
+      ],
+      "notiz": "Die Grenze 1 % ist belegt („approximately 0.5 to 1%/wk“, Helms 2014). 1,5 und 2 % sind eigene Festlegungen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.kcal-untergrenze",
+      "name": "Übliches Tagesziel beim Abnehmen",
+      "einheit": "kcal/Tag",
+      "werte": [
+        {"fuer": "Frauen", "wert": [1200, 1500]},
+        {"fuer": "Männer", "wert": [1500, 1800]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "p.geschlecht === 'm' ? 1500 : 1200"}
+      ],
+      "quellen": [
+        {"titel": "Jensen MD u. a. (2014): 2013 AHA/ACC/TOS Guideline, Tabelle 4, Empfehlungen 3a und 4e", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889", "gelesen": "original"}
+      ],
+      "notiz": "„Prescribe 1200–1500 kcal/d for women and 1500–1800 kcal/d for men“. Die App nutzt jeweils das untere Ende. Die Leitlinie passt die Werte ans Körpergewicht an.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.kcal-niedrig",
+      "name": "Niedrigkaloriendiät nur mit Begleitung",
+      "einheit": "kcal/Tag",
+      "werte": [
+        {"fuer": "nur mit fachlicher Begleitung", "wert": [800, 1200]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "else if (b.ziel < 1200)"}
+      ],
+      "quellen": [
+        {"titel": "NICE NG246 (2025): Overweight and obesity management, Empfehlungen 1.16.8–1.16.12", "url": "https://www.nice.org.uk/guidance/NG246/chapter/physical-activity-and-diet", "gelesen": "original"}
+      ],
+      "notiz": "1.16.8 nennt 800–1200 kcal/Tag, nur innerhalb eines betreuten Programms.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.kcal-niedrig-dauer",
+      "name": "Höchstdauer sehr knapper Diäten",
+      "einheit": "Wochen",
+      "werte": [
+        {"fuer": "unter 1200 kcal am Tag", "wert": 12}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "höchstens 12 Wochen lang"}
+      ],
+      "quellen": [
+        {"titel": "NICE NG246 (2025): Overweight and obesity management, Empfehlungen 1.16.8–1.16.12", "url": "https://www.nice.org.uk/guidance/NG246/chapter/physical-activity-and-diet", "gelesen": "original"}
+      ],
+      "notiz": "1.16.11: höchstens 12 Wochen, nährstofflich vollständig, mit Begleitung durch Ernährungsfachkräfte. Gilt auch unter 800 kcal.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.kcal-sehr-niedrig",
+      "name": "Grenze zur ärztlichen Begleitung",
+      "einheit": "kcal/Tag",
+      "werte": [
+        {"fuer": "sehr niedrige Energiezufuhr unter", "wert": 800}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "else if (b.ziel < 800)"}
+      ],
+      "quellen": [
+        {"titel": "NICE NG246 (2025): Overweight and obesity management, Empfehlungen 1.16.8–1.16.12", "url": "https://www.nice.org.uk/guidance/NG246/chapter/physical-activity-and-diet", "gelesen": "original"},
+        {"titel": "Jensen MD u. a. (2014): 2013 AHA/ACC/TOS Guideline, Tabelle 4, Empfehlungen 3a und 4e", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889", "gelesen": "original"}
+      ],
+      "notiz": "NICE 1.16.9: nur im spezialisierten Dienst bei Adipositas. AHA: „<800 kcal/d“ nur in begrenzten Fällen mit ärztlicher Aufsicht.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.gallensteine",
+      "name": "Gallensteinrisiko beim schnellen Abnehmen",
+      "einheit": "kg pro Woche",
+      "werte": [
+        {"fuer": "Risiko steigt deutlich über", "wert": 1.5}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "if (tempo > 1.5) regel(1"}
+      ],
+      "quellen": [
+        {"titel": "Stokes CS, Lammert F (2021): Excess Body Weight and Gallstone Disease, Visc Med 37:254–260", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8406364", "gelesen": "original"},
+        {"titel": "Weinsier RL u. a. (1995): Medically safe rate of weight loss for the treatment of obesity, Abstract", "url": "https://www.epistemonikos.org/en/documents/0e4f9d4bf3d1028e3280fa698ca583a66a5948b8", "gelesen": "abstract"}
+      ],
+      "notiz": "Weinsier: „should not exceed an average of 1.5 kg per week“. Stokes: über 1,5 kg pro Woche. Etwas mehr Fett im Essen senkt das Risiko, eine Grammzahl nennt Stokes nicht. Grad 1 ist eigene, eher milde Einstufung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.bmi-untergewicht",
+      "name": "Grenze zum Untergewicht",
+      "einheit": "BMI (kg/m²)",
+      "werte": [
+        {"fuer": "Erwachsene, Untergewicht unter", "wert": 18.5}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "if (index < 18.5)"},
+        {"datei": "src/ziel.ts", "text": "18.5 * (cm / 100) ** 2"}
+      ],
+      "abweichung": "Die Grenze 18,5 gilt für Erwachsene. Die App nutzt sie auch unter 18, dort bräuchte es Werte nach Alter.",
+      "quellen": [
+        {"titel": "gesund.bund.de: Underweight", "url": "https://gesund.bund.de/en/underweight", "gelesen": "original"}
+      ],
+      "notiz": "„Adults who have a body mass index (BMI) of less than 18.5 are considered underweight.“ Der Wert stimmt, gilt aber nur für Erwachsene. Unter 18 zählen Altersperzentilen (nach allgemeinem Fachwissen, hier nicht nachgelesen). mindestGewicht() rundet auf halbe Kilo auf: abgeleitet.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.bmi-puffer",
+      "name": "Vorsicht nahe am Untergewicht",
+      "einheit": "BMI (kg/m²)",
+      "werte": [
+        {"fuer": "Hinweis unter", "wert": 20}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "else if (index < 20) regel(2"}
+      ],
+      "quellen": [],
+      "notiz": "Eigene Festlegung als Abstand zu 18,5.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.bmi-aufbau",
+      "name": "Vorsicht beim Zunehmen nach langer Unterernährung",
+      "einheit": "BMI (kg/m²)",
+      "werte": [
+        {"fuer": "hohes Refeeding-Risiko unter", "wert": 16}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "if (index < 16) regel(2"}
+      ],
+      "quellen": [
+        {"titel": "NICE CG32: Nutrition support for adults, Box 1 (Refeeding)", "url": "https://www.nice.org.uk/guidance/cg32/chapter/recommendations", "gelesen": "original"}
+      ],
+      "notiz": "NICE CG32: „BMI less than 16 kg/m2“ allein genügt für hohes Risiko; unter 18,5 zusammen mit einem weiteren Merkmal.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.bmi-adipositas",
+      "name": "Hinweis beim Zunehmen mit hohem BMI",
+      "einheit": "BMI (kg/m²)",
+      "werte": [
+        {"fuer": "Adipositas ab", "wert": 30}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "else if (index >= 30) regel(1"}
+      ],
+      "quellen": [
+        {"titel": "Astbury NM u. a. (2018): DROPLET, BMJ 362:k3760", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6156558", "gelesen": "original"}
+      ],
+      "notiz": "30 ist die übliche Adipositasgrenze (z. B. Einschluss in DROPLET). Dass die App ab da vom Zunehmen eher abrät, ist eigene Festlegung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.schwanger",
+      "name": "Abnehmen in der Schwangerschaft",
+      "einheit": "Regel",
+      "werte": [
+        {"fuer": "nicht empfohlen, Grad", "wert": 3}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "if (phase === 'schwanger') regel(3"}
+      ],
+      "quellen": [
+        {"titel": "NICE NG247 (2025): Maternal and child nutrition, Empfehlung 1.2.15", "url": "https://www.nice.org.uk/guidance/NG247/chapter/recommendations", "gelesen": "original"},
+        {"titel": "NICE NG247: Update information (Verbleib von PH27)", "url": "https://www.nice.org.uk/guidance/NG247/chapter/update-information", "gelesen": "original"}
+      ],
+      "notiz": "NG247 1.2.15: „intentional weight loss during pregnancy is not recommended“. NG247 löst PH27 ab. Wert 3 ist die Stufe der App.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.stillzeit",
+      "name": "Abnehmen in der Stillzeit",
+      "einheit": "kg pro Woche",
+      "werte": [
+        {"fuer": "im Versuch unbedenklich", "wert": 0.5},
+        {"fuer": "obere Grenze laut altem PH27", "wert": 1}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "if (phase === 'stillend')\n      regel(tempo > 1 ? 3 : tempo > 0.5 ? 2 : 1"}
+      ],
+      "quellen": [
+        {"titel": "NICHD: Moderate Weight Loss OK for Overweight Moms Who Breast Feed", "url": "https://www.nichd.nih.gov/newsroom/releases/weightloss", "gelesen": "sekundaer"},
+        {"titel": "NICE PH27 (2010): Weight management before, during and after pregnancy, Empfehlungen 2–4", "url": "https://www.nice.org.uk/guidance/ph27/chapter/1-Re", "gelesen": "original"},
+        {"titel": "NICE NG247: Update information (Verbleib von PH27)", "url": "https://www.nice.org.uk/guidance/NG247/chapter/update-information", "gelesen": "original"},
+        {"titel": "NICE NG246: Summary of deleted and amended recommendations", "url": "https://www.nice.org.uk/guidance/ng246/resources/update-information-summary-of-deleted-and-amended-recommendations-13620248461", "gelesen": "original"}
+      ],
+      "notiz": "PH27 ist abgelöst: Schwangerschaft steht jetzt in NG247, davor und danach in NG246. Weder die Stillaussage noch 0,5–1 kg waren dort zu finden. Ersatz: Versuch mit übergewichtigen Stillenden, rund 500 kcal weniger, etwa 5 kg in 10 Wochen, Kinder wuchsen normal. Stufen eigene Festlegung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.unter-18",
+      "name": "Abnehmen unter 18",
+      "einheit": "kg pro Woche",
+      "werte": [
+        {"fuer": "Grad 1 immer, Grad 2 über", "wert": 0.5},
+        {"fuer": "Grad 3 über", "wert": 1}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "if (alter > 0 && alter < 18)\n      regel(tempo > 1 ? 3 : tempo > 0.5 ? 2 : 1"}
+      ],
+      "quellen": [
+        {"titel": "Patton GC u. a. (1999): Onset of adolescent eating disorders, BMJ 318:765–768", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC27789", "gelesen": "original"}
+      ],
+      "notiz": "Zahlen eigene Festlegung. Patton: 1947 Jugendliche ab 14–15 Jahren; Hazard Ratio für Essstörungen bei Mädchen 18 (4,9–67) bei strenger, 4,9 bei mäßiger Diät. Beobachtung, kein Beweis der Ursache.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.ab-65",
+      "name": "Defizit ab 65",
+      "einheit": "kcal/Tag",
+      "werte": [
+        {"fuer": "ab 65 Jahren", "wert": 500}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "if (alter >= 65)\n      regel(tempo > 1 ? 2 : tempo > 0.5 ? 1 : 0"},
+        {"datei": "src/ziel.ts", "text": "rund 500 kcal weniger"}
+      ],
+      "quellen": [
+        {"titel": "EASO (2026): Position Statement on Obesity in Older Adults", "url": "https://easo.org/european-association-for-the-study-of-obesity-easo-position-statement-on-the-diagnosis-and-management-of-obesity-in-older-adults/", "gelesen": "sekundaer"}
+      ],
+      "notiz": "„typically around 500 kcal/day below estimated requirements“, dazu Krafttraining und Eiweiß über 1 g je kg angepasstem Gewicht. 0,5 kg/Woche entspricht in der App 500 kcal. Die Stufe bei 1 kg ist eigene Festlegung. Webseite der EASO gelesen, nicht der Artikel.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.forbes",
+      "name": "Muskelanteil an der Abnahme",
+      "einheit": "kg (Konstante)",
+      "werte": [
+        {"fuer": "Forbes-Konstante", "wert": 10.4}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "10.4 / (10.4 + fett)"}
+      ],
+      "abweichung": "Die Formel gilt streng nur für kleine Änderungen. Bei 10 kg Abnahme ist der Muskelanteil etwas höher als angezeigt.",
+      "quellen": [
+        {"titel": "Hall KD (2007): Body fat and fat-free mass inter-relationships: Forbes's theory revisited, Gl. 1–2", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2376748", "gelesen": "original"}
+      ],
+      "notiz": "Formel stimmt, aus Daten von Frauen, und streng nur für sehr kleine Änderungen („strictly valid only for infinitesimal weight changes“). Die App rechnet damit 10 kg. Nachgerechnet mit sinkender Fettmasse: bei 12 kg Fett 5,2 statt 4,6 kg, bei 23 kg 3,5 statt 3,1, bei 52 kg 1,8 statt 1,7.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.koerperfett",
+      "name": "Körperfett aus BMI, Alter und Geschlecht",
+      "einheit": "% (Koeffizienten)",
+      "werte": [
+        {"fuer": "BMI", "wert": 1.2},
+        {"fuer": "Alter", "wert": 0.23},
+        {"fuer": "Abzug Männer", "wert": 10.8},
+        {"fuer": "Konstante", "wert": -5.4}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "1.2 * (bmi(kg, p.groesse) ?? 24) + 0.23 * alter - (p.geschlecht === 'm' ? 10.8 : 0) - 5.4"}
+      ],
+      "quellen": [
+        {"titel": "Looking back: BMI as a measure of body fatness… Thirty years later (Rückblick mit den Formeln von 1991)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8980724/", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Erwachsene: 1,20 × BMI + 0,23 × Alter − 10,8 × Geschlecht − 5,4. Original von 1991 nicht lesbar, Koeffizienten aus dem Rückblick nach 30 Jahren. Bei einzelnen, vor allem muskulösen Menschen ungenau.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.koerperfett-kinder",
+      "name": "Körperfett bei Kindern und Jugendlichen",
+      "einheit": "% (Koeffizienten)",
+      "werte": [
+        {"fuer": "BMI", "wert": 1.51},
+        {"fuer": "Alter", "wert": -0.7},
+        {"fuer": "Abzug Jungen", "wert": 3.6},
+        {"fuer": "Konstante", "wert": 1.4}
+      ],
+      "sicherheit": "belegt",
+      "app": [],
+      "abweichung": "Fehlt in der App: Sie nutzt auch bei Kindern bis 15 die Formel für Erwachsene.",
+      "quellen": [
+        {"titel": "Looking back: BMI as a measure of body fatness… Thirty years later (Rückblick mit den Formeln von 1991)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8980724/", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Für 4–15 Jahre gilt eine eigene Formel. Beispiel Junge, 15, BMI 20: 17,5 % statt 11,2 % mit der Erwachsenenformel. Die Kinderformel erklärt nur etwa 38 % der Streuung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.koerperfett-anpassung",
+      "name": "Anpassung nach Muskeln und Sport",
+      "einheit": "Prozentpunkte",
+      "werte": [
+        {"fuer": "viel Muskeln", "wert": -6},
+        {"fuer": "wenig Muskeln", "wert": 3},
+        {"fuer": "Sport ab 3 Tagen", "wert": -2},
+        {"fuer": "Untergrenze Männer", "wert": 6},
+        {"fuer": "Untergrenze Frauen", "wert": 13},
+        {"fuer": "Obergrenze", "wert": 60}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "p.muskeln === 'viel' ? -6 : p.muskeln === 'wenig' ? 3 : 0"},
+        {"datei": "src/ziel.ts", "text": "(p.sportTage ?? 0) >= 3 ? -2 : 0"},
+        {"datei": "src/ziel.ts", "text": "Math.min(60, Math.max(p.geschlecht === 'm' ? 6 : 13"}
+      ],
+      "quellen": [],
+      "notiz": "Eigene Festlegungen ohne Quelle.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.eiweiss-schnell",
+      "name": "Eiweiß bei schnellem Abnehmen",
+      "einheit": "g je kg und Tag",
+      "werte": [
+        {"fuer": "im Energiedefizit", "wert": [1.6, 2.4]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "tempo < -0.5 ? [1.6, 2.4]"}
+      ],
+      "quellen": [
+        {"titel": "Optimized dietary strategies to protect skeletal muscle mass during periods of unavoidable energy deficit (2015), FASEB J 29:1136–1142, Abstract", "url": "https://pubmed.ncbi.nlm.nih.gov/25550460/", "gelesen": "abstract"},
+        {"titel": "Longland TM u. a. (2016): Am J Clin Nutr 103:738–746, Abstract", "url": "https://pubmed.ncbi.nlm.nih.gov/26817506/", "gelesen": "abstract"}
+      ],
+      "notiz": "„high-protein diets (1.6-2.4 g/kg per day)“. Longland: 40 junge Männer, 4 Wochen, etwa 40 % Defizit mit Training: 2,4 g brachte +1,2 kg fettfreie Masse, 1,2 g +0,1 kg. Der Wechsel bei 0,5 kg/Woche ist eigene Festlegung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.eiweiss-langsam",
+      "name": "Eiweiß bei langsamem Abnehmen",
+      "einheit": "g je kg und Tag",
+      "werte": [
+        {"fuer": "Erwachsene", "wert": [1.2, 1.6]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": ": [1.2, 1.6]) :"}
+      ],
+      "quellen": [
+        {"titel": "Leidy HJ u. a. (2015): The role of protein in weight loss and maintenance, Abstract", "url": "https://cris.maastrichtuniversity.nl/en/publications/the-role-of-protein-in-weight-loss-and-maintenance/", "gelesen": "abstract"}
+      ],
+      "notiz": "„between 1.2 and 1.6 g protein . kg-1 . d-1“.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.eiweiss-aufbau",
+      "name": "Eiweiß beim Zunehmen",
+      "einheit": "g je kg und Tag",
+      "werte": [
+        {"fuer": "mit Krafttraining", "wert": [1.6, 2.2]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": ": [1.6, 2.2]"}
+      ],
+      "quellen": [
+        {"titel": "Iraki J u. a. (2019): Sports 7:154, Abstract", "url": "https://pubmed.ncbi.nlm.nih.gov/31247944/", "gelesen": "abstract"},
+        {"titel": "Morton RW u. a. (2018): Meta-Analyse Eiweiß und Krafttraining, Abstract", "url": "https://www.pubmed.gov/28698222/", "gelesen": "abstract"}
+      ],
+      "notiz": "Iraki: „1.6-2.2 g/kg/day“. Morton: über 1,62 g/kg im Mittel kein weiterer Zuwachs. Iraki nennt 3–6 Mahlzeiten, die App 3–5.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.eiweiss-bezug",
+      "name": "Bezugsgewicht für Eiweiß",
+      "einheit": "BMI (kg/m²)",
+      "werte": [
+        {"fuer": "höchstens Gewicht bei BMI", "wert": 25}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "25 * (p.groesse / 100) ** 2"}
+      ],
+      "quellen": [
+        {"titel": "EASO (2026): Position Statement on Obesity in Older Adults", "url": "https://easo.org/european-association-for-the-study-of-obesity-easo-position-statement-on-the-diagnosis-and-management-of-obesity-in-older-adults/", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Eigene Vereinfachung. EASO rechnet mit Idealgewicht plus 25 % des Übergewichts.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.aufbau-tempo",
+      "name": "Tempo beim Zunehmen",
+      "einheit": "% Körpergewicht pro Woche",
+      "werte": [
+        {"fuer": "Anfänger und Fortgeschrittene", "wert": [0.25, 0.5]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "p.muskeln === 'viel' ? 0.35 : 0.5, 1, Infinity"}
+      ],
+      "quellen": [
+        {"titel": "Iraki J u. a. (2019): Sports 7:154, Abstract", "url": "https://pubmed.ncbi.nlm.nih.gov/31247944/", "gelesen": "abstract"},
+        {"titel": "Helms ER u. a. (2023): Sports Med Open 9:102", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10620361/", "gelesen": "original"}
+      ],
+      "notiz": "0,25–0,5 % steht in beiden Quellen. Erfahrene sollen langsamer zunehmen; 0,35 und 1 % sind eigene Festlegungen. Helms 2023: schnelleres Zunehmen erhöht vor allem das Fett, aber nur 17 Teilnehmende.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.skala-ab",
+      "name": "Ende der Skala beim Abnehmen",
+      "einheit": "kg pro Woche",
+      "werte": [
+        {"fuer": "Anzeige", "wert": 2.5}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "ziel.TEMPO_AB", "wert": 2.5}
+      ],
+      "quellen": [],
+      "notiz": "Reine Anzeigegrenze, eigene Festlegung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.skala-zu",
+      "name": "Ende der Skala beim Zunehmen",
+      "einheit": "kg pro Woche",
+      "werte": [
+        {"fuer": "im Versuch erreicht", "wert": 1}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "ziel.TEMPO_ZU", "wert": 1}
+      ],
+      "quellen": [
+        {"titel": "Norgan NG, Durnin JV (1980): The effect of 6 weeks of overfeeding…, Am J Clin Nutr 33:978–988, Abstract", "url": "https://www.sciencedirect.com/science/article/abs/pii/S0002916523439032", "gelesen": "abstract"}
+      ],
+      "notiz": "Sechs junge Männer, 42 Tage, +6,2 MJ (1482 kcal) am Tag: 6,0 kg, davon 3,7 kg Fett und 1,8 l Wasser. 6 kg / 6 Wochen = 1 kg. Dass mehr „kaum zu schaffen“ sei, folgt daraus nicht streng.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.ziel-min",
+      "name": "Kleinstes Tagesziel der App",
+      "einheit": "kcal/Tag",
+      "werte": [
+        {"fuer": "technische Grenze", "wert": 500}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "energie.ZIEL_MIN", "wert": 500}
+      ],
+      "quellen": [
+        {"titel": "NICE NG246 (2025): Overweight and obesity management, Empfehlungen 1.16.8–1.16.12", "url": "https://www.nice.org.uk/guidance/NG246/chapter/physical-activity-and-diet", "gelesen": "original"},
+        {"titel": "Johansson K u. a. (2014): Int J Obes 38:279–284", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3921672", "gelesen": "original"}
+      ],
+      "notiz": "Eigene Festlegung, keine sichere Untergrenze. Unter 800 kcal nur im spezialisierten Dienst. Bei 500 kcal am Tag gab es deutlich mehr Gallensteine (Johansson).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.tag-min-anteil",
+      "name": "Ab wann ein Tag im Bericht zählt",
+      "einheit": "Anteil am Tagesziel",
+      "werte": [
+        {"fuer": "mindestens", "wert": 0.6}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "auswertung.TAG_MIN_ANTEIL", "wert": 0.6}
+      ],
+      "quellen": [],
+      "notiz": "Eigene Heuristik, im Code schon so benannt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.status-stufen",
+      "name": "Schwellen im Nährstoffbericht",
+      "einheit": "Anteil am Referenzwert",
+      "werte": [
+        {"fuer": "gut ab", "wert": 0.9},
+        {"fuer": "im Blick ab", "wert": 0.67},
+        {"fuer": "Grenzwert deutlich überschritten ab", "wert": 1.3},
+        {"fuer": "Mindestanteil erfasster kcal", "wert": 0.5}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/auswertung.ts", "text": "if (q >= 0.9)"},
+        {"datei": "src/auswertung.ts", "text": "if (q >= 0.67)"},
+        {"datei": "src/auswertung.ts", "text": "q <= 1.3"},
+        {"datei": "src/auswertung.ts", "text": "if (erfasst < 0.5)"}
+      ],
+      "quellen": [],
+      "notiz": "Eigene Festlegungen ohne Quelle.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.tagesvorlagen",
+      "name": "Stunden der Tagesvorlagen",
+      "einheit": "Stunden (Schlaf, Sitzen, Stehen, Gehen, schwer)",
+      "werte": [
+        {"fuer": "Meist sitzend: Schlaf", "wert": 7.5},
+        {"fuer": "Meist sitzend: Sitzen", "wert": 8},
+        {"fuer": "Meist sitzend: Stehen", "wert": 2},
+        {"fuer": "Meist sitzend: Gehen", "wert": 1},
+        {"fuer": "Meist sitzend: schwer", "wert": 0},
+        {"fuer": "Viel auf den Beinen: Schlaf", "wert": 7.5},
+        {"fuer": "Viel auf den Beinen: Sitzen", "wert": 1},
+        {"fuer": "Viel auf den Beinen: Stehen", "wert": 5},
+        {"fuer": "Viel auf den Beinen: Gehen", "wert": 4},
+        {"fuer": "Viel auf den Beinen: schwer", "wert": 0},
+        {"fuer": "Körperlich schwer: Schlaf", "wert": 7.5},
+        {"fuer": "Körperlich schwer: Sitzen", "wert": 1},
+        {"fuer": "Körperlich schwer: Stehen", "wert": 2},
+        {"fuer": "Körperlich schwer: Gehen", "wert": 3},
+        {"fuer": "Körperlich schwer: schwer", "wert": 5},
+        {"fuer": "Frei, ruhig: Schlaf", "wert": 9},
+        {"fuer": "Frei, ruhig: Sitzen", "wert": 1},
+        {"fuer": "Frei, ruhig: Stehen", "wert": 2},
+        {"fuer": "Frei, ruhig: Gehen", "wert": 1},
+        {"fuer": "Frei, ruhig: schwer", "wert": 0},
+        {"fuer": "Frei, normal: Schlaf", "wert": 8.5},
+        {"fuer": "Frei, normal: Sitzen", "wert": 1},
+        {"fuer": "Frei, normal: Stehen", "wert": 3},
+        {"fuer": "Frei, normal: Gehen", "wert": 2},
+        {"fuer": "Frei, normal: schwer", "wert": 0},
+        {"fuer": "Frei, viel Bewegung: Schlaf", "wert": 8},
+        {"fuer": "Frei, viel Bewegung: Sitzen", "wert": 0.5},
+        {"fuer": "Frei, viel Bewegung: Stehen", "wert": 3},
+        {"fuer": "Frei, viel Bewegung: Gehen", "wert": 5},
+        {"fuer": "Frei, viel Bewegung: schwer", "wert": 0}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "[...profil.ARBEIT_VORLAGEN, ...profil.FREI_VORLAGEN].map((v) => v.tag)", "wert": [{"schlaf": 7.5, "sitzen": 8, "stehen": 2, "gehen": 1, "schwer": 0}, {"schlaf": 7.5, "sitzen": 1, "stehen": 5, "gehen": 4, "schwer": 0}, {"schlaf": 7.5, "sitzen": 1, "stehen": 2, "gehen": 3, "schwer": 5}, {"schlaf": 9, "sitzen": 1, "stehen": 2, "gehen": 1, "schwer": 0}, {"schlaf": 8.5, "sitzen": 1, "stehen": 3, "gehen": 2, "schwer": 0}, {"schlaf": 8, "sitzen": 0.5, "stehen": 3, "gehen": 5, "schwer": 0}]}
+      ],
+      "quellen": [],
+      "notiz": "Eigene Abschätzung, im Code so benannt. Die restlichen Stunden zählen als Ruhe.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.medikamente",
+      "name": "Hinweis auf Medikamente",
+      "einheit": "kg pro Woche",
+      "werte": [
+        {"fuer": "Hinweis ab", "wert": 1}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "Medikamente im Blick"}
+      ],
+      "quellen": [
+        {"titel": "NICE NG246 (2025): Overweight and obesity management, Empfehlungen 1.16.8–1.16.12", "url": "https://www.nice.org.uk/guidance/NG246/chapter/physical-activity-and-diet", "gelesen": "original"},
+        {"titel": "DiRECT, Blutdruck und Medikamente (2021), Diabetologia", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8382659", "gelesen": "original"}
+      ],
+      "notiz": "NICE 1.16.12: Medikamente vor einer sehr knappen Diät prüfen. In DiRECT (830 kcal) wurden Blutdruckmittel zu Beginn abgesetzt. Die Schwelle 1 kg ist eigene Festlegung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.krafttraining",
+      "name": "Krafttraining beim Abnehmen und Zunehmen",
+      "einheit": "Tage pro Woche",
+      "werte": [
+        {"fuer": "Anfänger", "wert": [2, 3]},
+        {"fuer": "Fortgeschrittene", "wert": [3, 4]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "Krafttraining, 2–3 Mal pro Woche"},
+        {"datei": "src/ziel.ts", "text": "Krafttraining, 2–4 Mal pro Woche"}
+      ],
+      "quellen": [
+        {"titel": "ACSM (2009): Progression models in resistance training for healthy adults, Abstract", "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/", "gelesen": "abstract"},
+        {"titel": "Lopez P u. a. (2022): Obesity Reviews 23:e13428", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9285060", "gelesen": "original"}
+      ],
+      "notiz": "Häufigkeit nach ACSM. Lopez: mit Kalorienreduktion blieb die Magermasse unverändert (−0,2 kg, nicht signifikant).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.pause",
+      "name": "Pause beim Abnehmen",
+      "einheit": "Wochen",
+      "werte": [
+        {"fuer": "Pause nach", "wert": [8, 12]}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "nach 8 bis 12 Wochen eine Pause"}
+      ],
+      "quellen": [],
+      "notiz": "Eigene Empfehlung ohne Studie, in docs/ziele.md so benannt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.purcell",
+      "name": "Schnell oder langsam: Zielerreichung",
+      "einheit": "%",
+      "werte": [
+        {"fuer": "schnell", "wert": 81},
+        {"fuer": "langsam", "wert": 50}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "Purcell K u. a. (2014)"}
+      ],
+      "quellen": [
+        {"titel": "Purcell K u. a. (2014): Lancet Diabetes Endocrinol 2:954–962, Abstract", "url": "https://www.pubmed.gov/25459211/", "gelesen": "abstract"}
+      ],
+      "notiz": "200 Menschen, BMI 30–45. Wiederzunahme nach 144 Wochen 70,5 % (schnell) und 71,2 % (langsam) der Abnahme.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.ashtary",
+      "name": "Langsames Abnehmen: Vorteil beim Fett",
+      "einheit": "kg",
+      "werte": [
+        {"fuer": "mehr Fettverlust", "wert": 1}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "Ashtary-Larky D u. a. (2020)"}
+      ],
+      "quellen": [
+        {"titel": "Ashtary-Larky D u. a. (2020): Br J Nutr 124:1121–1132, Abstract", "url": "https://pubmed.ncbi.nlm.nih.gov/32576318/", "gelesen": "abstract"}
+      ],
+      "notiz": "„–1 kg, 95 % CI –1·70, –0·29“. Fettfreie Masse kein klarer Unterschied. Beim Grundumsatz passen Schätzwert (407 kJ) und Intervall (77–118) im Abstract nicht zusammen, daher keine Zahl nennen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.droplet",
+      "name": "DROPLET: Abnahme nach 12 Monaten",
+      "einheit": "kg",
+      "werte": [
+        {"fuer": "810 kcal mit Begleitung (138 Menschen)", "wert": 10.7},
+        {"fuer": "übliche Betreuung (140 Menschen)", "wert": 3.1}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "138 mit 810 kcal am Tag"},
+        {"datei": "src/ziel.ts", "text": "10,7 kg ab, 140 mit üblicher Betreuung 3,1 kg"}
+      ],
+      "quellen": [
+        {"titel": "Astbury NM u. a. (2018): DROPLET, BMJ 362:k3760", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6156558", "gelesen": "original"}
+      ],
+      "notiz": "278 ist die Zahl beider Gruppen, nur 138 bekamen 810 kcal. Nebenwirkungen meist leicht, aber häufiger: 51 % gegenüber 30 %. 810 kcal galten 8 Wochen, danach 4 Wochen Umstellung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "ziel.johansson",
+      "name": "Gallensteine bei 500 kcal am Tag",
+      "einheit": "Hazard Ratio",
+      "werte": [
+        {"fuer": "gegenüber 1200–1500 kcal", "wert": 3.4},
+        {"fuer": "bereinigt um den Gewichtsverlust", "wert": 2.5}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/ziel.ts", "text": "dreimal so oft Gallensteine"}
+      ],
+      "quellen": [
+        {"titel": "Johansson K u. a. (2014): Int J Obes 38:279–284", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3921672", "gelesen": "original"}
+      ],
+      "notiz": "2 × 3320 = 6640 Menschen, 48 gegenüber 14 Fälle mit Klinikbehandlung, HR 3,4 (1,8–6,3). Absolut selten: 1,4 % gegenüber 0,4 %.",
+      "geprueft": "2026-12-24"
+    }
+  ]
+}
