@@ -5,6 +5,11 @@ import { FREIGABE_GRUPPEN, FREIGABEN, freigabeNamen, freigabenSchalten, type Fre
 import { gesundheitSichtbar } from './naehrstoffe'
 import { useDaten } from './store'
 
+/** So lange gilt eine Zustimmung für weitere Schalter beim selben Freund */
+const RUHE_MINUTEN = 15
+/** Freund → Zeitpunkt der letzten Zustimmung; nach einem Neustart der App wird wieder gefragt */
+const zugestimmt = new Map<string, number>()
+
 export function Freigaben(props: { id: string; wer: string; teile: Freigabe; onGeaendert: (f: Freigabe) => void }) {
   const { wer, teile } = props
   const [warte, setWarte] = useState(false)
@@ -24,14 +29,15 @@ export function Freigaben(props: { id: string; wer: string; teile: Freigabe; onG
 
   const umschalten = (f: (typeof FREIGABEN)[number]) => {
     const ein = !teile[f.id]
-    if (
-      ein &&
-      !confirm(
+    if (ein && Date.now() - (zugestimmt.get(props.id) ?? -Infinity) >= RUHE_MINUTEN * 60_000) {
+      const ok = confirm(
         `${wer} sieht dann: ${f.info}.\n\nDas sind persönliche Daten. Du kannst die Freigabe jederzeit wieder ausschalten, ` +
-          'dann sind sie sofort nicht mehr sichtbar.\n\nEinverstanden?',
+          'dann sind sie sofort nicht mehr sichtbar.\n\n' +
+          `Schaltest du für ${wer} in den nächsten ${RUHE_MINUTEN} Minuten noch mehr ein, gilt das ohne neue Nachfrage.\n\nEinverstanden?`,
       )
-    )
-      return
+      if (!ok) return
+      zugestimmt.set(props.id, Date.now())
+    }
     void schalten([f.id], ein)
   }
 
