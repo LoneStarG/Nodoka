@@ -128,7 +128,7 @@ export interface GesundheitsProfil {
   /** Falls es kein Profil aus dem Bedarfsrechner gibt */
   geschlecht?: Geschlecht
   geburtsjahr?: number
-  /** Regelblutung (Eisenbedarf); Standard bei Frauen unter 51: ja */
+  /** Regelblutung generell, nicht gerade aktuell (Eisenbedarf); Standard bei Frauen unter 51: ja */
   menstruation?: boolean
   phase?: 'schwanger' | 'stillend'
   raucher?: boolean
