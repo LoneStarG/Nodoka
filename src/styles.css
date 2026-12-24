@@ -1425,7 +1425,7 @@ details summary {
   gap: 16px;
 }
 
-/* ── Problem melden ── */
+/* ── Problem/Idee melden ── */
 .meldung-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

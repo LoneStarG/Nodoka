@@ -1,4 +1,4 @@
-// „Problem melden“: Fehler und Hinweise an die Verwaltung (Tabelle „meldungen“,
+// „Problem/Idee melden“: Fehler und Hinweise an die Verwaltung (Tabelle „meldungen“,
 // siehe supabase/2026-12-meldungen.sql). Lesen darf nur die Verwaltung; der
 // Server prüft das bei jedem Aufruf.
 import { rufen, type Antwort } from './gemeinsam'

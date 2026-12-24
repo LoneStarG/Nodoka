@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 // base './' damit die App auch unter github.io/<repo>/ funktioniert
 export default defineConfig({
   base: './',
-  // Tag des Builds, steht bei „Problem melden“ dabei
+  // Tag des Builds, steht bei „Problem/Idee melden“ dabei
   define: { __APP_STAND__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   plugins: [
     react(),

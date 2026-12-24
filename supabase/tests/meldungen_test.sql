@@ -1,4 +1,4 @@
--- Test von „Problem melden“ (2026-12-meldungen.sql) mit einem leeren lokalen PostgreSQL:
+-- Test von „Problem/Idee melden“ (2026-12-meldungen.sql) mit einem leeren lokalen PostgreSQL:
 --   createdb kcal_test
 --   psql -d kcal_test -f supabase/tests/supabase_nachbau.sql -f supabase/schema.sql -f supabase/2026-12-gesundheit.sql -f supabase/2026-12-vorschlaege.sql
 --   psql -d kcal_test -At -f supabase/tests/meldungen_test.sql

@@ -3,7 +3,7 @@ import { Blatt } from './Blatt'
 import { alsText, geraetText, MELDUNG_ARTEN, MELDUNG_MAX, meldungenListe, meldungErledigen, problemMelden } from './meldungen'
 import type { Meldung, MeldungArt } from './meldungen'
 
-/** Unterseite „Problem melden“ */
+/** Unterseite „Problem/Idee melden“ */
 export function ProblemMelden(props: { onZurueck: () => void }) {
   const [art, setArt] = useState<MeldungArt>('fehler')
   const [text, setText] = useState('')
@@ -25,7 +25,7 @@ export function ProblemMelden(props: { onZurueck: () => void }) {
 
   if (fertig)
     return (
-      <Blatt titel="Problem melden" onZurueck={props.onZurueck}>
+      <Blatt titel="Problem/Idee melden" onZurueck={props.onZurueck}>
         <p className="hinweis kasten" role="status">
           Danke! Deine Meldung ist angekommen und hilft beim nächsten Update.
         </p>
@@ -36,7 +36,7 @@ export function ProblemMelden(props: { onZurueck: () => void }) {
     )
 
   return (
-    <Blatt titel="Problem melden" onZurueck={props.onZurueck}>
+    <Blatt titel="Problem/Idee melden" onZurueck={props.onZurueck}>
       <div className="umschalter">
         {(Object.keys(MELDUNG_ARTEN) as MeldungArt[]).map((a) => (
           <button key={a} className={a === art ? 'an' : ''} aria-pressed={a === art} onClick={() => setArt(a)}>
@@ -74,7 +74,7 @@ export function ProblemMelden(props: { onZurueck: () => void }) {
   )
 }
 
-/** Nur für die Verwaltung: was über „Problem melden“ angekommen ist */
+/** Nur für die Verwaltung: was über „Problem/Idee melden“ angekommen ist */
 export function Meldungen(props: { onZurueck: () => void }) {
   const [erledigte, setErledigte] = useState(false)
   const [liste, setListe] = useState<Meldung[] | null>(null)

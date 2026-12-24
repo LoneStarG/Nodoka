@@ -26,7 +26,7 @@ export function KontoTab(props: { onGesundheit: () => void }) {
   const [seite, setSeite] = useState<Seite | null>(null)
   /** Offene Vorschläge; null = kein Verwalter */
   const [offen, setOffen] = useState<number | null>(null)
-  /** Offene Meldungen aus „Problem melden“; null = kein Verwalter */
+  /** Offene Meldungen aus „Problem/Idee melden“; null = kein Verwalter */
   const [gemeldet, setGemeldet] = useState<number | null>(null)
 
   useEffect(() => {
@@ -109,8 +109,8 @@ export function KontoTab(props: { onGesundheit: () => void }) {
         {sync.konto && (
           <MenueZeile
             bild="⚑"
-            name="Problem melden"
-            info="Fehler oder Ideen für kommende Updates schicken"
+            name="Problem/Idee melden"
+            info="Hilf mit, die App besser zu machen"
             onClick={() => setSeite('melden')}
           />
         )}

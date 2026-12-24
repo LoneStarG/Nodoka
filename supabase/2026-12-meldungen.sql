@@ -1,4 +1,4 @@
--- Nodoka: „Problem melden“ – Fehler und Hinweise aus der App
+-- Nodoka: „Problem/Idee melden“ – Fehler und Hinweise aus der App
 -- Im Supabase-Dashboard unter "SQL Editor" einfügen und "Run" drücken,
 -- NACH 2026-12-vorschlaege.sql (dort steht die Tabelle "verwalter").
 -- Darf mehrfach laufen.
