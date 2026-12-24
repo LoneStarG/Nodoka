@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Blatt } from './Blatt'
 import { portionEintragen, RezeptZeile } from './Favoriten'
 import { Hinzufuegen, leeresLm } from './Hinzufuegen'
+import { GERICHTE } from './gerichte'
 import { alleMahlzeiten, mahlzeitJetzt } from './mahlzeiten'
+import { Menge, mengeText } from './Menge'
 import { lmLoeschen, lmSpeichern, useDaten } from './store'
 import type { Lebensmittel, Zutat } from './types'
 import { rezeptAlsLm, rezeptSummen } from './rezept'
@@ -64,12 +66,38 @@ export function Rezepte(props: { datum: string }) {
   )
 }
 
+/**
+ * Lebensmittel zu einer Zutat, um ihre Menge zu ändern. Ist es nicht (mehr) unter den eigenen
+ * Lebensmitteln (Listen, geteilte Rezepte, gelöscht), reichen die Werte, die im Rezept stehen.
+ */
+function lmZurZutat(z: Zutat, eigene: Lebensmittel[]): Lebensmittel {
+  const meins = z.lmId ? eigene.find((x) => x.id === z.lmId) : undefined
+  if (meins) return meins
+  const gericht = z.lmId ? GERICHTE.find((x) => x.id === z.lmId) : undefined
+  const basis = gericht?.basis ?? (z.einheit === 'ml' ? 'ml' : 'g')
+  const einheiten =
+    z.einheit && z.anzahl && z.einheit !== 'g' && z.einheit !== 'ml' ? [{ name: z.einheit, gramm: z.gramm / z.anzahl }] : []
+  return leeresLm({
+    id: z.lmId ?? '',
+    name: z.name,
+    basis,
+    kcal100: z.kcal100,
+    e100: z.e100,
+    f100: z.f100,
+    kh100: z.kh100,
+    einheiten: [...einheiten, ...(gericht?.einheiten ?? []).filter((u) => u.name !== z.einheit)],
+    quelle: 'liste',
+  })
+}
+
 function RezeptEditor(props: { lm: Lebensmittel; neu: boolean; onZurueck: () => void }) {
   const { lm } = props
+  const daten = useDaten()
   const [name, setName] = useState(lm.name)
   const [portionenText, setPortionenText] = useState(fmt(lm.rezept?.portionen ?? 1, 2))
   const [zutaten, setZutaten] = useState<Zutat[]>(lm.rezept?.zutaten ?? [])
   const [waehlen, setWaehlen] = useState(false)
+  const [aendere, setAendere] = useState<{ i: number; lm: Lebensmittel } | null>(null)
   const [fehler, setFehler] = useState('')
 
   if (waehlen)
@@ -82,6 +110,23 @@ function RezeptEditor(props: { lm: Lebensmittel; neu: boolean; onZurueck: () => 
         onZutat={(z) => {
           setZutaten([...zutaten, z])
           setWaehlen(false)
+        }}
+      />
+    )
+
+  if (aendere)
+    return (
+      <Menge
+        lm={aendere.lm}
+        modus="zutat"
+        datum={heute()}
+        mahlzeit="mittag"
+        bearbeiteZutat={zutaten[aendere.i]}
+        onZurueck={() => setAendere(null)}
+        onFertig={() => setAendere(null)}
+        onZutat={(z) => {
+          setZutaten(zutaten.map((x, j) => (j === aendere.i ? z : x)))
+          setAendere(null)
         }}
       />
     )
@@ -109,14 +154,23 @@ function RezeptEditor(props: { lm: Lebensmittel; neu: boolean; onZurueck: () => 
       </label>
 
       <h3>Zutaten</h3>
+      {zutaten.length > 0 && <p className="hinweis">Tippe auf eine Zutat, um ihre Menge zu ändern.</p>}
       {zutaten.map((z, i) => (
         <div className="eintrag fest" key={i}>
-          <span className="eintrag-name">
+          <button
+            className="eintrag-name g-text"
+            onClick={() => setAendere({ i, lm: lmZurZutat(z, daten.lebensmittel) })}
+            aria-label={`${z.name}: Menge ändern`}
+          >
             {z.name}
-            <small>{fmt(z.gramm, 0)} g</small>
-          </span>
+            <small>
+              {z.einheit && z.anzahl
+                ? mengeText(z.anzahl, z.einheit, z.gramm, z.einheit === 'ml' ? 'ml' : 'g')
+                : `${fmt(z.gramm, 0)} g`}
+            </small>
+          </button>
           <span className="eintrag-kcal">{fmt((z.gramm * z.kcal100) / 100, 0)}</span>
-          <button className="mini" onClick={() => setZutaten(zutaten.filter((_, j) => j !== i))} aria-label="Zutat entfernen">
+          <button className="mini" onClick={() => setZutaten(zutaten.filter((_, j) => j !== i))} aria-label={`${z.name} entfernen`}>
             ✕
           </button>
         </div>

@@ -25,6 +25,7 @@ export type FreigabeArt =
   | 'rezepte'
   | 'favoriten'
   | 'sport'
+  | 'schritte'
   | 'gesundheit'
 
 /** Fehlt eine Art (ältere Datenbank), ist sie aus */
@@ -59,6 +60,7 @@ export const FREIGABE_GRUPPEN: { name: string; arten: { id: FreigabeArt; name: s
     name: 'Bewegung und Gesundheit',
     arten: [
       { id: 'sport', name: 'Sport', info: 'deine Sporteinheiten der letzten 31 Tage' },
+      { id: 'schritte', name: 'Schritte', info: 'wie viele Schritte du pro Tag gegangen bist' },
       {
         id: 'gesundheit',
         name: 'Gesundheits-Auswertung',
@@ -117,8 +119,12 @@ export interface FreundDaten {
   /** Eigene und umbenannte Mahlzeiten im Tagebuch; die Vorgaben fehlen */
   mahlzeiten?: { id: string; name: string; pos: number | null }[]
   sport?: { datum: string; name: string; details: string; kcal: number; minuten?: number | null; km?: number | null }[]
+  /** [Datum, Schritte] */
+  schritte?: [string, number][]
   /** Tagesziel in kcal */
   ziel?: number | null
+  /** [erster Tag, kcal]: Tagesziel je Zeitabschnitt; fehlt, solange der Server die alte freunde.sql hat */
+  ziel_verlauf?: [string, number | null][]
   /** plan: kcal pro Tag, negativ = Abnehmen */
   ziele?: { plan: number | null; zielgewicht: number | null }
   koerper?: { geschlecht: string | null; alter: number | null; groesse: number | null; kfa: number | null }

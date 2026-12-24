@@ -1100,6 +1100,55 @@ details summary {
   cursor: pointer;
 }
 
+/* ── Schritte ── */
+.schritte-karte {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
+.schritte-karte small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--grau);
+}
+
+.schritte-karte b {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.anleitung {
+  padding-left: 1.3em;
+  line-height: 1.45;
+}
+
+.anleitung li {
+  margin: 12px 0;
+}
+
+.kopierfeld {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+}
+
+.kopierfeld code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+
+.kopierfeld small {
+  display: block;
+  font-family: system-ui, sans-serif;
+  color: var(--grau);
+}
+
 /* ── Rezept teilen ── */
 .link-feld {
   display: block;
@@ -1857,4 +1906,22 @@ details summary {
 .start-marke p {
   margin: 2px 0 0;
   color: var(--grau);
+}
+
+/* Zeitabschnitte beim Tagesziel */
+.abschnitt-jetzt {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--gruen);
+  color: var(--karte);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* iPhone: Datumsfelder sind sonst breiter als ihr Platz */
+input[type='date'] {
+  min-width: 0;
+  max-width: 100%;
+  appearance: none;
 }

@@ -7,6 +7,7 @@ import type { GesundheitsProfil } from './naehrstoffe'
 import { istEigenesZiel, type EigenesZiel } from './ziel'
 import { MAHLZEITEN } from './types'
 import { heute } from './util'
+import { abHeute, einsetzen, istZielAbschnitt, spiegeln, type ZielAbschnitt, type ZielWerte, zielwerteAm } from './zielzeit'
 import type { Daten, Eintrag, Gruppe, Lebensmittel, MahlzeitDef, SportEintrag, SportFavorit } from './types'
 
 const SCHLUESSEL = 'kcal-tracker-daten-v1'
@@ -17,11 +18,13 @@ function leer(): Daten {
     lebensmittel: [],
     eintraege: [],
     gewichte: {},
+    schritte: {},
     einstellungen: { ziel: 2000 },
     sport: [],
     gruppen: [],
     sportFavoriten: [],
     mahlzeiten: [],
+    zielAbschnitte: [],
   }
 }
 
@@ -40,6 +43,8 @@ function pruefen(roh: unknown): Daten | null {
     eintraege: d.eintraege,
     // fehlt in Sicherungen aus der ersten Version
     gewichte: d.gewichte && typeof d.gewichte === 'object' ? d.gewichte : {},
+    // fehlt in Daten vor der Schritte-Übertragung
+    schritte: d.schritte && typeof d.schritte === 'object' && !Array.isArray(d.schritte) ? d.schritte : {},
     einstellungen: {
       ziel: ziel > 0 ? ziel : 2000,
       ...(d.einstellungen?.profil && typeof d.einstellungen.profil === 'object' ? { profil: d.einstellungen.profil } : {}),
@@ -56,6 +61,8 @@ function pruefen(roh: unknown): Daten | null {
     sportFavoriten: Array.isArray(d.sportFavoriten) ? d.sportFavoriten : [],
     // fehlt in Sicherungen vor den eigenen Mahlzeiten
     mahlzeiten: Array.isArray(d.mahlzeiten) ? d.mahlzeiten.filter(mahlzeitGueltig) : [],
+    // fehlt in Daten vor den Zeitabschnitten
+    zielAbschnitte: Array.isArray(d.zielAbschnitte) ? d.zielAbschnitte.filter(istZielAbschnitt) : [],
   }
 }
 
@@ -173,8 +180,36 @@ export function gewichtSetzen(datum: string, kg: number | null) {
   })
 }
 
-export function zielSetzen(ziel: number) {
-  aendern((d) => ({ ...d, einstellungen: { ...d.einstellungen, ziel } }))
+/** Alle vom Handy übertragenen Schritte löschen */
+export function schritteLoeschen() {
+  aendern((d) => ({ ...d, schritte: {} }))
+}
+
+/**
+ * Neues Tagesziel ab heute; frühere Tage behalten ihr Ziel. Ohne `plan` (nur eine Zahl eingetippt)
+ * ist nicht bekannt, ob das noch Abnehmen oder Halten ist: Der Abschnitt heißt dann „Eigenes Tagesziel“.
+ */
+export function zielSetzen(ziel: number, plan?: number) {
+  aendern((d) => {
+    const bisher = zielwerteAm(d, heute())
+    if (plan === undefined && bisher.ziel === ziel) return d
+    return spiegeln({ ...d, zielAbschnitte: abHeute(d, { ziel, plan }) })
+  })
+}
+
+/** Zeitabschnitt anlegen oder (mit `alt`) ändern, siehe einsetzen() */
+export function zielAbschnittSpeichern(werte: ZielWerte, von: string, bis?: string, alt?: ZielAbschnitt) {
+  aendern((d) => spiegeln({ ...d, zielAbschnitte: einsetzen(d, werte, von, bis, alt) }))
+}
+
+/** Danach gilt in dieser Zeit der Abschnitt davor (beim ersten: der danach) */
+export function zielAbschnittLoeschen(id: string) {
+  aendern((d) => spiegeln({ ...d, zielAbschnitte: d.zielAbschnitte.filter((x) => x.id !== id) }))
+}
+
+/** Hat ein geplanter Abschnitt begonnen? Dann die Werte von heute in die Einstellungen übernehmen. */
+export function zielNachziehen() {
+  if (spiegeln(daten) !== daten) aendern(spiegeln)
 }
 
 /** Änderungen vom Server übernehmen (werden nicht wieder hochgeladen) */
@@ -188,7 +223,8 @@ export function lokalLeeren() {
 }
 
 export function profilSetzen(profil: Profil) {
-  aendern((d) => ({ ...d, einstellungen: { ...d.einstellungen, profil } }))
+  // Die Richtung (plan) gehört zum Zeitabschnitt und ändert sich nur über zielSetzen()
+  aendern((d) => spiegeln({ ...d, einstellungen: { ...d.einstellungen, profil } }))
 }
 
 export function gesundheitSetzen(gesundheit: GesundheitsProfil) {

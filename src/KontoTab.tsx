@@ -11,12 +11,15 @@ import { Meldungen, ProblemMelden } from './Melden'
 import { meldungenAnzahl } from './meldungen'
 import { gesundheitSichtbar } from './naehrstoffe'
 import { PRODUKTE_STAND } from './produkte'
-import { gesundheitSetzen, useDaten, zielSetzen } from './store'
+import { SchritteSeite } from './SchritteSeite'
+import { gesundheitSetzen, holeDaten, useDaten, zielSetzen } from './store'
 import { useSync } from './sync'
 import { fmt, heute, tagVerschieben, zahl } from './util'
 import { Vorschlaege } from './Vorschlaege'
+import { ZielAbschnittBearbeiten, ZielAbschnitteKarte } from './ZielAbschnitte'
+import { abschnitte, tagKurz, zielAm, type ZielAbschnitt } from './zielzeit'
 
-type Seite = 'einrichtung' | 'freunde' | 'bedarf' | 'lebensmittel' | 'teilen' | 'konto' | 'pruefen' | 'info' | 'melden' | 'meldungen'
+type Seite = 'einrichtung' | 'freunde' | 'bedarf' | 'schritte' | 'lebensmittel' | 'teilen' | 'konto' | 'pruefen' | 'info' | 'melden' | 'meldungen'
 
 /** Reiter „Konto": Menü mit Unterseiten. Ohne eingerichteten Server fehlen die Konto-Funktionen. */
 export function KontoTab(props: { onGesundheit: () => void }) {
@@ -43,6 +46,7 @@ export function KontoTab(props: { onGesundheit: () => void }) {
   if (seite === 'freunde') return <Freunde onZurueck={zurueck} />
   if (seite === 'einrichtung') return <Einrichtung umfang="alles" onZurueck={zurueck} onGesundheit={props.onGesundheit} />
   if (seite === 'bedarf') return <BedarfSeite onZurueck={zurueck} />
+  if (seite === 'schritte') return <SchritteSeite onZurueck={zurueck} />
   if (seite === 'lebensmittel') return <EigeneLebensmittel onZurueck={zurueck} />
   if (seite === 'teilen') return <Weitergeben onZurueck={zurueck} />
   if (seite === 'pruefen') return <Vorschlaege onZurueck={zurueck} />
@@ -75,9 +79,17 @@ export function KontoTab(props: { onGesundheit: () => void }) {
         <MenueZeile
           bild="◎"
           name="Bedarf & Tagesziel"
-          info={`Aktuelles Ziel: ${fmt(daten.einstellungen.ziel, 0)} kcal`}
+          info={`Aktuelles Ziel: ${fmt(zielAm(daten, heute()), 0)} kcal`}
           onClick={() => setSeite('bedarf')}
         />
+        {sync.konto && (
+          <MenueZeile
+            bild="⇅"
+            name="Schritte vom Handy"
+            info="Aus Apple Health oder Health Connect übertragen"
+            onClick={() => setSeite('schritte')}
+          />
+        )}
         <MenueZeile
           bild="☰"
           name="Eigene Lebensmittel"
@@ -152,15 +164,19 @@ function MenueZeile(props: { bild: string; name: string; info: string; zahl?: nu
 
 function BedarfSeite(props: { onZurueck: () => void }) {
   const daten = useDaten()
-  const [zielText, setZielText] = useState(String(daten.einstellungen.ziel))
+  const [zielText, setZielText] = useState(String(zielAm(daten, heute())))
   const [meldung, setMeldung] = useState('')
+  const [abschnitt, setAbschnitt] = useState<ZielAbschnitt | 'neu' | null>(null)
   const [gefuehrt, setGefuehrt] = useState<Umfang | null>(null)
 
-  const zielSpeichern = (n: number) => {
+  const zielSpeichern = (n: number, plan?: number) => {
     if (!(n >= 500 && n <= 10000)) return setMeldung('Das Ziel sollte zwischen 500 und 10 000 kcal liegen.')
-    zielSetzen(Math.round(n))
+    zielSetzen(Math.round(n), plan)
     setZielText(String(Math.round(n)))
-    setMeldung('Tagesziel gespeichert.')
+    const naechster = abschnitte(holeDaten()).find((x) => x.ab > heute())
+    setMeldung(
+      `Gespeichert. Das Ziel gilt ab heute${naechster ? ` bis ${tagKurz(tagVerschieben(naechster.ab, -1))}` : ''}, frühere Tage bleiben, wie sie waren.`,
+    )
   }
 
   // Durchschnitt der letzten 7 Tage mit Einträgen
@@ -170,13 +186,25 @@ function BedarfSeite(props: { onZurueck: () => void }) {
     .filter((k) => k > 0)
   const schnitt = tage.length ? tage.reduce((s, k) => s + k, 0) / tage.length : null
 
+  if (abschnitt)
+    return (
+      <ZielAbschnittBearbeiten
+        alt={abschnitt === 'neu' ? undefined : abschnitt}
+        onZurueck={() => {
+          setAbschnitt(null)
+          setMeldung('')
+          setZielText(String(zielAm(holeDaten(), heute())))
+        }}
+      />
+    )
+
   if (gefuehrt)
     return (
       <Einrichtung
         umfang={gefuehrt}
         onZurueck={() => {
           setGefuehrt(null)
-          setZielText(String(daten.einstellungen.ziel))
+          setZielText(String(zielAm(holeDaten(), heute())))
         }}
       />
     )
@@ -198,6 +226,7 @@ function BedarfSeite(props: { onZurueck: () => void }) {
           </p>
         )}
       </section>
+      <ZielAbschnitteKarte onBearbeiten={(a) => setAbschnitt(a ?? 'neu')} />
       <button className="knopf zweit" onClick={() => setGefuehrt('bedarf')}>
         Schritt für Schritt ausrechnen
       </button>

@@ -128,8 +128,10 @@ export interface GesundheitsProfil {
   /** Falls es kein Profil aus dem Bedarfsrechner gibt */
   geschlecht?: Geschlecht
   geburtsjahr?: number
-  /** Regelblutung (Eisenbedarf); Standard bei Frauen unter 51: ja */
+  /** Regelblutung generell, nicht gerade aktuell (Eisenbedarf); Standard bei Frauen unter 51: ja */
   menstruation?: boolean
+  /** Nur bei menstruation === false: liegt es an den Wechseljahren? Ohne Angabe ab 51: ja */
+  menopause?: boolean
   phase?: 'schwanger' | 'stillend'
   raucher?: boolean
   ernaehrung?: 'alles' | 'vegetarisch' | 'vegan'
@@ -183,15 +185,16 @@ export function referenz(id: NId, p: Person, kcal: number): Referenz | null {
   const s = ph === 'schwanger'
   const st = ph === 'stillend'
   const dge = (wert: number, art = 'Empfehlung') => ({ wert, quelle: `DGE/ÖGE 2025, ${art}` })
+  // Schwanger: Die DGE unterscheidet teils nach Trimester. Die App fragt es nicht ab und nimmt den höchsten Wert.
   switch (id) {
     case 'FIBT':
       return dge(30, 'Richtwert (mindestens)')
     case 'NACL':
-      return dge(6, 'Orientierungswert (höchstens)')
+      return { wert: 6, quelle: 'DGE, Orientierungswert (höchstens)' }
     case 'FASAT':
       return kcal > 0 ? { wert: (0.1 * kcal) / 9, quelle: 'höchstens 10 % der Energie (WHO, ÖGE)' } : null
     case 'SUGAR':
-      return kcal > 0 ? { wert: (0.1 * kcal) / 4, quelle: '10 % der Energie; gilt eigentlich nur für zugesetzten Zucker (DGE, WHO)' } : null
+      return kcal > 0 ? { wert: (0.1 * kcal) / 4, quelle: '10 % der Energie; gilt eigentlich nur für zugesetzten Zucker und den aus Honig, Sirup und Saft (DGE, WHO)' } : null
     case 'CA':
       return dge(1000)
     case 'MG':
@@ -202,14 +205,17 @@ export function referenz(id: NId, p: Person, kcal: number): Referenz | null {
       if (s) return dge(27)
       if (st) return dge(16)
       if (m) return dge(11)
-      const regel = p.gp.menstruation ?? a < 51
-      return dge(regel ? 16 : 14)
+      // Quellen: docs/recherche/eisen.md. Ab 65 nennt die DGE für Frauen nur noch 14 mg.
+      if (alt) return dge(14, 'Empfehlung nach den Wechseljahren')
+      if (p.gp.menstruation ?? a < 51) return dge(16, 'Empfehlung mit Regelblutung')
+      return (p.gp.menopause ?? a >= 51)
+        ? dge(14, 'Empfehlung nach den Wechseljahren')
+        : dge(11, 'Empfehlung ohne Regelblutung vor den Wechseljahren')
     }
     case 'ZN': {
-      if (s) return dge(10)
-      if (st) return dge(13)
       const hoch = p.gp.ernaehrung === 'vegetarisch' || p.gp.ernaehrung === 'vegan'
-      return dge(m ? (hoch ? 16 : 14) : hoch ? 10 : 8, hoch ? 'Empfehlung bei viel Vollkorn/pflanzlich' : 'Empfehlung')
+      const wert = s ? (hoch ? 13 : 11) : st ? (hoch ? 14 : 13) : m ? (hoch ? 16 : 14) : hoch ? 10 : 8
+      return dge(wert, hoch ? 'Empfehlung bei viel Vollkorn/pflanzlich' : 'Empfehlung')
     }
     case 'ID':
       return dge(s ? 220 : st ? 230 : 150)
@@ -234,17 +240,19 @@ export function referenz(id: NId, p: Person, kcal: number): Referenz | null {
       if (s || st) return dge(1.4)
       return dge(m ? (alt || mittel ? 1.3 : 1.4) : alt || mittel ? 1.0 : 1.1)
     case 'NIAEQ':
-      if (s) return dge(15)
-      if (st) return dge(16)
+      if (s || st) return dge(16)
       if (alt) return dge(m ? 14 : 11)
       if (mittel) return dge(m ? 15 : 11)
       return dge(m ? (jung ? 16 : 15) : jung ? 13 : 12)
     case 'VITB6':
-      return dge(s || st ? 1.6 : m ? 1.6 : 1.4)
+      return dge(s ? 1.8 : st || m ? 1.6 : 1.4)
     case 'ALA':
       return kcal > 0 ? { wert: (0.005 * kcal) / 9, quelle: 'DGE/ÖGE, 0,5 % der Energie (Schätzwert)' } : null
     case 'EPADHA':
-      return { wert: 250, quelle: 'EFSA, Orientierung (DGE nennt keinen Wert)' }
+      // Schwanger/stillend: 100–200 mg DHA zusätzlich, gerechnet mit dem unteren Wert
+      return s || st
+        ? { wert: 350, quelle: 'EFSA, Orientierung (davon laut DGE mindestens 200 mg DHA)' }
+        : { wert: 250, quelle: 'EFSA, Orientierung (DGE nennt keinen Wert)' }
     case 'VITD':
       return dge(20, 'Schätzwert, gilt nur ohne Bildung in der Haut')
     case 'VITK':

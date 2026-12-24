@@ -56,6 +56,11 @@ export function fmt(n: number, stellen = 1): string {
   return String(Math.round(n * f) / f).replace('.', ',')
 }
 
+/** Ganze Zahl mit Tausenderpunkt, z. B. 8.123 */
+export function ganz(n: number): string {
+  return Math.round(n).toLocaleString('de-DE', { useGrouping: 'always' })
+}
+
 /** Für die Suche: klein, ohne Akzente, ß→ss */
 export function normal(s: string): string {
   return s
