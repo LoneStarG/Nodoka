@@ -540,7 +540,7 @@ export function JodsalzFrage({ gp, setze }: G) {
       kurz="Eine wichtige Jodquelle, die im Tagebuch sonst fehlt."
       info={
         <p>
-          Ein Gramm Jodsalz liefert etwa 20 µg Jod. Bei „ja“ rechnet die App 30 bis 60 µg am Tag dazu, bei „nein“ nichts. Bei „weiß
+          Ein Gramm Jodsalz liefert etwa 20 µg Jod. Bei „ja“ rechnet die App etwa 20 µg am Tag dazu (Median laut BfR), in der Spanne bis 60 µg, bei „nein“ nichts. Bei „weiß
           nicht“ wird nur die Spanne breiter. Ob du Jodsalz hast, steht vorn auf der Salzpackung.
         </p>
       }

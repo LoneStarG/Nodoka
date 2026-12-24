@@ -116,7 +116,7 @@ function Details({ e, gp }: { e: Ergebnis; gp: GesundheitsProfil }) {
       {e.id === 'ID' && (
         <p>
           {gp.jodsalz === 'ja'
-            ? 'Jodsalz beim Kochen ist mit etwa 30–60 µg pro Tag eingerechnet (rund 20 µg pro Gramm).'
+            ? 'Jodsalz beim Kochen ist mit etwa 20 µg pro Tag eingerechnet, in der Spanne bis 60 µg (rund 20 µg pro Gramm).'
             : gp.jodsalz === 'nein'
               ? 'Ohne Jodsalz im Haushalt kommt Jod vor allem aus Fisch, Milch und Eiern.'
               : 'Wenn du zu Hause Jodsalz nimmst, kommen etwa 20 µg pro Gramm dazu. Gib es unten bei „Angaben“ an, dann wird es eingerechnet.'}
