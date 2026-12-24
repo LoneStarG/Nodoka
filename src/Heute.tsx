@@ -3,7 +3,7 @@ import { GruppeEditor, gruppeAusEintraegen } from './Favoriten'
 import { SpeicherHinweis } from './Konto'
 import { MahlzeitenAnpassen } from './MahlzeitenAnpassen'
 import { tagesAbschnitte } from './mahlzeiten'
-import { Menge } from './Menge'
+import { Menge, optionenVon } from './Menge'
 import { Sport } from './Sport'
 import { gewichtSetzen, sportKcal, useDaten } from './store'
 import { MAHLZEITEN } from './types'
@@ -158,7 +158,7 @@ export function Heute(props: Props) {
     const lm = daten.lebensmittel.find((x) => x.id === bearbeite.lmId) ?? ersatzLm(bearbeite)
     // Wurde der Eintrag mit einer Einheit gemacht, die es nicht mehr gibt → Ersatz nehmen
     const passtNoch =
-      lm.nurPortion || bearbeite.einheit === lm.basis || lm.einheiten.some((u) => u.name === bearbeite.einheit)
+      lm.nurPortion || optionenVon(lm).some((u) => u.name === bearbeite.einheit)
     return (
       <Menge
         lm={passtNoch ? lm : ersatzLm(bearbeite)}

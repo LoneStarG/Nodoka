@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Blatt } from './Blatt'
 import { LmEditor } from './LmEditor'
 import { MahlzeitWahl } from './MahlzeitenAnpassen'
+import { haushaltsmasse } from './masse'
 import { eintragLoeschen, eintragSpeichern, holeDaten, lmSpeichern } from './store'
 import type { Einheit, Eintrag, GruppenTeil, Lebensmittel, Mahlzeit, Zutat } from './types'
 import { fmt, neueId, zahl } from './util'
@@ -27,12 +28,13 @@ interface Props {
 export function mengeText(anzahl: number, einheit: string, gramm: number | undefined, basis: 'g' | 'ml' | undefined) {
   if (gramm === undefined) return `${fmt(anzahl, 2)} × ${einheit}`
   if (einheit === basis) return `${fmt(anzahl, 0)} ${basis}`
-  return `${fmt(anzahl, 2)} × ${einheit} (${fmt(gramm, 0)} ${basis ?? 'g'})`
+  return `${fmt(anzahl, 2)} × ${einheit} (${fmt(gramm, gramm < 10 ? 1 : 0)} ${basis ?? 'g'})`
 }
 
-function optionenVon(lm: Lebensmittel): Einheit[] {
+/** Wählbare Einheiten: eigene, dann Haushaltsmaße (EL, TL …), dann g/ml */
+export function optionenVon(lm: Lebensmittel): Einheit[] {
   if (lm.nurPortion) return lm.einheiten.length ? lm.einheiten : [{ name: 'Portion', gramm: 100 }]
-  return [...lm.einheiten, { name: lm.basis, gramm: 1 }]
+  return [...lm.einheiten, ...haushaltsmasse(lm).einheiten, { name: lm.basis, gramm: 1 }]
 }
 
 function startMenge(lm: Lebensmittel, bearbeite?: { einheit?: string; anzahl?: number }): { einheit: string; anzahl: number } {
@@ -73,14 +75,19 @@ export function Menge(props: Props) {
   const [neuName, setNeuName] = useState('')
   const [neuGramm, setNeuGramm] = useState('')
   const [editor, setEditor] = useState(false)
+  const [masseOffen, setMasseOffen] = useState(false)
 
   const optionen = optionenVon(lm)
+  const masse = haushaltsmasse(lm)
+  const istMass = (name: string) => masse.einheiten.some((m) => m.name === name)
   const gewaehlt = optionen.find((o) => o.name === einheit) ?? optionen[0]
   const istBasis = !lm.nurPortion && gewaehlt.name === lm.basis
   const anzahl = zahl(anzahlText)
   const gueltig = anzahl > 0
   const gramm = gueltig ? anzahl * gewaehlt.gramm : 0
   const kcal = (gramm * lm.kcal100) / 100
+  // Bei unbekannten Lebensmitteln erst auf Wunsch zeigen: „1 EL Banane" braucht kaum jemand
+  const zeigeMasse = masse.sicher || masseOffen || istMass(gewaehlt.name)
   const existiert = holeDaten().lebensmittel.some((x) => x.id === lm.id)
 
   const waehle = (o: Einheit) => {
@@ -204,12 +211,17 @@ export function Menge(props: Props) {
 
       <h3>Einheit</h3>
       <div className="chips">
-        {optionen.map((o) => (
+        {optionen.filter((o) => zeigeMasse || !istMass(o.name)).map((o) => (
           <button key={o.name} className={o.name === gewaehlt.name ? 'chip an' : 'chip'} onClick={() => waehle(o)}>
             {o.name}
             {!lm.nurPortion && o.name !== lm.basis && <small> {fmt(o.gramm)} {lm.basis}</small>}
           </button>
         ))}
+        {!zeigeMasse && (
+          <button className="chip neu" onClick={() => setMasseOffen(true)}>
+            EL, TL …
+          </button>
+        )}
         {!lm.nurPortion && (
           <button className="chip neu" onClick={() => setNeu(!neu)}>
             + eigene
@@ -232,6 +244,14 @@ export function Menge(props: Props) {
         </div>
       )}
 
+      {istMass(gewaehlt.name) && (
+        <p className="hinweis">
+          {masse.sicher ? 'Durchschnittswert' : 'Grob geschätzt'}
+          {gewaehlt.name === 'EL' || gewaehlt.name === 'TL' ? ', Löffel gestrichen voll' : gewaehlt.name === 'Tasse' ? ', Tasse mit 200 ml' : ''}
+          . Passt das Gewicht nicht, leg unter „+ eigene" „{gewaehlt.name}" mit deinem Wert an.
+        </p>
+      )}
+
       <h3>Anzahl</h3>
       <div className="zaehler">
         <button onClick={() => schritt(-1)} aria-label="weniger">
@@ -250,7 +270,7 @@ export function Menge(props: Props) {
       </div>
       {!istBasis && !lm.nurPortion && gueltig && (
         <p className="hinweis mitte">
-          = {fmt(gramm, 0)} {lm.basis}
+          = {fmt(gramm, gramm < 10 ? 1 : 0)} {lm.basis}
         </p>
       )}
 
