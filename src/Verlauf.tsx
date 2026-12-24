@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { PointerEvent } from 'react'
 import { sportKcal, useDaten } from './store'
-import { alsDatum, fmt, heute, tagVerschieben } from './util'
+import { alsDatum, fmt, ganz, heute, tagVerschieben } from './util'
 
 const ZEITRAEUME = [7, 30, 90]
 
@@ -82,7 +82,7 @@ export function Diagramm(props: DiagrammProps) {
       <figcaption>
         {gewaehlt ? (
           <>
-            {langDatum(tage[gewaehlt.i])}: <b>{fmt(gewaehlt.w, stellen)} {einheit}</b>
+            {langDatum(tage[gewaehlt.i])}: <b>{stellen ? fmt(gewaehlt.w, stellen) : ganz(gewaehlt.w)} {einheit}</b>
           </>
         ) : (
           <span className="leise">Tippe ins Diagramm, um einen Tag zu sehen.</span>
@@ -99,7 +99,7 @@ export function Diagramm(props: DiagrammProps) {
           <g key={w}>
             <line x1={L} x2={W - R} y1={y(w)} y2={y(w)} className="d-gitter" />
             <text x={L - 6} y={y(w) + 3.5} className="d-text" textAnchor="end">
-              {fmt(w, stellen)}
+              {stellen ? fmt(w, stellen) : ganz(w)}
             </text>
           </g>
         ))}
@@ -159,7 +159,39 @@ export function Diagramm(props: DiagrammProps) {
   )
 }
 
-/** Reiter „Verlauf": Gewicht und kcal über 7, 30 oder 90 Tage */
+/** Kacheln und Diagramm zu den Schritten, auch im Profil eines Freundes */
+export function SchritteStatistik(props: { schritte: Record<string, number>; tage: string[] }) {
+  const { tage } = props
+  const werte = tage.map((d) => props.schritte[d] ?? null)
+  const da = werte.filter((w) => w !== null)
+  if (!da.length) return <p className="hinweis">In diesem Zeitraum gibt es keine Schritte.</p>
+  // Der heutige Tag läuft noch und würde den Schnitt drücken
+  const fertig = tage.flatMap((d) => (d < heute() && props.schritte[d] !== undefined ? [props.schritte[d]] : []))
+  return (
+    <>
+      <div className="kacheln">
+        <div className="stat">
+          <b>{fertig.length ? ganz(fertig.reduce((s, w) => s + w, 0) / fertig.length) : '–'}</b>
+          <span>Durchschnitt pro Tag, ohne heute</span>
+        </div>
+        <div className="stat">
+          <b>{ganz(Math.max(...da))}</b>
+          <span>bester Tag</span>
+        </div>
+      </div>
+      <Diagramm
+        tage={tage}
+        werte={werte}
+        art="balken"
+        einheit="Schritte"
+        stellen={0}
+        titel={`Schritte der letzten ${tage.length} Tage`}
+      />
+    </>
+  )
+}
+
+/** Reiter „Verlauf": Gewicht, kcal und Schritte über 7, 30 oder 90 Tage */
 export function Verlauf() {
   const daten = useDaten()
   const [zeitraum, setZeitraum] = useState(7)
@@ -302,6 +334,13 @@ export function Verlauf() {
           <p className="hinweis">In diesem Zeitraum ist noch nichts eingetragen.</p>
         )}
       </section>
+
+      {Object.keys(daten.schritte).length > 0 && (
+        <section className="karte">
+          <h3>Schritte</h3>
+          <SchritteStatistik key={`s${zeitraum}`} schritte={daten.schritte} tage={tage} />
+        </section>
+      )}
 
       {tabelle.length > 0 && (
         <details className="karte">

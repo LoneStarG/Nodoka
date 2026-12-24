@@ -10,11 +10,12 @@ import { KontoVerwalten, syncText } from './Konto'
 import { gesundheitSichtbar } from './naehrstoffe'
 import { PRODUKTE_STAND } from './produkte'
 import { gesundheitSetzen, useDaten, zielSetzen } from './store'
+import { SchritteSeite } from './SchritteSeite'
 import { useSync } from './sync'
 import { fmt, heute, tagVerschieben, zahl } from './util'
 import { Vorschlaege } from './Vorschlaege'
 
-type Seite = 'einrichtung' | 'freunde' | 'bedarf' | 'lebensmittel' | 'teilen' | 'konto' | 'pruefen' | 'info'
+type Seite = 'einrichtung' | 'freunde' | 'bedarf' | 'schritte' | 'lebensmittel' | 'teilen' | 'konto' | 'pruefen' | 'info'
 
 /** Reiter „Konto": Menü mit Unterseiten. Ohne eingerichteten Server fehlen die Konto-Funktionen. */
 export function KontoTab(props: { onGesundheit: () => void }) {
@@ -38,6 +39,7 @@ export function KontoTab(props: { onGesundheit: () => void }) {
   if (seite === 'freunde') return <Freunde onZurueck={zurueck} />
   if (seite === 'einrichtung') return <Einrichtung umfang="alles" onZurueck={zurueck} onGesundheit={props.onGesundheit} />
   if (seite === 'bedarf') return <BedarfSeite onZurueck={zurueck} />
+  if (seite === 'schritte') return <SchritteSeite onZurueck={zurueck} />
   if (seite === 'lebensmittel') return <EigeneLebensmittel onZurueck={zurueck} />
   if (seite === 'teilen') return <Weitergeben onZurueck={zurueck} />
   if (seite === 'pruefen') return <Vorschlaege onZurueck={zurueck} />
@@ -71,6 +73,14 @@ export function KontoTab(props: { onGesundheit: () => void }) {
           info={`Aktuelles Ziel: ${fmt(daten.einstellungen.ziel, 0)} kcal`}
           onClick={() => setSeite('bedarf')}
         />
+        {sync.konto && (
+          <MenueZeile
+            bild="⇅"
+            name="Schritte vom Handy"
+            info="Aus Apple Health oder Health Connect übertragen"
+            onClick={() => setSeite('schritte')}
+          />
+        )}
         <MenueZeile
           bild="☰"
           name="Eigene Lebensmittel"

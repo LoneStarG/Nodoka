@@ -48,7 +48,7 @@ function supabase(): Promise<SupabaseClient> {
 // ---------------------------------------------------------------------------
 
 /** Felder, die ein Objekt Tag → Wert sind (jeder Tag ein eigener Datensatz) */
-const TAGESFELDER = new Set(['gewichte'])
+const TAGESFELDER = new Set(['gewichte', 'schritte'])
 /** Schlüssel für Felder, die als Ganzes ein Datensatz sind (z. B. einstellungen) */
 const GANZ = '_'
 
@@ -638,6 +638,9 @@ export async function kontoLoeschen(): Promise<string | null> {
   infoSetzen({ konto: null, fehler: null, meldung: 'Dein Konto und alle Daten darin wurden gelöscht.' })
   return null
 }
+
+/** Adresse und öffentlicher Schlüssel, mit denen das Handy Schritte schickt (siehe schritte.ts) */
+export const SERVER = { url: SB_URL, schluessel: SB_KEY }
 
 /** Client für die gemeinsame Produktdatenbank – nur mit angemeldetem Konto */
 export async function angemeldeterClient(): Promise<SupabaseClient | null> {
