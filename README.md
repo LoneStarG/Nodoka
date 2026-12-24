@@ -18,6 +18,7 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Reiter „Konto": Menü mit Freunden & Mitteilungen, Bedarf & Tagesziel, eigenen Lebensmitteln und Konto-Verwaltung
 - „Erweiterte Gesundheitswerte“ (oben im Reiter „Konto"): geführte Einrichtung für Bedarf, Tagesziel und Gesundheits-Tab, jede Frage mit Kurzerklärung und „i“. Der Gesundheits-Tab ist bis dahin ausgeblendet (`src/Einrichtung.tsx`, `src/Fragen.tsx`, `src/profil.ts`)
 - Ziele: Tempo eintippen, Skala von 2,5 kg Abnahme bis 1 kg Zunahme pro Woche, Einschätzung aus dem Gesamtprofil, Zielgewicht, eigene Ziele und Tipps (`src/ziel.ts`, `src/ZielFrage.tsx`, Quellen in `docs/ziele.md`)
+- Tagesziel nach Zeitabschnitten: Eine Änderung gilt ab heute, frühere Tage behalten ihr Ziel. Abnehmen, Halten und Zunehmen lassen sich auch im Voraus oder nachträglich für einen Zeitraum festlegen (`src/zielzeit.ts`, `src/ZielAbschnitte.tsx`). Das Ziel eines Tages liefert `zielAm()`; `einstellungen.ziel` ist nur die Kopie von heute
 - Bedarfsrechner
 - Konto (E-Mail + Passwort): Abgleich von Tagebuch, Gewicht, Rezepten, eigenen Lebensmitteln und Einstellungen zwischen Geräten; beim ersten Anmelden werden die Daten des Geräts übernommen
 - Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, wird zuerst nur ein Vorschlag. Erst nach Prüfung durch die Verwaltung (Konto → „Neue Lebensmittel prüfen") finden es alle anderen bei Suche und Scan

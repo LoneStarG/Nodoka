@@ -533,6 +533,8 @@ declare
   offen constant text := '^(p|bls|liste|off):';
   einst jsonb;
   prof jsonb;
+  -- Zeitabschnitt des Tagesziels, der heute gilt
+  jetzt jsonb;
   erg jsonb := '{}';
   reihe jsonb;
   start numeric;
@@ -550,6 +552,12 @@ begin
     select d.inhalt into einst from public.daten d
     where d.user_id = freund_id and d.art = 'einstellungen' and d.schluessel = '_' and not d.geloescht;
     prof := einst -> 'profil';
+    -- Vor dem ersten Abschnitt gilt der erste
+    select d.inhalt into jetzt from public.daten d
+    where d.user_id = freund_id and d.art = 'zielAbschnitte' and not d.geloescht
+    order by d.schluessel <= to_char(heute, 'YYYY-MM-DD') desc,
+             case when d.schluessel <= to_char(heute, 'YYYY-MM-DD') then d.schluessel end desc, d.schluessel
+    limit 1;
   end if;
 
   if 'gewicht' = any (darf) then
@@ -588,13 +596,26 @@ begin
 
   if 'ziele' = any (darf) then
     erg := erg || jsonb_build_object('ziele', jsonb_build_object(
-      'plan', public.json_zahl(prof -> 'plan'),
+      'plan', coalesce(public.json_zahl(jetzt -> 'plan'), public.json_zahl(prof -> 'plan')),
       'zielgewicht', nullif(public.json_zahl(prof -> 'zielgewicht'), 0)));
   end if;
 
   -- Tagesziel in kcal: gehört zu allem, was kcal zeigt
   if darf && array['ziele', 'kalorien', 'tagebuch'] then
-    erg := erg || jsonb_build_object('ziel', public.json_zahl(einst -> 'ziel'));
+    erg := erg || jsonb_build_object('ziel', coalesce(public.json_zahl(jetzt -> 'ziel'), public.json_zahl(einst -> 'ziel')));
+    -- Ziel je Zeitabschnitt, damit frühere Tage mit ihrem damaligen Ziel zählen. Nur bis heute:
+    -- Geplantes geht niemanden etwas an. Was vor dem Zeitraum begann, bekommt dessen ersten Tag.
+    select jsonb_agg(jsonb_build_array(t.ab, t.kcal) order by t.ab) into reihe
+    from (
+      select distinct on (greatest(d.schluessel, ab)) greatest(d.schluessel, ab) as ab, public.json_zahl(d.inhalt -> 'ziel') as kcal
+      from public.daten d
+      where d.user_id = freund_id and d.art = 'zielAbschnitte' and not d.geloescht
+        and d.schluessel <= to_char(heute, 'YYYY-MM-DD')
+      order by greatest(d.schluessel, ab), d.schluessel desc
+    ) t;
+    if reihe is not null then
+      erg := erg || jsonb_build_object('ziel_verlauf', reihe);
+    end if;
   end if;
 
   if 'kalorien' = any (darf) then

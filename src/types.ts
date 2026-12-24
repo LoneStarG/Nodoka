@@ -1,6 +1,7 @@
 import type { Profil, Radtyp, SportArt } from './energie'
 import type { GesundheitsProfil, NId } from './naehrstoffe'
 import type { EigenesZiel } from './ziel'
+import type { ZielAbschnitt } from './zielzeit'
 
 /** id einer Mahlzeit: eine der Vorgaben unten oder eine selbst angelegte */
 export type Mahlzeit = string
@@ -117,6 +118,7 @@ export interface Gruppe {
 }
 
 export interface Einstellungen {
+  /** Tagesziel von heute; für einen bestimmten Tag gilt zielAm() aus zielzeit.ts */
   ziel: number
   /** Angaben aus dem Bedarfsrechner (fehlt in älteren Daten) */
   profil?: Profil
@@ -179,4 +181,6 @@ export interface Daten {
   sportFavoriten: SportFavorit[]
   /** Eigene und geänderte Mahlzeiten; leer = nur die Vorgaben (fehlt in älteren Sicherungen) */
   mahlzeiten: MahlzeitDef[]
+  /** Tagesziel nach Zeitabschnitten; leer = einstellungen.ziel gilt für alle Tage (fehlt in älteren Daten) */
+  zielAbschnitte: ZielAbschnitt[]
 }

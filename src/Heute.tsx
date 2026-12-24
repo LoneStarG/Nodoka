@@ -9,6 +9,7 @@ import { gewichtSetzen, sportKcal, useDaten } from './store'
 import { MAHLZEITEN } from './types'
 import type { Eintrag, Gruppe, Lebensmittel, Mahlzeit, SportEintrag, SportFavorit } from './types'
 import { alsDatum, datumAnzeige, fmt, heute, tagVerschieben, zahl } from './util'
+import { zielAm } from './zielzeit'
 
 interface Props {
   datum: string
@@ -99,11 +100,10 @@ export function Heute(props: Props) {
   const [gespeichert, setGespeichert] = useState('')
   const [anpassen, setAnpassen] = useState(false)
   const { datum } = props
-  const grundziel = daten.einstellungen.ziel
   const sportHeute = daten.sport.filter((x) => x.datum === datum).sort((a, b) => a.zeit - b.zeit)
   const sportPlus = sportKcal(daten, datum)
   // Sport erhöht das Ziel des Tages
-  const ziel = grundziel + sportPlus
+  const ziel = zielAm(daten, datum) + sportPlus
 
   const tag = daten.eintraege.filter((e) => e.datum === datum).sort((a, b) => a.zeit - b.zeit)
   const summe = tag.reduce((s, e) => s + e.kcal, 0)
@@ -121,7 +121,7 @@ export function Heute(props: Props) {
   const woche = Array.from({ length: 7 }, (_, i) => {
     const d = tagVerschieben(montag, i)
     const kcal = daten.eintraege.reduce((s, e) => (e.datum === d ? s + e.kcal : s), 0)
-    return { d, kcal, ziel: grundziel + sportKcal(daten, d) }
+    return { d, kcal, ziel: zielAm(daten, d) + sportKcal(daten, d) }
   })
 
   if (anpassen) return <MahlzeitenAnpassen onZurueck={() => setAnpassen(false)} />
