@@ -11,7 +11,7 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Suche in den eigenen Lebensmitteln, rund 241.000 Markenprodukten aus Deutschland und Österreich (Open Food Facts, auch offline), einer eingebauten Liste (rund 230 Gerichte, Getränke und Grundnahrungsmittel mit Durchschnittswerten) und online
 - Eigene Einheiten je Lebensmittel, z. B. „Scheibe" = 12 g
 - Schnelleintrag (nur Name und kcal)
-- Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet
+- Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet; die Menge einer Zutat lässt sich durch Antippen ändern
 - Gewicht pro Tag eintragen; Reiter „Verlauf" mit Gewichts- und kcal-Diagramm samt Statistiken über 7, 30 oder 90 Tage
 - Startbildschirm mit Anmelden, Konto erstellen und „Passwort vergessen“ (`src/Start.tsx`), oben das animierte 3D-Maskottchen (`src/Maskottchen.tsx`, Modell in `src/nodoka3d.ts`). Einträge, die schon ohne Konto auf dem Gerät liegen, werden beim ersten Anmelden übernommen
 - Reiter „Konto": Menü mit Freunden & Mitteilungen, Bedarf & Tagesziel, eigenen Lebensmitteln und Konto-Verwaltung

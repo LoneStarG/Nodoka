@@ -15,6 +15,8 @@ interface Props {
   bearbeite?: Eintrag
   /** Teil einer Favoriten-Gruppe, dessen Menge geändert wird */
   bearbeiteTeil?: GruppenTeil
+  /** Zutat eines Rezepts, deren Menge geändert wird */
+  bearbeiteZutat?: Zutat
   onFertig: () => void
   onZurueck: () => void
   onZutat?: (z: Zutat) => void
@@ -45,6 +47,15 @@ function startMenge(lm: Lebensmittel, bearbeite?: { einheit?: string; anzahl?: n
   return erste ? { einheit: erste.name, anzahl: 1 } : { einheit: lm.basis, anzahl: 100 }
 }
 
+/** Bisherige Menge einer Zutat; passt die Einheit nicht mehr (oder fehlt sie bei älteren Rezepten), in Gramm */
+function zutatMenge(lm: Lebensmittel, z: Zutat): { einheit: string; anzahl: number } {
+  const opt = optionenVon(lm)
+  const u = opt.find((o) => o.name === z.einheit)
+  if (u && z.anzahl && Math.abs(z.anzahl * u.gramm - z.gramm) < 0.01) return { einheit: u.name, anzahl: z.anzahl }
+  if (lm.nurPortion) return { einheit: opt[0].name, anzahl: z.gramm / opt[0].gramm }
+  return { einheit: lm.basis, anzahl: z.gramm }
+}
+
 function runde1(n: number): number {
   return Math.round(n * 10) / 10
 }
@@ -52,7 +63,9 @@ function runde1(n: number): number {
 /** Menge wählen (Gramm, Portion oder eigene Einheit) und eintragen */
 export function Menge(props: Props) {
   const [lm, setLm] = useState(props.lm)
-  const start = startMenge(props.lm, props.bearbeite ?? props.bearbeiteTeil)
+  const start = props.bearbeiteZutat
+    ? zutatMenge(props.lm, props.bearbeiteZutat)
+    : startMenge(props.lm, props.bearbeite ?? props.bearbeiteTeil)
   const [einheit, setEinheit] = useState(start.einheit)
   const [anzahlText, setAnzahlText] = useState(fmt(start.anzahl, 2))
   const [mz, setMz] = useState<Mahlzeit>(props.bearbeite?.mahlzeit ?? props.mahlzeit)
@@ -107,7 +120,9 @@ export function Menge(props: Props) {
         e100: lm.e100,
         f100: lm.f100,
         kh100: lm.kh100,
-        lmId: lm.id,
+        lmId: lm.id || undefined,
+        einheit: gewaehlt.name,
+        anzahl,
       })
       return
     }
@@ -164,7 +179,7 @@ export function Menge(props: Props) {
 
   return (
     <Blatt
-      titel={props.bearbeite ? 'Eintrag ändern' : props.modus === 'zutat' ? 'Zutat' : props.modus === 'teil' ? 'Zur Gruppe' : 'Menge'}
+      titel={props.bearbeite ? 'Eintrag ändern' : props.bearbeiteZutat ? 'Zutat ändern' : props.modus === 'zutat' ? 'Zutat' : props.modus === 'teil' ? 'Zur Gruppe' : 'Menge'}
       onZurueck={props.onZurueck}
       aktion={
         <button className="text-knopf" onClick={() => setEditor(true)}>
@@ -245,7 +260,9 @@ export function Menge(props: Props) {
         {props.bearbeite
           ? 'Speichern'
           : props.modus === 'zutat'
-            ? 'Zutat hinzufügen'
+            ? props.bearbeiteZutat
+              ? 'Übernehmen'
+              : 'Zutat hinzufügen'
             : props.modus === 'teil'
               ? props.bearbeiteTeil
                 ? 'Übernehmen'
