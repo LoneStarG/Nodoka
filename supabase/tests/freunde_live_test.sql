@@ -4,7 +4,7 @@
 -- Legt drei Test-Konten an, spielt alles durch und macht am Ende ALLES
 -- rückgängig (der Block endet absichtlich mit einer Fehlermeldung, dadurch
 -- bleibt nichts in der Datenbank). Das Ergebnis steht in der Fehlermeldung:
---   "TEST OK: 47 von 47 Prüfungen bestanden"  → alles gut
+--   "TEST OK: 48 von 48 Prüfungen bestanden"  → alles gut
 --   "TEST FEHLER: …"                            → Liste der fehlgeschlagenen Prüfungen
 do $test$
 declare
@@ -33,6 +33,10 @@ begin
     (b, 'sport', 's1', jsonb_build_object('id', 's1', 'datum', to_char(current_date, 'YYYY-MM-DD'), 'name', 'Laufen',
       'details', '6 km in 35 min', 'minuten', 35, 'km', 6, 'kcal', 400, 'kg', 80.1), 1),
     (b, 'einstellungen', '_', '{"ziel":1800,"profil":{"geschlecht":"w","geburtsjahr":1990,"groesse":170,"gewicht":80.1,"plan":-500,"zielgewicht":70}}', 1),
+    (b, 'zielAbschnitte', '1970-01-01', '{"id":"1970-01-01","ab":"1970-01-01","ziel":1500,"plan":-900}', 1),
+    (b, 'zielAbschnitte', to_char(current_date - 100, 'YYYY-MM-DD'), '{"ziel":1600,"plan":-700}', 1),
+    (b, 'zielAbschnitte', to_char(current_date - 5, 'YYYY-MM-DD'), '{"ziel":1800,"plan":-500}', 1),
+    (b, 'zielAbschnitte', to_char(current_date + 20, 'YYYY-MM-DD'), '{"ziel":2345,"plan":0}', 1),
     (b, 'lebensmittel', 'l1', '{"id":"l1","name":"Privates Produkt","quelle":"eigen"}', 1),
     (b, 'lebensmittel', 'r1', '{"id":"r1","name":"Chili","quelle":"rezept","einheiten":[{"name":"Portion","gramm":300}],"rezept":{"portionen":2,"zutaten":[{"name":"Bohnen","gramm":600,"kcal100":90,"lmId":"privat-1"}]}}', 1),
     (b, 'gruppen', 'g1', '{"id":"g1","name":"Mein Frühstück","teile":[{"name":"Brot","kcal":100,"menge":"1","lmId":"privat-1"},{"name":"Apfel","kcal":50,"menge":"1","lmId":"bls:F110100"}]}', 1),
@@ -105,6 +109,10 @@ begin
   if j ? 'sport' and j ->> 'ziel' = '1800' and not j ?| array['koerper', 'ziele', 'kalorien', 'naehrwerte', 'rezepte', 'favoriten', 'gesundheit']
      and not (j #> '{tagebuch,0}') ? 'e' then ok := ok + 1;
   else fehl := fehl || ('Alte Schalter geben Neues frei: ' || coalesce(j::text, 'null')); end if;
+  -- Tagesziel je Zeitabschnitt: ab Beginn des Zeitraums, nichts Geplantes, kein Tempo
+  if jsonb_array_length(j -> 'ziel_verlauf') = 2 and j #>> '{ziel_verlauf,0,1}' = '1600' and j #>> '{ziel_verlauf,1,1}' = '1800'
+     and j::text not like '%2345%' and j::text not like '%700%' then ok := ok + 1;
+  else fehl := fehl || ('Ziel je Zeitabschnitt falsch: ' || coalesce(j::text, 'null')); end if;
   if jsonb_array_length(j -> 'mahlzeiten') = 1 and j #>> '{mahlzeiten,0,name}' = 'Vor dem Training' then ok := ok + 1;
   else fehl := fehl || ('Mahlzeiten-Namen falsch: ' || coalesce(j::text, 'null')); end if;
 
@@ -119,7 +127,7 @@ begin
     j := public.freund_daten(b);
     if j ? x and (select count(*) from jsonb_object_keys(j) k where k <> x
          and not (k = 'verlauf_relativ' and x = 'verlauf')
-         and not (k = 'ziel' and x in ('ziele', 'kalorien', 'tagebuch'))
+         and not (k in ('ziel', 'ziel_verlauf') and x in ('ziele', 'kalorien', 'tagebuch'))
          and not (k = 'mahlzeiten' and x = 'tagebuch')
          and not (k = 'sport_favoriten' and x = 'favoriten')) = 0
        and j::text not like '%80.1%' = (x <> 'gewicht') and j::text not like '%privat-1%' and j::text not like '%Privates%'

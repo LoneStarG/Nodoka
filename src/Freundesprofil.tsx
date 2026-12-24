@@ -22,6 +22,7 @@ import { gruppeSpeichern, sportFavoritSpeichern, useDaten } from './store'
 import { MAHLZEITEN } from './types'
 import { alsDatum, fmt, heute, neueId, tagVerschieben } from './util'
 import { Diagramm } from './Verlauf'
+import { amTag } from './zielzeit'
 
 const ZEITRAEUME = [7, 30, 90, 365]
 /** Tagebuch und Sport gibt der Server höchstens so weit zurück heraus */
@@ -148,6 +149,13 @@ function Profil(props: { freund: Freund; wer: string; daten: FreundDaten; onReze
   )
 }
 
+/** Tagesziel des Freundes an einem Tag, ohne Sport */
+function freundZiel(d: FreundDaten, tag: string): number | null {
+  const liste = (d.ziel_verlauf ?? []).map(([ab, kcal]) => ({ ab, kcal }))
+  const kcal = amTag(liste, tag)?.kcal ?? d.ziel
+  return kcal && kcal > 0 ? kcal : null
+}
+
 function planText(plan: number): string {
   if (Math.abs(plan) < 25) return 'Gewicht halten'
   // 1 kg Körpergewicht ≈ 7000 kcal, also 1000 kcal am Tag ≈ 1 kg pro Woche
@@ -165,7 +173,8 @@ function Steckbrief({ daten: d }: { daten: FreundDaten }) {
   dazu(g && `${fmt(g.kg, 2)} kg`, g ? `Gewicht am ${alsDatum(g.datum).toLocaleDateString('de-DE')}` : '')
   dazu(d.ziele?.zielgewicht && `${fmt(d.ziele.zielgewicht, 2)} kg`, 'Zielgewicht')
   dazu(typeof d.ziele?.plan === 'number' && planText(d.ziele.plan), 'geplant pro Woche')
-  dazu(d.ziele && d.ziel && `${fmt(d.ziel, 0)} kcal`, 'Tagesziel')
+  const ziel = freundZiel(d, heute())
+  dazu(d.ziele && ziel !== null && `${fmt(ziel, 0)} kcal`, 'Tagesziel')
   dazu(k?.groesse && `${fmt(k.groesse, 0)} cm`, 'Größe')
   dazu(k?.alter && `etwa ${fmt(k.alter, 0)} Jahre`, 'Alter')
   dazu(k?.geschlecht === 'w' ? 'weiblich' : k?.geschlecht === 'm' && 'männlich', 'Geschlecht')
@@ -190,10 +199,10 @@ function Steckbrief({ daten: d }: { daten: FreundDaten }) {
 function Kalorien({ daten: d, tage }: { daten: FreundDaten; tage: string[] }) {
   const jeTag = new Map((d.kalorien ?? []).map(([t, kcal]) => [t, kcal ?? 0]))
   const werte = tage.map((t) => jeTag.get(t) ?? null)
-  const ziel = d.ziel && d.ziel > 0 ? d.ziel : null
+  const ziel = freundZiel(d, heute())
   const sportAm = (t: string) => (d.sport ?? []).reduce((s, x) => (x.datum === t ? s + (Number(x.kcal) || 0) : s), 0)
   const erfasst = tage.filter((t) => jeTag.has(t))
-  const imZiel = ziel ? erfasst.filter((t) => (jeTag.get(t) ?? 0) <= ziel + sportAm(t)).length : 0
+  const imZiel = ziel ? erfasst.filter((t) => (jeTag.get(t) ?? 0) <= (freundZiel(d, t) ?? ziel) + sportAm(t)).length : 0
   const schnitt = erfasst.reduce((s, t) => s + (jeTag.get(t) ?? 0), 0) / (erfasst.length || 1)
   return (
     <section className="karte">
@@ -212,7 +221,7 @@ function Kalorien({ daten: d, tage }: { daten: FreundDaten; tage: string[] }) {
             art="balken"
             einheit="kcal"
             stellen={0}
-            ziel={ziel ?? undefined}
+            ziele={ziel ? tage.map((t) => freundZiel(d, t) ?? ziel) : undefined}
             titel={`Gegessene kcal der letzten ${tage.length} Tage`}
           />
           {ziel && (
@@ -535,7 +544,6 @@ function FreundTagebuch(props: { daten: FreundDaten }) {
   const [offen, setOffen] = useState<string | null>(heute())
   const eintraege = props.daten.tagebuch ?? []
   const sport = props.daten.sport ?? []
-  const ziel = props.daten.ziel ?? null
   const h = heute()
   const liste = Array.from({ length: tage }, (_, i) => tagVerschieben(h, -i))
   const mahlzeiten = mahlzeitenVon(props.daten)
@@ -550,6 +558,7 @@ function FreundTagebuch(props: { daten: FreundDaten }) {
           const sp = sport.filter((s) => s.datum === d)
           const kcal = tag.reduce((s, e) => s + (Number(e.kcal) || 0), 0)
           const extra = sp.reduce((s, x) => s + (Number(x.kcal) || 0), 0)
+          const ziel = freundZiel(props.daten, d)
           const aufgeklappt = offen === d
           const abschnitte = [
             ...mahlzeiten.map((m) => ({ ...m, teil: tag.filter((e) => e.mahlzeit === m.id) })),

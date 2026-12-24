@@ -5,10 +5,10 @@ import { HERKUNFT_TEXT, werteFuer, type Herkunft, type Hinweis, type LmWerte } f
 import { NAEHRSTOFFE, referenz, type NId, type Person, type Referenz, type Status } from './naehrstoffe'
 import type { Daten, Eintrag, Lebensmittel } from './types'
 import { tagVerschieben } from './util'
+import { zielAm } from './zielzeit'
 
 /** Ein Tag zählt erst, wenn mindestens so viel vom Tagesziel eingetragen ist (eigene Heuristik) */
 export const TAG_MIN_ANTEIL = 0.6
-
 
 export interface Quelle {
   name: string
@@ -95,20 +95,14 @@ function lmVon(e: Eintrag, eigene: Map<string, Lebensmittel>): Lebensmittel | un
   return undefined
 }
 
-/** Tagesziel ohne Sport (für die 60-%-Regel) */
-function tagesziel(d: Daten): number {
-  return d.einstellungen.ziel > 0 ? d.einstellungen.ziel : 2000
-}
-
 /** Welche Tage im Zeitraum (bis einschließlich heute) zählen? */
 export function gezaehlteTage(d: Daten, bis: string, zeitraum: number): string[] {
   const kcal = new Map<string, number>()
   for (const e of d.eintraege) kcal.set(e.datum, (kcal.get(e.datum) ?? 0) + e.kcal)
-  const min = tagesziel(d) * TAG_MIN_ANTEIL
   const tage: string[] = []
   for (let i = 0; i < zeitraum; i++) {
     const t = tagVerschieben(bis, -i)
-    if ((kcal.get(t) ?? 0) >= min) tage.push(t)
+    if ((kcal.get(t) ?? 0) >= zielAm(d, t) * TAG_MIN_ANTEIL) tage.push(t)
   }
   return tage
 }

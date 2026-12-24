@@ -25,7 +25,8 @@ import { gesundheitSichtbar, type GesundheitsProfil } from './naehrstoffe'
 import { ARBEIT_VORLAGEN, FREI_VORLAGEN, useProfilEntwurf } from './profil'
 import { gesundheitSetzen, holeDaten, useDaten, zielSetzen } from './store'
 import type { Einstellungen } from './types'
-import { fmt } from './util'
+import { fmt, heute } from './util'
+import { zielAm } from './zielzeit'
 
 export type Umfang = 'alles' | 'bedarf' | 'gesundheit'
 
@@ -70,7 +71,9 @@ export function EinrichtungKarte(props: { einstellungen: Einstellungen; onClick:
 }
 
 export function Einrichtung(props: { umfang: Umfang; onZurueck: () => void; onGesundheit?: () => void }) {
-  const { einstellungen } = useDaten()
+  const daten = useDaten()
+  const { einstellungen } = daten
+  const zielHeute = zielAm(daten, heute())
   const gp = einstellungen.gesundheit ?? {}
   const e = useProfilEntwurf()
   const { p, b } = e
@@ -162,8 +165,9 @@ export function Einrichtung(props: { umfang: Umfang; onZurueck: () => void; onGe
   const zielMoeglich = !!b?.brauchbar
   const ergebnis = (uebernehmen: boolean) => {
     if (!b) return
-    e.speichern()
-    if (uebernehmen) zielSetzen(b.ziel)
+    // Erst das Ziel: Die Abschnitte merken sich dabei den bisherigen Plan für frühere Tage
+    if (uebernehmen) zielSetzen(b.ziel, p.plan)
+    e.speichern(uebernehmen ? p.plan : e.planBisher)
     gehe(schritte[nr + 1])
   }
 
@@ -294,7 +298,7 @@ export function Einrichtung(props: { umfang: Umfang; onZurueck: () => void; onGe
       <>
         <h2 className="schritt-titel">Fertig eingerichtet</h2>
         <p>
-          Dein Tagesziel: <b>{fmt(einstellungen.ziel, 0)} kcal</b>
+          Dein Tagesziel ab heute: <b>{fmt(zielHeute, 0)} kcal</b>
         </p>
         {umfang !== 'bedarf' && (
           <p>
@@ -347,7 +351,7 @@ export function Einrichtung(props: { umfang: Umfang; onZurueck: () => void; onGe
             Als Tagesziel übernehmen
           </button>
           <button className="text-knopf mittig" onClick={() => ergebnis(false)}>
-            Bisheriges Ziel behalten ({fmt(einstellungen.ziel, 0)} kcal)
+            Bisheriges Ziel behalten ({fmt(zielHeute, 0)} kcal)
           </button>
         </>
       ) : schritt === 'fertig' ? (
