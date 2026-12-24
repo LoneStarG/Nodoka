@@ -25,6 +25,10 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, wird zuerst nur ein Vorschlag. Erst nach Prüfung durch die Verwaltung (Konto → „Neue Lebensmittel prüfen") finden es alle anderen bei Suche und Scan
 - Reiter „Gesundheit": Ernährungs-Feedback im Wochenschnitt zu Ballaststoffen, Mineralstoffen, Vitaminen und Omega-3 (Referenzwerte DGE/ÖGE 2025), mit Spanne („realistisch 70–120 %“), Erfassungsgrad, Liste „Nicht mitgerechnet“, Nachtragen vom Etikett (z. B. Mineralwasser) und Lebensmittel-Ideen. Täglich zeigt das Tagebuch nur kcal und die Aufteilung auf Eiweiß, Fett und Kohlenhydrate. Ausblendbar. Keine Diagnose.
 
+## Wissensdatenbank
+
+Alle fachlichen Werte (Nährstoffe, Formeln, Sport, Grenzen, Löffelgewichte) stehen mit Quelle, Prüfdatum und Sicherheit in [`wissen/`](wissen/README.md). `npm run wissen` vergleicht sie mit dem Code. Neue oder geänderte Werte kommen immer im selben Pull Request dort hinein.
+
 ## Entwickeln
 
 ```powershell
@@ -42,8 +46,8 @@ npm run dev
 - `supabase/2026-12-vorschlaege.sql`, `src/Vorschlaege.tsx` – Vorschläge für die gemeinsame Datenbank und ihre Prüfung. `src/pruefdatei.ts` macht daraus eine CSV-Tabelle (Excel, KI) und liest sie geprüft wieder ein.
 - `supabase/schema.sql` – Tabellen, Zugriffsregeln (Row Level Security) und Funktionen
 - `supabase/2026-12-speicherlimit.sql` – 25 MB pro Konto für alles in `daten`, 10 MB verschickte Mitteilungen pro Person. Ist das Konto voll, lehnt der Server nur Neues ab; es bleibt auf dem Gerät, und die App zeigt einen Hinweis. Im Kopf der Datei steht, wie man einem Konto mehr Platz gibt.
-- `src/freunde.ts`, `src/Freunde.tsx`, `supabase/freunde.sql` – Freunde (per Benutzername oder Freundescode), Rezepte an Freunde schicken, Mitteilungen mit Zähler. Freigegebene Daten liest der Server bei jedem Abruf frisch, nach Prüfung von Freundschaft und Freigabe.
-- `src/Freigaben.tsx`, `src/Freundesprofil.tsx` – zwölf Schalter pro Freund (Standard aus) und das Profil des Freundes mit allem, was er freigegeben hat. **Kommt ein neuer Bereich in die App**, bekommt er einen eigenen Schalter: in `FREIGABE_GRUPPEN` (`src/freunde.ts`), in `freigabe_arten()` und `freund_daten()` (`supabase/freunde.sql`) und im Profil ergänzen.
+- `src/freunde.ts`, `src/Freunde.tsx`, `supabase/freunde.sql` – Freunde (per Benutzername oder Freundescode), Rezepte an Freunde schicken, Mitteilungen mit Zähler (mit dem Auge als gelesen markieren, danach stehen sie im Verlauf). Freigegebene Daten liest der Server bei jedem Abruf frisch, nach Prüfung von Freundschaft und Freigabe.
+- `src/Freigaben.tsx`, `src/Freundesprofil.tsx` – zwölf Schalter pro Freund (Standard aus, Nachfrage beim Einschalten höchstens alle 15 Minuten pro Freund) und das Profil des Freundes mit allem, was er freigegeben hat. **Kommt ein neuer Bereich in die App**, bekommt er einen eigenen Schalter: in `FREIGABE_GRUPPEN` (`src/freunde.ts`), in `freigabe_arten()` und `freund_daten()` (`supabase/freunde.sql`) und im Profil ergänzen.
 - `src/freundbericht.ts` – rechnet die Gesundheits-Auswertung für Freunde auf dem eigenen Handy und legt nur Prozentwerte in der Tabelle `berichte` ab, solange sie jemand sehen darf
 - `src/schritte.ts`, `src/SchritteSeite.tsx`, `supabase/2026-12-schritte.sql` – Schritte vom Handy. Web-Apps dürfen Apple Health und Health Connect nicht lesen, deshalb schickt das Handy die Tageswerte ohne Anmeldung, aber mit einem geheimen Code je Konto an `schritte_melden` (iPhone) oder `schritte_health_connect` (Android). Der Server legt sie in `daten` ab (Art `schritte`), der normale Abgleich holt sie.
 - `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql`, `vorschlaege_test.sql`, `speicherlimit_test.sql` und `schritte_test.sql`)

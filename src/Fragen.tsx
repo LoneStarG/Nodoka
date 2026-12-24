@@ -452,8 +452,9 @@ export function RegelFrage({ gp, setze }: G) {
       info={
         <p>
           Wähle „ja“, wenn du deine Regel grundsätzlich bekommst, auch wenn sie mal unregelmäßig kommt. „Nein“ passt, wenn sie
-          ganz ausbleibt, zum Beispiel nach den Wechseljahren oder durch die Pille ohne Pause. Mit Regelblutung gilt für Frauen
-          ein Eisen-Referenzwert von 16 mg am Tag, ohne sind es 14 mg. Ohne Angabe geht die App bis 50 Jahre von „ja“ aus.
+          ganz ausbleibt. Die Referenzwerte für Eisen (DGE): mit Regelblutung 16 mg am Tag, nach den Wechseljahren 14 mg, weil
+          der Körper Eisen dann schlechter aufnimmt. Bleibt sie aus einem anderen Grund aus, zum Beispiel durch die Pille ohne
+          Pause, sind es 11 mg. Ab 65 gelten immer 14 mg. Ohne Angabe geht die App bis 50 Jahre von „ja“ aus.
         </p>
       }
     >
@@ -465,6 +466,19 @@ export function RegelFrage({ gp, setze }: G) {
         aktuell={gp.menstruation ?? null}
         onWahl={(menstruation) => setze({ menstruation })}
       />
+      {gp.menstruation === false && (
+        <>
+          <p className="frage-kurz">Liegt das an den Wechseljahren? Ohne Angabe richtet sich die App nach deinem Alter.</p>
+          <Chips
+            wahl={[
+              { wert: true, name: 'ja, Wechseljahre' },
+              { wert: false, name: 'nein, anderer Grund' },
+            ]}
+            aktuell={gp.menopause ?? null}
+            onWahl={(menopause) => setze({ menopause })}
+          />
+        </>
+      )}
     </Frage>
   )
 }
@@ -526,7 +540,7 @@ export function JodsalzFrage({ gp, setze }: G) {
       kurz="Eine wichtige Jodquelle, die im Tagebuch sonst fehlt."
       info={
         <p>
-          Ein Gramm Jodsalz liefert etwa 20 µg Jod. Bei „ja“ rechnet die App 30 bis 60 µg am Tag dazu, bei „nein“ nichts. Bei „weiß
+          Ein Gramm Jodsalz liefert etwa 20 µg Jod. Bei „ja“ rechnet die App etwa 20 µg am Tag dazu (Median laut BfR), in der Spanne bis 60 µg, bei „nein“ nichts. Bei „weiß
           nicht“ wird nur die Spanne breiter. Ob du Jodsalz hast, steht vorn auf der Salzpackung.
         </p>
       }

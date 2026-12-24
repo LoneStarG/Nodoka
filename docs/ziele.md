@@ -25,8 +25,8 @@ Jede Regel ergibt einen Grad, der höchste zählt: 0 passt gut, 1 ehrgeizig, 2 s
 | Tagesziel | unter 1500 (m) | unter 1200 | unter 800 | [AHA/ACC/TOS](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889), [NICE NG246](https://www.nice.org.uk/guidance/NG246/chapter/physical-activity-and-diet) |
 | kg pro Woche | 1,5 | | | Gallensteine ([Stokes & Lammert 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8406364)) |
 | BMI | | unter 20 | unter 18,5 | [gesund.bund.de](https://gesund.bund.de/en/underweight), Grenze 20 eigene Festlegung |
-| Schwanger | | | immer | [NICE PH27](https://www.nice.org.uk/guidance/ph27/chapter/1-Re) |
-| Stillend | immer | über 0,5 kg | über 1 kg | NICE PH27 (0,5–1 kg pro Woche, langsam ist in Ordnung) |
+| Schwanger | | | immer | NICE NG247, Empfehlung 1.2.15 (löst PH27 ab) |
+| Stillend | immer | über 0,5 kg | über 1 kg | Stufen eigene Festlegung; 0,5–1 kg pro Woche stammt aus dem abgelösten NICE PH27, siehe `wissen/ziele.json` |
 | Unter 18 | immer | über 0,5 kg | über 1 kg | [Patton 1999](https://pmc.ncbi.nlm.nih.gov/articles/PMC27789), Stufen eigene Festlegung |
 | Ab 65 | über 0,5 kg | über 1 kg | | [EASO](https://easo.org/european-association-for-the-study-of-obesity-easo-position-statement-on-the-diagnosis-and-management-of-obesity-in-older-adults/) (rund 500 kcal Defizit) |
 
@@ -39,7 +39,7 @@ Körperfett: eigene Angabe, sonst geschätzt nach [Deurenberg 1991](https://pubm
 ## Schnell oder langsam?
 
 - 200 Menschen mit BMI 30–45: Bei schneller Abnahme erreichten 81 % das Ziel, bei langsamer 50 %. Nach knapp drei Jahren hatten beide Gruppen gleich viel wieder zugenommen ([Purcell 2014](https://www.pubmed.gov/25459211/)).
-- 278 Menschen mit BMI ab 30 und 810 kcal am Tag, mit Begleitung: 10,7 kg Abnahme nach einem Jahr, meist leichte Nebenwirkungen ([DROPLET 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6156558)).
+- 278 Menschen mit BMI ab 30: 138 mit 810 kcal am Tag und Begleitung nahmen in einem Jahr 10,7 kg ab, 140 mit üblicher Betreuung 3,1 kg. Nebenwirkungen waren meist leicht, aber häufiger (51 % statt 30 %) ([DROPLET 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6156558)).
 - Meta-Analyse: Langsames Abnehmen baut etwa 1 kg mehr Fett ab und schont den Grundumsatz, bei der fettfreien Masse kein klarer Unterschied ([Ashtary-Larky 2020](https://pubmed.ncbi.nlm.nih.gov/32576318/)).
 - 6640 Menschen: Bei 500 kcal am Tag dreimal so oft Gallensteine mit Klinikbehandlung wie bei 1200–1500 kcal ([Johansson 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3921672)).
 

@@ -1,0 +1,605 @@
+{
+  "titel": "Energiebedarf",
+  "beschreibung": "Grundumsatz, Alltag und Rechenformeln für Sport (`src/energie.ts`).",
+  "eintraege": [
+    {
+      "id": "energie.mifflin",
+      "name": "Grundumsatz nach Mifflin-St Jeor",
+      "einheit": "kcal/Tag",
+      "werte": [
+        {"fuer": "je kg Gewicht", "wert": 10},
+        {"fuer": "je cm Größe", "wert": 6.25},
+        {"fuer": "je Lebensjahr", "wert": -5},
+        {"fuer": "Konstante Männer", "wert": 5},
+        {"fuer": "Konstante Frauen", "wert": -161}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "10 * kg + 6.25 * cm - 5 * alter + (m ? 5 : -161)"}
+      ],
+      "quellen": [
+        {"titel": "Mifflin u. a. (1990), Am J Clin Nutr 51:241", "url": "https://pubmed.ncbi.nlm.nih.gov/2305711/", "gelesen": "abstract"},
+        {"titel": "Wikipedia: Harris–Benedict equation", "url": "https://en.wikipedia.org/wiki/Harris%E2%80%93Benedict_equation", "gelesen": "sekundaer"},
+        {"titel": "Vergleich von REE-Formeln bei Krankenhauspatienten (PMC5121980), Table 4", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5121980/", "gelesen": "sekundaer"},
+        {"titel": "Resting Energy Expenditure in the Elderly: Systematic Review (PMC7912404), Formeltabelle", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7912404/", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Koeffizienten nur sekundär gelesen; das Abstract bestätigt Stichprobe (498 Erwachsene, 19–78 J.) und R² = 0,71. Zwei Arbeiten nennen die ungerundete Fassung 9,99 / 6,25 / 4,92; Unterschied bei 75 kg und 40 Jahren rund 2 kcal/Tag.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.harris-roza",
+      "name": "Grundumsatz nach Harris-Benedict, Fassung Roza/Shizgal 1984",
+      "einheit": "kcal/Tag",
+      "werte": [
+        {"fuer": "Männer: Konstante", "wert": 88.362},
+        {"fuer": "Männer: je kg", "wert": 13.397},
+        {"fuer": "Männer: je cm", "wert": 4.799},
+        {"fuer": "Männer: je Lebensjahr", "wert": -5.677},
+        {"fuer": "Frauen: Konstante", "wert": 447.593},
+        {"fuer": "Frauen: je kg", "wert": 9.247},
+        {"fuer": "Frauen: je cm", "wert": 3.098},
+        {"fuer": "Frauen: je Lebensjahr", "wert": -4.33}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "88.362 + 13.397 * kg + 4.799 * cm - 5.677 * alter : 447.593 + 9.247 * kg + 3.098 * cm - 4.33 * alter"}
+      ],
+      "quellen": [
+        {"titel": "Wikipedia: Harris–Benedict equation", "url": "https://en.wikipedia.org/wiki/Harris%E2%80%93Benedict_equation", "gelesen": "sekundaer"},
+        {"titel": "Vergleich von REE-Formeln bei Krankenhauspatienten (PMC5121980), Table 4", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5121980/", "gelesen": "sekundaer"},
+        {"titel": "Resting Energy Expenditure in the Elderly: Systematic Review (PMC7912404), Formeltabelle", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7912404/", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Drei Sekundärquellen stimmen überein, Original nicht gelesen. PMC7912404 führt daneben ein zweites Formelpaar (Männer 77,607 / Frauen 667,051), das die App nicht nutzt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.mueller-gesamt",
+      "name": "Grundumsatz nach Müller 2004, Gesamtgruppe",
+      "einheit": "MJ/Tag",
+      "werte": [
+        {"fuer": "je kg Gewicht", "wert": 0.047},
+        {"fuer": "Zuschlag Männer", "wert": 1.009},
+        {"fuer": "je Lebensjahr", "wert": -0.01452},
+        {"fuer": "Konstante", "wert": 3.21}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "((0.047 * kg + (m ? 1.009 : 0) - 0.01452 * alter + 3.21) * 1000) / 4.184"}
+      ],
+      "quellen": [
+        {"titel": "Vergleich von REE-Formeln bei Krankenhauspatienten (PMC5121980), Table 4", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5121980/", "gelesen": "sekundaer"},
+        {"titel": "Resting Energy Expenditure in the Elderly: Systematic Review (PMC7912404), Formeltabelle", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7912404/", "gelesen": "sekundaer"},
+        {"titel": "Braun u. a. (2020): Position Stand Energy Needs in Sports, Dtsch Z Sportmed 71", "url": "https://www.germanjournalsportsmedicine.com/fileadmin/content/archiv2020/Heft_7-8-9/DtschZSportmed_Position_Stand_Braun_Energy_Needs_in_Sports_2020-7-8-9.pdf", "gelesen": "sekundaer"},
+        {"titel": "Müller u. a. (2004), Am J Clin Nutr 80:1379", "url": "https://pubmed.ncbi.nlm.nih.gov/15531690/", "gelesen": "abstract"}
+      ],
+      "notiz": "3,21 gehört zur Gesamtgruppe; drei Sekundärquellen einig. 3,31 in keiner gelesenen Quelle gefunden. Am nächsten liegt 3,407, die Konstante der Gruppe BMI 25–30. Original nicht lesbar, daher Mittelwertprobe nicht möglich. Ersatzprobe (Mann, 85 kg, 175 cm, 40 J., BMI 27,8): Gesamtformel mit 3,21 = 7,633 MJ, BMI-Formel = 7,623 MJ; mit 3,31 wären es 7,733 MJ. Stützt 3,21, ersetzt das Original nicht. Unterschied 3,21/3,31 = 24 kcal/Tag.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.mueller-bmi",
+      "name": "Grundumsatz nach Müller 2004, Formeln je BMI-Gruppe",
+      "einheit": "MJ/Tag",
+      "werte": [
+        {"fuer": "BMI bis 18,5: je kg", "wert": 0.07122},
+        {"fuer": "BMI bis 18,5: je Lebensjahr", "wert": -0.02149},
+        {"fuer": "BMI bis 18,5: Zuschlag Männer", "wert": 0.82},
+        {"fuer": "BMI bis 18,5: Konstante", "wert": 0.731},
+        {"fuer": "BMI 18,5–25: je kg", "wert": 0.02219},
+        {"fuer": "BMI 18,5–25: je cm", "wert": 0.02118},
+        {"fuer": "BMI 18,5–25: Zuschlag Männer", "wert": 0.884},
+        {"fuer": "BMI 18,5–25: je Lebensjahr", "wert": -0.01191},
+        {"fuer": "BMI 18,5–25: Konstante", "wert": 1.233},
+        {"fuer": "BMI 25–30: je kg", "wert": 0.04507},
+        {"fuer": "BMI 25–30: Zuschlag Männer", "wert": 1.006},
+        {"fuer": "BMI 25–30: je Lebensjahr", "wert": -0.01553},
+        {"fuer": "BMI 25–30: Konstante", "wert": 3.407},
+        {"fuer": "BMI ab 30: je kg", "wert": 0.05},
+        {"fuer": "BMI ab 30: Zuschlag Männer", "wert": 1.103},
+        {"fuer": "BMI ab 30: je Lebensjahr", "wert": -0.01586},
+        {"fuer": "BMI ab 30: Konstante", "wert": 2.924}
+      ],
+      "sicherheit": "belegt",
+      "app": [],
+      "quellen": [
+        {"titel": "Vergleich von REE-Formeln bei Krankenhauspatienten (PMC5121980), Table 4", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5121980/", "gelesen": "sekundaer"},
+        {"titel": "Resting Energy Expenditure in the Elderly: Systematic Review (PMC7912404), Formeltabelle", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7912404/", "gelesen": "sekundaer"},
+        {"titel": "Müller u. a. (2004), Am J Clin Nutr 80:1379", "url": "https://pubmed.ncbi.nlm.nih.gov/15531690/", "gelesen": "abstract"}
+      ],
+      "notiz": "Zwei Sekundärquellen gleich. Laut Abstract verringern die BMI-Formeln die Abweichungen; für Untergewicht wird eine eigene Formel empfohlen. Die App nutzt nur die Formel der Gesamtgruppe.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.katch",
+      "name": "Grundumsatz nach Katch-McArdle",
+      "einheit": "kcal/Tag",
+      "werte": [
+        {"fuer": "Konstante", "wert": 370},
+        {"fuer": "je kg fettfreie Masse", "wert": 21.6}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "370 + 21.6 * kg * (1 - kfa / 100)"}
+      ],
+      "quellen": [
+        {"titel": "J Clin Med 10:1644 (2021), Tabelle 1: Cunningham (1991)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8070373/table/jcm-10-01644-t001", "gelesen": "sekundaer"},
+        {"titel": "LibreTexts: Calculating RMR based off of Lean Body Mass", "url": "https://med.libretexts.org/Courses/Irvine_Valley_College/Physiology_Labs_at_Home/04%3A_Metabolism_and_Calorie_Burn/4.02%3A_Part_B._Calculating_RMR_based_off_of_Lean_Body_Mass_(LBM)", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Als Formel mit fettfreier Masse bestätigt. Eine Fachtabelle (PMC8070373) führt „RMR = 370 + 21.6 FFM“ unter Cunningham (1991), LibreTexts unter Katch-McArdle. Alternative für Sportliche: Cunningham 1980 mit 500 + 22 × FFM, siehe eigener Eintrag.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.cunningham-vergleich",
+      "name": "Vergleich: Grundumsatz nach Cunningham (fettfreie Masse)",
+      "einheit": "kcal/Tag",
+      "werte": [
+        {"fuer": "Konstante", "wert": 500},
+        {"fuer": "je kg fettfreie Masse", "wert": 22}
+      ],
+      "sicherheit": "belegt",
+      "app": [],
+      "quellen": [
+        {"titel": "Resting Energy Expenditure Prediction in Recreational Athletes of 18–35 Years (PMC4183531), Table 4", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4183531/", "gelesen": "original"},
+        {"titel": "Braun u. a. (2020): Position Stand Energy Needs in Sports, Dtsch Z Sportmed 71", "url": "https://www.germanjournalsportsmedicine.com/fileadmin/content/archiv2020/Heft_7-8-9/DtschZSportmed_Position_Stand_Braun_Energy_Needs_in_Sports_2020-7-8-9.pdf", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Nicht in der App. Bei Freizeitsportlern (18–35 J.) lagen 84,9 % der Männer und 78,4 % der Frauen innerhalb 10 % der Messung. Katch-McArdle wurde dort nicht geprüft. Bei 65 kg fettfreier Masse: Cunningham 1930, Formel der App 1774 kcal. Braun u. a. nennen die Studienlage uneinheitlich.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.katch-grenze",
+      "name": "Körperfett-Grenze für die Katch-McArdle-Empfehlung",
+      "einheit": "% Körperfett",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "kfa <= (g === 'm' ? 15 : 23)"}
+      ],
+      "quellen": [],
+      "notiz": "Eigene Festlegung, keine Quelle für 15/23 % gefunden. Der Gedanke dahinter (fettfreie Masse zählt bei Sportlern) wird von Braun u. a. 2020 gestützt, die Schwelle nicht.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.par-schlaf",
+      "name": "PAR: Schlafen",
+      "einheit": "× Grundumsatz",
+      "werte": [
+        {"fuer": "alle", "wert": 1.0}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "energie.TAETIGKEITEN.find((t) => t.id === 'schlaf').par", "wert": 1}
+      ],
+      "quellen": [
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Kap. 5, Table 5.1", "url": "https://www.fao.org/4/Y5686e/y5686e07.htm", "gelesen": "original"},
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Annex 5 (PAR-Werte)", "url": "https://www.fao.org/4/Y5686E/y5686e0e.htm", "gelesen": "original"}
+      ],
+      "notiz": "Table 5.1 und Annex 5: 1.0.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.par-ruhe",
+      "name": "PAR: Ruhig sitzen oder liegen",
+      "einheit": "× Grundumsatz",
+      "werte": [
+        {"fuer": "leichte Freizeit (Table 5.1)", "wert": 1.4},
+        {"fuer": "ruhig sitzen oder liegen (Annex 5)", "wert": 1.2},
+        {"fuer": "Fernsehen Männer/Frauen (Annex 5)", "wert": [1.64, 1.72]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "energie.TAETIGKEITEN.find((t) => t.id === 'ruhe').par", "wert": 1.4}
+      ],
+      "quellen": [
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Kap. 5, Table 5.1", "url": "https://www.fao.org/4/Y5686e/y5686e07.htm", "gelesen": "original"},
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Annex 5 (PAR-Werte)", "url": "https://www.fao.org/4/Y5686E/y5686e0e.htm", "gelesen": "original"}
+      ],
+      "notiz": "1,4 steht in Table 5.1 für leichte Freizeitbeschäftigung. Reines Sitzen oder Liegen ist mit 1,2 niedriger, Essen 1,4–1,5.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.par-sitzen",
+      "name": "PAR: Sitzend arbeiten oder fahren",
+      "einheit": "× Grundumsatz",
+      "werte": [
+        {"fuer": "Sitzarbeit Büro/Laden", "wert": 1.5},
+        {"fuer": "selbst Auto fahren", "wert": 2.0},
+        {"fuer": "mit dem Bus fahren", "wert": 1.2}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "energie.TAETIGKEITEN.find((t) => t.id === 'sitzen').par", "wert": 1.5}
+      ],
+      "abweichung": "Der Wert 1,5 gilt für Sitzarbeit. Selbst Auto fahren wäre 2,0, Busfahren 1,2.",
+      "quellen": [
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Kap. 5, Table 5.1", "url": "https://www.fao.org/4/Y5686e/y5686e07.htm", "gelesen": "original"},
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Annex 5 (PAR-Werte)", "url": "https://www.fao.org/4/Y5686E/y5686e0e.htm", "gelesen": "original"}
+      ],
+      "notiz": "1,5 gilt für Sitzarbeit. Die App fasst Fahren mit darunter: Autofahren hat 2,0, Busfahren 1,2.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.par-stehen",
+      "name": "PAR: Stehen, leichte Tätigkeit",
+      "einheit": "× Grundumsatz",
+      "werte": [
+        {"fuer": "Stehen/leichte Lasten tragen", "wert": 2.2},
+        {"fuer": "Kochen", "wert": 2.1},
+        {"fuer": "Körperpflege", "wert": 2.3}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "energie.TAETIGKEITEN.find((t) => t.id === 'stehen').par", "wert": 2.2}
+      ],
+      "quellen": [
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Kap. 5, Table 5.1", "url": "https://www.fao.org/4/Y5686e/y5686e07.htm", "gelesen": "original"}
+      ],
+      "notiz": "2,2 ist in Table 5.1 ein Mischwert aus Stehen, langsamem Gehen und leichtem Tragen. Reines Stehen laut Annex 5: 1,4–1,5.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.par-gehen",
+      "name": "PAR: Gehen, Haushalt, aktive Arbeit",
+      "einheit": "× Grundumsatz",
+      "werte": [
+        {"fuer": "Hausarbeit allgemein", "wert": 2.8},
+        {"fuer": "Gehen ohne Last", "wert": 3.2},
+        {"fuer": "Kinderbetreuung (Frauen, Annex 5)", "wert": 2.5}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"ausdruck": "energie.TAETIGKEITEN.find((t) => t.id === 'gehen').par", "wert": 3}
+      ],
+      "quellen": [
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Kap. 5, Table 5.1", "url": "https://www.fao.org/4/Y5686e/y5686e07.htm", "gelesen": "original"},
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Annex 5 (PAR-Werte)", "url": "https://www.fao.org/4/Y5686E/y5686e0e.htm", "gelesen": "original"}
+      ],
+      "notiz": "3,0 steht nicht in Table 5.1. Rechenweg: Mittel aus Hausarbeit 2,8 und Gehen 3,2.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.par-schwer",
+      "name": "PAR: Schwere körperliche Arbeit",
+      "einheit": "× Grundumsatz",
+      "werte": [
+        {"fuer": "Landarbeit ohne Maschinen", "wert": 4.1},
+        {"fuer": "Unkraut jäten Männer/Frauen", "wert": [2.9, 3.3]},
+        {"fuer": "Zement mischen, Schaufel (Männer)", "wert": 5.3}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"ausdruck": "energie.TAETIGKEITEN.find((t) => t.id === 'schwer').par", "wert": 4.1}
+      ],
+      "abweichung": "4,1 gilt für Landarbeit ohne Maschinen. Für Bau und Umzug nennt die Quelle keinen allgemeinen Wert.",
+      "quellen": [
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Kap. 5, Table 5.1", "url": "https://www.fao.org/4/Y5686e/y5686e07.htm", "gelesen": "original"},
+        {"titel": "FAO/WHO/UNU (2004): Human energy requirements, Annex 5 (PAR-Werte)", "url": "https://www.fao.org/4/Y5686E/y5686e0e.htm", "gelesen": "original"}
+      ],
+      "notiz": "4,1 gilt für nicht mechanisierte Landarbeit. Für Bau und Umzug gibt es keinen allgemeinen Wert; schwere Bauarbeit kann höher, leichte Gartenarbeit niedriger liegen.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.kcal-je-kg",
+      "name": "Energie je kg Gewichtsänderung",
+      "einheit": "kcal/kg",
+      "werte": [
+        {"fuer": "Faustregel 32,2 MJ/kg", "wert": 7700},
+        {"fuer": "nach Hall bei 22 kg Fettmasse", "wert": 7000},
+        {"fuer": "nach Hall bei 52 kg Fettmasse", "wert": 8170}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"datei": "src/energie.ts", "text": "tempo: p.plan / 1000"},
+        {"datei": "src/ziel.ts", "text": "Math.round(tempo * 1000)"}
+      ],
+      "abweichung": "Fest 7000 kcal je kg. Das passt bei etwa 22 kg Fettmasse. Bei viel Körperfett sind es mehr (52 kg: rund 8200), dort dauert es länger als angezeigt.",
+      "quellen": [
+        {"titel": "Hall KD (2008): What is the required energy deficit per unit weight loss?", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2376744", "gelesen": "original"},
+        {"titel": "Hall KD (2007): Body fat and fat-free mass inter-relationships: Forbes's theory revisited, Gl. 1–2", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2376748", "gelesen": "original"},
+        {"titel": "Norgan NG, Durnin JV (1980): The effect of 6 weeks of overfeeding…, Am J Clin Nutr 33:978–988, Abstract", "url": "https://www.sciencedirect.com/science/article/abs/pii/S0002916523439032", "gelesen": "abstract"}
+      ],
+      "notiz": "Gerechnet mit 39,5 MJ/kg Fett, 7,6 MJ/kg fettfreie Masse und Forbes-Anteil. 7000 passt bei etwa 22 kg Fett. Bei viel Fettmasse geht es langsamer als angezeigt (52 kg: rund 14 %). Beim Zunehmen im Versuch 1980 rund 10 400 kcal Überschuss je kg (6,2 MJ × 42 / 6).",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.puls-keytel",
+      "name": "Pulsformel nach Keytel 2005, ohne VO2max",
+      "einheit": "kJ/min",
+      "werte": [
+        {"fuer": "Männer: Konstante", "wert": -55.0969},
+        {"fuer": "Männer: je Pulsschlag/min", "wert": 0.6309},
+        {"fuer": "Männer: je kg", "wert": 0.1988},
+        {"fuer": "Männer: je Lebensjahr", "wert": 0.2017},
+        {"fuer": "Frauen: Konstante", "wert": -20.4022},
+        {"fuer": "Frauen: je Pulsschlag/min", "wert": 0.4472},
+        {"fuer": "Frauen: je kg", "wert": -0.1263},
+        {"fuer": "Frauen: je Lebensjahr", "wert": 0.074}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "-55.0969 + 0.6309 * a.puls + 0.1988 * kg + 0.2017 * a.alter"},
+        {"datei": "src/energie.ts", "text": "-20.4022 + 0.4472 * a.puls - 0.1263 * kg + 0.074 * a.alter"}
+      ],
+      "quellen": [
+        {"titel": "Apunts: Validation of Oxygen Consumption Prediction Equations (EQ1, EQ5, EQ6, EQ10)", "url": "https://revista-apunts.com/en/validation-of-oxygen-consumption-prediction-equations-and-new-formulas-for-interval-training/", "gelesen": "sekundaer"},
+        {"titel": "Keytel u. a. (2005), J Sports Sci 23:289 (Abstract bei Scilit)", "url": "https://scilit.com/publications/7c0502e61c8e230c6e93b03458f549c9", "gelesen": "abstract"}
+      ],
+      "notiz": "Koeffizienten aus einer Sekundärquelle, Original nicht gelesen. Minuszeichen beim Gewicht der Frauen steht dort ausdrücklich. Ohne VO2max erklärt das Modell 73,4 % der Streuung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.puls-bereich",
+      "name": "Gültiger Pulsbereich der Pulsformel",
+      "einheit": "% des Maximalpulses",
+      "werte": [
+        {"fuer": "untersuchte Stufen", "wert": [57, 90]}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"datei": "src/energie.ts", "text": "a.puls >= 90 && a.puls <= 210"}
+      ],
+      "abweichung": "Die App rechnet mit Puls 90 bis 210. Untersucht wurden 57 bis 90 % des Maximalpulses bei Trainierten von 18 bis 45 Jahren, darüber hinaus ist es eine Hochrechnung.",
+      "quellen": [
+        {"titel": "Keytel u. a. (2005), Abstract bei Scilit", "url": "https://scilit.com/publications/7c0502e61c8e230c6e93b03458f549c9", "gelesen": "abstract"},
+        {"titel": "UCT-Dissertation zu Keytel (nur teilweise gelesen)", "url": "https://open.uct.ac.za/bitstreams/747719f4-2e40-4142-85da-716b5dd763bc/download", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Untersucht: 115 regelmäßig Trainierende, 18–45 Jahre, 57/77/90 % des Maximalpulses. Mit der Näherung 220 − Alter (eigene Annahme) bei 35 Jahren etwa 105–167 Schläge/min. 90 ist als Untergrenze nicht belegt, 210 liegt über dem untersuchten Bereich. Eine feste Grenze in Schlägen/min nennt das Abstract nicht; das oft genannte 90–150 war nicht belegbar.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.acsm-gehen",
+      "name": "ACSM-Formel Gehen",
+      "einheit": "ml O2/kg/min",
+      "werte": [
+        {"fuer": "je m/min", "wert": 0.1},
+        {"fuer": "je m/min × Steigung", "wert": 1.8},
+        {"fuer": "Ruhe", "wert": 3.5}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "3.5 + 0.1 * v + 1.8 * v * steigung"}
+      ],
+      "quellen": [
+        {"titel": "Apunts: Validation of Oxygen Consumption Prediction Equations (EQ1, EQ5, EQ6, EQ10)", "url": "https://revista-apunts.com/en/validation-of-oxygen-consumption-prediction-equations-and-new-formulas-for-interval-training/", "gelesen": "sekundaer"},
+        {"titel": "Texas Tech: Formulas for MET Calculations, Table 7.3 (ACSM)", "url": "https://www.depts.ttu.edu/ksm/_documents/grad/acsm_comps/6a_Formulas_for_Met_Calucations-Table_7.3.pdf", "gelesen": "suchtreffer"}
+      ],
+      "notiz": "Koeffizienten sekundär gelesen (im Seitentext fehlt ein Pluszeichen). Gültigkeitsbereich siehe eigener Eintrag.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.acsm-laufen",
+      "name": "ACSM-Formel Laufen",
+      "einheit": "ml O2/kg/min",
+      "werte": [
+        {"fuer": "je m/min", "wert": 0.2},
+        {"fuer": "je m/min × Steigung", "wert": 0.9},
+        {"fuer": "Ruhe", "wert": 3.5}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "3.5 + 0.2 * v + 0.9 * v * steigung"}
+      ],
+      "quellen": [
+        {"titel": "Apunts: Validation of Oxygen Consumption Prediction Equations (EQ1, EQ5, EQ6, EQ10)", "url": "https://revista-apunts.com/en/validation-of-oxygen-consumption-prediction-equations-and-new-formulas-for-interval-training/", "gelesen": "sekundaer"},
+        {"titel": "Texas Tech: Formulas for MET Calculations, Table 7.3 (ACSM)", "url": "https://www.depts.ttu.edu/ksm/_documents/grad/acsm_comps/6a_Formulas_for_Met_Calucations-Table_7.3.pdf", "gelesen": "suchtreffer"}
+      ],
+      "notiz": "Koeffizienten sekundär gelesen: „.2 * S + .9 * S * fractional grade + 3.5“.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.acsm-ergometer",
+      "name": "ACSM-Formel Ergometer",
+      "einheit": "ml O2/kg/min",
+      "werte": [
+        {"fuer": "je kg·m/min und kg", "wert": 1.8},
+        {"fuer": "Ruhe und Leertreten", "wert": 7}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "(1.8 * watt * 6.12) / kg + 7"}
+      ],
+      "quellen": [
+        {"titel": "R-Paket whippr, acsm_vo2 (zitiert Swain 2000, Gl. 2)", "url": "https://rdrr.io/cran/whippr/man/acsm_vo2.html", "gelesen": "sekundaer"}
+      ],
+      "notiz": "„7 + 1.8 * work rate / body mass“, 1 W = 6,12 kg·m/min. Am genauesten bei 50–200 W.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.acsm-bereich",
+      "name": "Gültigkeitsbereich der ACSM-Formeln",
+      "einheit": "m/min bzw. Watt",
+      "werte": [
+        {"fuer": "Gehen, m/min", "wert": [50, 100]},
+        {"fuer": "Laufen über, m/min", "wert": 134},
+        {"fuer": "Ergometer, Watt", "wert": [50, 200]}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "if (kmh > 6.5) hinweis"},
+        {"datei": "src/energie.ts", "text": "if (kmh < 7) hinweis"}
+      ],
+      "quellen": [
+        {"titel": "Texas Tech University: ACSM Table 7.3, Metabolic equations", "url": "https://www.depts.ttu.edu/ksm/_documents/grad/acsm_comps/6a_Formulas_for_Met_Calucations-Table_7.3.pdf", "gelesen": "sekundaer"}
+      ],
+      "notiz": "„Most accurate“: Gehen 50–100 m/min, Laufen über 134 m/min, Ergometer 50–200 W. Die Hinweise der App (Gehen ab 6,5 km/h, Laufen unter 7 km/h) liegen nah dran. Beim Ergometer weist die App nicht darauf hin.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.kcal-je-liter-o2",
+      "name": "Energie je Liter Sauerstoff",
+      "einheit": "kcal/l O2",
+      "werte": [
+        {"fuer": "laut Apunts, 20 kJ umgerechnet", "wert": 4.78}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"datei": "src/energie.ts", "text": "(vo2 * kg * min * 5) / 1000"}
+      ],
+      "quellen": [
+        {"titel": "Apunts: Validation of Oxygen Consumption Prediction Equations (EQ1, EQ5, EQ6, EQ10)", "url": "https://revista-apunts.com/en/validation-of-oxygen-consumption-prediction-equations-and-new-formulas-for-interval-training/", "gelesen": "sekundaer"}
+      ],
+      "notiz": "Quelle: „1 l O2/min = 20 kJ/min“; 20 / 4,184 = 4,78, gerundet 5. Die App rechnet damit 4,6 % höher als diese Quelle. Dass ACSM selbst 5 vorgibt, konnte nicht nachgelesen werden.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.watt-kgm",
+      "name": "Umrechnung Watt in kg·m/min",
+      "einheit": "kg·m/min je Watt",
+      "werte": [
+        {"fuer": "alle", "wert": 6.12}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"datei": "src/energie.ts", "text": "watt * 6.12"}
+      ],
+      "quellen": [],
+      "notiz": "Rechnung: 60 s / 9,80665 m/s² = 6,118, gerundet 6,12.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.lauf-faustregel",
+      "name": "Faustregel Laufen",
+      "einheit": "kcal je kg und km",
+      "werte": [
+        {"fuer": "netto, ohne Ruheumsatz, flach", "wert": 1.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"datei": "src/energie.ts", "text": "gesamt: kg * a.km + ruhe(kg, min) + steigExtra"}
+      ],
+      "quellen": [
+        {"titel": "Apunts: Validation of Oxygen Consumption Prediction Equations (EQ1, EQ5, EQ6, EQ10)", "url": "https://revista-apunts.com/en/validation-of-oxygen-consumption-prediction-equations-and-new-formulas-for-interval-training/", "gelesen": "sekundaer"},
+        {"titel": "Margaria u. a. (1963): Energy cost of running", "url": "https://pubmed.ncbi.nlm.nih.gov/13932993/", "gelesen": "suchtreffer"}
+      ],
+      "notiz": "Netto. Rechenweg aus der ACSM-Laufformel: 0,2 ml/kg/m × 1000 m = 0,2 l/kg/km × 5 kcal/l = 1,0 kcal/kg/km; die Ruhe (3,5) steht dort getrennt. Die App zählt den Ruheumsatz richtig dazu. Margaria selbst nicht gelesen. Mit 4,78 kcal/l wären es 0,96.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.wirkungsgrad-rad",
+      "name": "Wirkungsgrad beim Radfahren",
+      "einheit": "%",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "/ 1000 / 0.24 / 4.184"}
+      ],
+      "quellen": [
+        {"titel": "Changes in cycling efficiency during a competitive season", "url": "https://pubmed.ncbi.nlm.nih.gov/19276841/", "gelesen": "suchtreffer"},
+        {"titel": "Energy expenditure of constant- and variable-intensity cycling: power meter estimates", "url": "https://pubmed.ncbi.nlm.nih.gov/23470312/", "gelesen": "suchtreffer"}
+      ],
+      "notiz": "Der Wert folgt aus der Faustregel: 1 kJ Arbeit = 1 kcal Verbrauch gilt genau bei 1 / 4,184 = 23,9 %. Ob 24 % typisch ist, wurde nicht belegt.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.rad-stadt",
+      "name": "Radwerte: Stadt-/Trekkingrad",
+      "einheit": "CdA in m², Crr ohne Einheit, kg",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "(({ cda, crr, kg }) => ({ cda, crr, kg }))(energie.RADTYPEN.find((r) => r.id === 'stadt'))", "wert": {"cda": 0.6, "crr": 0.007, "kg": 17}}
+      ],
+      "quellen": [
+        {"titel": "Aerodynamic drag in cycling: methods of assessment", "url": "https://pubmed.ncbi.nlm.nih.gov/21936289/", "gelesen": "suchtreffer"}
+      ],
+      "notiz": "Annahmen im Code ohne Quellenangabe.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.rad-renn",
+      "name": "Radwerte: Rennrad / Gravel",
+      "einheit": "CdA in m², Crr ohne Einheit, kg",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "(({ cda, crr, kg }) => ({ cda, crr, kg }))(energie.RADTYPEN.find((r) => r.id === 'renn'))", "wert": {"cda": 0.4, "crr": 0.005, "kg": 9}}
+      ],
+      "quellen": [
+        {"titel": "Aerodynamic drag in cycling: methods of assessment", "url": "https://pubmed.ncbi.nlm.nih.gov/21936289/", "gelesen": "suchtreffer"}
+      ],
+      "notiz": "Annahmen im Code ohne Quellenangabe.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.rad-mtb",
+      "name": "Radwerte: Mountainbike im Gelände",
+      "einheit": "CdA in m², Crr ohne Einheit, kg",
+      "werte": [],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"ausdruck": "(({ cda, crr, kg }) => ({ cda, crr, kg }))(energie.RADTYPEN.find((r) => r.id === 'mtb'))", "wert": {"cda": 0.55, "crr": 0.015, "kg": 14}}
+      ],
+      "quellen": [
+        {"titel": "Evaluation of aerodynamic and rolling resistances in mountain-bike field conditions", "url": "https://pubmed.ncbi.nlm.nih.gov/23713547/", "gelesen": "suchtreffer"}
+      ],
+      "notiz": "Annahmen im Code ohne Quellenangabe.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.antrieb",
+      "name": "Wirkungsgrad des Fahrradantriebs",
+      "einheit": "Anteil",
+      "werte": [],
+      "sicherheit": "offen",
+      "app": [
+        {"datei": "src/energie.ts", "text": "(flach + steigen) / 0.97"}
+      ],
+      "quellen": [
+        {"titel": "Martin u. a. (1998): Validation of a mathematical model for road cycling power, Abstract", "url": "https://scilit.com/publications/4d91ee7a424ea6330a325a7e9e4ff0f5", "gelesen": "abstract"}
+      ],
+      "notiz": "Übliche Annahme für den Kettenantrieb. Im Abstract von Martin 1998 steht der Wert nicht, der Volltext ist nicht gelesen. Seit 24.12.2026 zählt der Verlust auch für die Steigleistung.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.luftdichte",
+      "name": "Luftdichte",
+      "einheit": "kg/m³",
+      "werte": [
+        {"fuer": "trocken, 20 °C, 1013,25 hPa", "wert": 1.2}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"datei": "src/energie.ts", "text": "0.5 * 1.2 * r.cda"}
+      ],
+      "quellen": [],
+      "notiz": "Gasgleichung: 101325 / (287,05 × 293,15) = 1,204. Kälte erhöht, Höhe senkt den Wert.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.met",
+      "name": "1 MET (Ruheumsatz)",
+      "einheit": "kcal/kg/h",
+      "werte": [
+        {"fuer": "aus 3,5 ml O2/kg/min und 5 kcal/l", "wert": 1.05},
+        {"fuer": "aus 3,5 ml O2/kg/min und 20 kJ/l", "wert": 1.0}
+      ],
+      "sicherheit": "abgeleitet",
+      "app": [
+        {"datei": "src/energie.ts", "text": "return (kg * min) / 60"}
+      ],
+      "quellen": [
+        {"titel": "Apunts: Validation of Oxygen Consumption Prediction Equations (EQ1, EQ5, EQ6, EQ10)", "url": "https://revista-apunts.com/en/validation-of-oxygen-consumption-prediction-equations-and-new-formulas-for-interval-training/", "gelesen": "sekundaer"},
+        {"titel": "Compendium: Corrected METs", "url": "https://pacompendium.com/corrected-mets/", "gelesen": "suchtreffer"},
+        {"titel": "Byrne u. a. (2005): Metabolic equivalent: one size does not fit all", "url": "https://pubmed.ncbi.nlm.nih.gov/15831804/", "gelesen": "suchtreffer"}
+      ],
+      "notiz": "Rechenweg: 3,5 × 60 / 1000 × 5 = 1,05; mit 4,78 kcal/l 1,004. Kleine Unstimmigkeit in der App: ACSM-Werte enthalten 1,05, abgezogen wird 1,0. Die Definition selbst wurde nicht geöffnet.",
+      "geprueft": "2026-12-24"
+    },
+    {
+      "id": "energie.kj-je-kcal",
+      "name": "Kilojoule je Kilokalorie",
+      "einheit": "kJ/kcal",
+      "werte": [
+        {"fuer": "alle", "wert": 4.184}
+      ],
+      "sicherheit": "belegt",
+      "app": [
+        {"datei": "src/energie.ts", "text": "(kj / 4.184) * min"}
+      ],
+      "quellen": [
+        {"titel": "Vergleich von REE-Formeln bei Krankenhauspatienten (PMC5121980), Table 4", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5121980/", "gelesen": "sekundaer"},
+        {"titel": "Braun u. a. (2020): Position Stand Energy Needs in Sports, Dtsch Z Sportmed 71", "url": "https://www.germanjournalsportsmedicine.com/fileadmin/content/archiv2020/Heft_7-8-9/DtschZSportmed_Position_Stand_Braun_Energy_Needs_in_Sports_2020-7-8-9.pdf", "gelesen": "sekundaer"}
+      ],
+      "notiz": "PMC5121980 rechnet MJ mit „/4.184 ×1000“ um; Braun u. a. nutzen 239 kcal je MJ (= 1/4,184).",
+      "geprueft": "2026-12-24"
+    }
+  ]
+}
