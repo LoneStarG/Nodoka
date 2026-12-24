@@ -7,6 +7,8 @@ import { Freunde } from './Freunde'
 import { useUngelesen } from './freunde'
 import { vorschlaegeAnzahl } from './gemeinsam'
 import { KontoVerwalten, syncText } from './Konto'
+import { Meldungen, ProblemMelden } from './Melden'
+import { meldungenAnzahl } from './meldungen'
 import { gesundheitSichtbar } from './naehrstoffe'
 import { PRODUKTE_STAND } from './produkte'
 import { SchritteSeite } from './SchritteSeite'
@@ -17,7 +19,9 @@ import { Vorschlaege } from './Vorschlaege'
 import { ZielAbschnittBearbeiten, ZielAbschnitteKarte } from './ZielAbschnitte'
 import { abschnitte, tagKurz, zielAm, type ZielAbschnitt } from './zielzeit'
 
-type Seite = 'einrichtung' | 'freunde' | 'bedarf' | 'schritte' | 'lebensmittel' | 'teilen' | 'konto' | 'pruefen' | 'info'
+type Seite =
+  | 'einrichtung' | 'freunde' | 'bedarf' | 'schritte' | 'lebensmittel' | 'teilen' | 'konto' | 'pruefen' | 'info'
+  | 'melden' | 'meldungen'
 
 /** Reiter „Konto": Menü mit Unterseiten. Ohne eingerichteten Server fehlen die Konto-Funktionen. */
 export function KontoTab(props: { onGesundheit: () => void }) {
@@ -27,11 +31,14 @@ export function KontoTab(props: { onGesundheit: () => void }) {
   const [seite, setSeite] = useState<Seite | null>(null)
   /** Offene Vorschläge; null = kein Verwalter */
   const [offen, setOffen] = useState<number | null>(null)
+  /** Offene Meldungen aus „Problem/Idee melden“; null = kein Verwalter */
+  const [gemeldet, setGemeldet] = useState<number | null>(null)
 
   useEffect(() => {
     if (!sync.konto || seite) return
     let aktiv = true
     void vorschlaegeAnzahl().then((n) => aktiv && setOffen(n))
+    void meldungenAnzahl().then((n) => aktiv && setGemeldet(n))
     return () => {
       aktiv = false
     }
@@ -45,6 +52,8 @@ export function KontoTab(props: { onGesundheit: () => void }) {
   if (seite === 'lebensmittel') return <EigeneLebensmittel onZurueck={zurueck} />
   if (seite === 'teilen') return <Weitergeben onZurueck={zurueck} />
   if (seite === 'pruefen') return <Vorschlaege onZurueck={zurueck} />
+  if (seite === 'melden') return <ProblemMelden onZurueck={zurueck} />
+  if (seite === 'meldungen') return <Meldungen onZurueck={zurueck} />
   if (seite === 'info') return <Info onZurueck={zurueck} />
   if (seite === 'konto') return <KontoVerwalten onZurueck={zurueck} />
 
@@ -98,10 +107,27 @@ export function KontoTab(props: { onGesundheit: () => void }) {
             onClick={() => setSeite('pruefen')}
           />
         )}
+        {sync.konto && gemeldet !== null && (
+          <MenueZeile
+            bild="✉"
+            name="Meldungen"
+            info="Fehler und Hinweise von Nutzern"
+            zahl={gemeldet}
+            onClick={() => setSeite('meldungen')}
+          />
+        )}
       </div>
 
       <div className="liste">
         <MenueZeile bild="↗" name="App weitergeben" info="Link teilen" onClick={() => setSeite('teilen')} />
+        {sync.konto && (
+          <MenueZeile
+            bild="⚑"
+            name="Problem/Idee melden"
+            info="Hilf mit, die App besser zu machen"
+            onClick={() => setSeite('melden')}
+          />
+        )}
         {sync.konto && (
           <MenueZeile bild="⚙" name="Konto verwalten" info="Abgleichen, abmelden, Konto löschen" onClick={() => setSeite('konto')} />
         )}

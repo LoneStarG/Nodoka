@@ -154,14 +154,20 @@ export interface Vorschlag {
   vorhanden: Lebensmittel | null
 }
 
-type Antwort<T> = { ok: true; wert: T } | { ok: false; fehler: string }
+export type Antwort<T> = { ok: true; wert: T } | { ok: false; fehler: string }
 
-async function rufen<T>(fn: string, args?: Record<string, unknown>): Promise<Antwort<T>> {
+/** Server-Funktion mit dem angemeldeten Konto aufrufen */
+export async function rufen<T>(fn: string, args?: Record<string, unknown>): Promise<Antwort<T>> {
   try {
     const sb = await angemeldeterClient()
     if (!sb) return { ok: false, fehler: 'Bitte melde dich zuerst an.' }
     const { data, error } = await sb.rpc(fn, args)
-    return error ? { ok: false, fehler: error.message } : { ok: true, wert: data as T }
+    if (!error) return { ok: true, wert: data as T }
+    // Funktion gibt es auf dem Server (noch) nicht
+    if (error.code === 'PGRST202') return { ok: false, fehler: 'Das ist auf dem Server noch nicht eingerichtet.' }
+    // Ohne Verbindung wirft supabase-js nicht, sondern meldet einen Fehler ohne Code
+    if (!error.code) return { ok: false, fehler: 'Keine Verbindung zum Server.' }
+    return { ok: false, fehler: error.message }
   } catch {
     return { ok: false, fehler: 'Keine Verbindung zum Server.' }
   }

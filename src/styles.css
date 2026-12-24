@@ -1474,6 +1474,12 @@ details summary {
   gap: 16px;
 }
 
+/* ── Problem/Idee melden ── */
+.meldung-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* ── Geführte Einrichtung und Fragen mit Erklärung ── */
 .einrichtung-karte {
   display: flex;

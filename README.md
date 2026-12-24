@@ -23,6 +23,7 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Schritte vom Handy (Konto → „Schritte vom Handy“): iPhone über einen Kurzbefehl, Android über die App „HC Webhook“. Anzeige im Tagebuch und Verlauf; das Tagesziel ändern sie nicht, weil der Alltag schon im Bedarf steckt
 - Konto (E-Mail + Passwort): Abgleich von Tagebuch, Gewicht, Rezepten, eigenen Lebensmitteln und Einstellungen zwischen Geräten; beim ersten Anmelden werden die Daten des Geräts übernommen
 - Gemeinsame Produktdatenbank: Was jemand mit Konto selbst anlegt oder korrigiert, wird zuerst nur ein Vorschlag. Erst nach Prüfung durch die Verwaltung (Konto → „Neue Lebensmittel prüfen") finden es alle anderen bei Suche und Scan
+- „Problem/Idee melden“ (Reiter „Konto"): Fehler oder Ideen schicken, auch falsche Produkte. Die Verwaltung liest sie unter Konto → „Meldungen“, hakt sie ab oder kopiert sie als Text
 - Reiter „Gesundheit": Ernährungs-Feedback im Wochenschnitt zu Ballaststoffen, Mineralstoffen, Vitaminen und Omega-3 (Referenzwerte DGE/ÖGE 2025), mit Spanne („realistisch 70–120 %“), Erfassungsgrad, Liste „Nicht mitgerechnet“, Nachtragen vom Etikett (z. B. Mineralwasser) und Lebensmittel-Ideen. Täglich zeigt das Tagebuch nur kcal und die Aufteilung auf Eiweiß, Fett und Kohlenhydrate. Ausblendbar. Keine Diagnose.
 
 ## Wissensdatenbank
@@ -44,13 +45,14 @@ npm run dev
 - `src/sync.ts` – Konto und Abgleich mit Supabase. Jeder Datensatz (Eintrag, Lebensmittel, Gewicht eines Tages, Einstellungen …) ist eine Zeile in der Tabelle `daten`; die neueste Änderung gewinnt. Neue Felder in `Daten` werden automatisch mit abgeglichen (Listen mit `id` je Element, sonst als Ganzes).
 - `src/gemeinsam.ts` – gemeinsame Produktdatenbank (Supabase-Tabelle `produkte`, nur mit Konto)
 - `supabase/2026-12-vorschlaege.sql`, `src/Vorschlaege.tsx` – Vorschläge für die gemeinsame Datenbank und ihre Prüfung. `src/pruefdatei.ts` macht daraus eine CSV-Tabelle (Excel, KI) und liest sie geprüft wieder ein.
+- `supabase/2026-12-meldungen.sql`, `src/meldungen.ts`, `src/Melden.tsx` – „Problem/Idee melden“ und die Liste für die Verwaltung. Vor dem Veröffentlichen einmal im SQL Editor ausführen (nach `2026-12-vorschlaege.sql`)
 - `supabase/schema.sql` – Tabellen, Zugriffsregeln (Row Level Security) und Funktionen
 - `supabase/2026-12-speicherlimit.sql` – 25 MB pro Konto für alles in `daten`, 10 MB verschickte Mitteilungen pro Person. Ist das Konto voll, lehnt der Server nur Neues ab; es bleibt auf dem Gerät, und die App zeigt einen Hinweis. Im Kopf der Datei steht, wie man einem Konto mehr Platz gibt.
 - `src/freunde.ts`, `src/Freunde.tsx`, `supabase/freunde.sql` – Freunde (per Benutzername oder Freundescode), Rezepte an Freunde schicken, Mitteilungen mit Zähler (mit dem Auge als gelesen markieren, danach stehen sie im Verlauf). Freigegebene Daten liest der Server bei jedem Abruf frisch, nach Prüfung von Freundschaft und Freigabe.
 - `src/Freigaben.tsx`, `src/Freundesprofil.tsx` – zwölf Schalter pro Freund (Standard aus, Nachfrage beim Einschalten höchstens alle 15 Minuten pro Freund) und das Profil des Freundes mit allem, was er freigegeben hat. **Kommt ein neuer Bereich in die App**, bekommt er einen eigenen Schalter: in `FREIGABE_GRUPPEN` (`src/freunde.ts`), in `freigabe_arten()` und `freund_daten()` (`supabase/freunde.sql`) und im Profil ergänzen.
 - `src/freundbericht.ts` – rechnet die Gesundheits-Auswertung für Freunde auf dem eigenen Handy und legt nur Prozentwerte in der Tabelle `berichte` ab, solange sie jemand sehen darf
 - `src/schritte.ts`, `src/SchritteSeite.tsx`, `supabase/2026-12-schritte.sql` – Schritte vom Handy. Web-Apps dürfen Apple Health und Health Connect nicht lesen, deshalb schickt das Handy die Tageswerte ohne Anmeldung, aber mit einem geheimen Code je Konto an `schritte_melden` (iPhone) oder `schritte_health_connect` (Android). Der Server legt sie in `daten` ab (Art `schritte`), der normale Abgleich holt sie.
-- `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql`, `vorschlaege_test.sql`, `speicherlimit_test.sql` und `schritte_test.sql`)
+- `supabase/tests/` – Test der Zugriffsregeln mit einem lokalen PostgreSQL (siehe Kopf von `freunde_test.sql`, `vorschlaege_test.sql`, `meldungen_test.sql`, `speicherlimit_test.sql` und `schritte_test.sql`)
 - `src/off.ts` – Anbindung an Open Food Facts
 - `src/produkte.ts` + `public/produkte.txt` – Markenprodukte aus dem Datenexport von Open Food Facts (Lizenz [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)), nur Produkte aus DE/AT mit stimmigen Nährwerten, sortiert nach Beliebtheit. Wird erst beim ersten Suchen geladen (ca. 7 MB komprimiert) und dann offline vorgehalten. Neu erzeugen mit `tools/produkte_bauen.py` (Anleitung in der Datei), danach `PRODUKTE_STAND` anpassen.
 - `src/gerichte.ts` – eingebaute Liste mit Durchschnittswerten
@@ -70,7 +72,7 @@ Ohne Einträge in `.env` läuft die App nur lokal und ohne Startbildschirm. So k
 
 Der Ablauf `.github/workflows/supabase-wach.yml` ruft alle drei Tage die Funktion `lebenszeichen` auf, damit das Gratis-Projekt nicht nach 7 Tagen ohne Zugriff pausiert.
 
-Für eine spätere Veröffentlichung fehlen noch: Datenschutzerklärung (Gewicht und Ernährung sind Gesundheitsdaten, also Einwilligung nach Art. 9 DSGVO), Impressum, ein eigener E-Mail-Versand (SMTP; der eingebaute von Supabase schafft nur wenige Mails pro Stunde) und eine Möglichkeit, falsche Produkte in der gemeinsamen Datenbank zu melden. Konto löschen gibt es schon.
+Für eine spätere Veröffentlichung fehlen noch: Datenschutzerklärung (Gewicht und Ernährung sind Gesundheitsdaten, also Einwilligung nach Art. 9 DSGVO), Impressum und ein eigener E-Mail-Versand (SMTP; der eingebaute von Supabase schafft nur wenige Mails pro Stunde). Konto löschen gibt es schon.
 
 ## Veröffentlichen
 
