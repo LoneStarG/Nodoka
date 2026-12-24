@@ -2,7 +2,7 @@
 
 <!-- Erzeugt mit „npm run wissen -- --schreiben“. Nicht von Hand ändern. -->
 
-155 Einträge: 80 belegt, 43 abgeleitet, 25 geschätzt, 7 offen. Was die Stufen bedeuten, steht in [README.md](README.md).
+156 Einträge: 80 belegt, 43 abgeleitet, 26 geschätzt, 7 offen. Was die Stufen bedeuten, steht in [README.md](README.md).
 
 ## Noch offen
 
@@ -227,5 +227,6 @@ Einschätzung von Zielen und Schwellen im Bericht (`src/ziel.ts`, `src/auswertun
 | Pause beim Abnehmen | Pause nach: 8 bis 12 | Wochen | geschaetzt | 2026-12-24 | eigene Festlegung |
 | Schnell oder langsam: Zielerreichung | schnell: 81<br>langsam: 50 | % | belegt | 2026-12-24 | [Purcell K u. a. (2014): Lancet Diabetes Endocrinol 2:954–962, Abstract](https://www.pubmed.gov/25459211/) |
 | Langsames Abnehmen: Vorteil beim Fett | mehr Fettverlust: 1 | kg | belegt | 2026-12-24 | [Ashtary-Larky D u. a. (2020): Br J Nutr 124:1121–1132, Abstract](https://pubmed.ncbi.nlm.nih.gov/32576318/) |
+| Farbe, wenn das Tagesziel überschritten ist | hellgrün: 0,02<br>gelb: 0,04<br>hellrot: 0,08<br>tiefrot ab: 0,11 | Anteil über dem Tagesziel | geschaetzt | 2026-12-24 | eigene Festlegung |
 | DROPLET: Abnahme nach 12 Monaten | 810 kcal mit Begleitung (138 Menschen): 10,7<br>übliche Betreuung (140 Menschen): 3,1 | kg | belegt | 2026-12-24 | [Astbury NM u. a. (2018): DROPLET, BMJ 362:k3760](https://pmc.ncbi.nlm.nih.gov/articles/PMC6156558) |
 | Gallensteine bei 500 kcal am Tag | gegenüber 1200–1500 kcal: 3,4<br>bereinigt um den Gewichtsverlust: 2,5 | Hazard Ratio | belegt | 2026-12-24 | [Johansson K u. a. (2014): Int J Obes 38:279–284](https://pmc.ncbi.nlm.nih.gov/articles/PMC3921672) |

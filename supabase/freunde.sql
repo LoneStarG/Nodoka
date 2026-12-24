@@ -91,7 +91,7 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select array['gewicht', 'verlauf', 'koerper', 'ziele', 'kalorien', 'naehrwerte', 'tagebuch',
+  select array['gewicht', 'verlauf', 'koerper', 'ziele', 'kalorien', 'wochendepot', 'naehrwerte', 'tagebuch',
                'rezepte', 'favoriten', 'sport', 'schritte', 'gesundheit'];
 $$;
 revoke all on function public.freigabe_arten() from public, anon, authenticated;
@@ -508,6 +508,51 @@ as $$
 $$;
 revoke all on function public.json_zahl(jsonb) from public, anon, authenticated;
 
+-- kcal im Wochendepot (Mo–So) am Tag „heute“, nie negativ. Rechnet wie src/depot.ts:
+-- Tage unter 60 % des Ziels zählen nicht, von heute zählt nur, was über dem Ziel liegt,
+-- und beim Zunehmen gilt umgekehrt, was über dem Ziel gegessen wurde.
+create or replace function public.wochendepot(wer uuid, heute date)
+returns numeric
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with einst as (
+    select (select d.inhalt from public.daten d
+            where d.user_id = wer and d.art = 'einstellungen' and d.schluessel = '_' and not d.geloescht) as e
+  ),
+  tage as (
+    select g::date as tag, to_char(g, 'YYYY-MM-DD') as datum
+    from generate_series(date_trunc('week', heute::timestamp), heute::timestamp, interval '1 day') g
+  ),
+  werte as (
+    select t.tag,
+           coalesce(public.json_zahl(z.inhalt -> 'ziel'), public.json_zahl(einst.e -> 'ziel'), 2000) as ziel,
+           case when z.inhalt is null then public.json_zahl(einst.e #> '{profil,plan}') else public.json_zahl(z.inhalt -> 'plan') end as plan,
+           (select coalesce(sum(public.json_zahl(d.inhalt -> 'kcal')), 0) from public.daten d
+            where d.user_id = wer and d.art = 'sport' and not d.geloescht and d.inhalt ->> 'datum' = t.datum) as sport,
+           (select coalesce(sum(public.json_zahl(d.inhalt -> 'kcal')), 0) from public.daten d
+            where d.user_id = wer and d.art = 'eintraege' and not d.geloescht and d.inhalt ->> 'datum' = t.datum) as kcal
+    from tage t
+    cross join einst
+    left join lateral (
+      -- Vor dem ersten Abschnitt gilt der erste
+      select d.inhalt from public.daten d
+      where d.user_id = wer and d.art = 'zielAbschnitte' and not d.geloescht
+      order by d.schluessel <= t.datum desc, case when d.schluessel <= t.datum then d.schluessel end desc, d.schluessel
+      limit 1
+    ) z on true
+  )
+  select greatest(0, round(
+    sum(case when w.tag = heute then least(0, w.ziel + w.sport - w.kcal)
+             when w.kcal >= w.ziel * 0.6 then w.ziel + w.sport - w.kcal
+             else 0 end)
+    * case when max(w.plan) filter (where w.tag = heute) > 0 then -1 else 1 end))
+  from werte w;
+$$;
+revoke all on function public.wochendepot(uuid, date) from public, anon, authenticated;
+
 -- Was ein Freund mit dir teilt, für die letzten „tage“ Tage (höchstens 365,
 -- Tagebuch und Sport höchstens 31). Nur freigegebene Teile sind im Ergebnis.
 -- Was dabei absichtlich fehlt:
@@ -627,6 +672,10 @@ begin
       group by 1
     ) t;
     erg := erg || jsonb_build_object('kalorien', reihe);
+  end if;
+
+  if 'wochendepot' = any (darf) then
+    erg := erg || jsonb_build_object('wochendepot', public.wochendepot(freund_id, heute));
   end if;
 
   if 'naehrwerte' = any (darf) then

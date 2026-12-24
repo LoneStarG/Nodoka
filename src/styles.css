@@ -3,6 +3,11 @@
   --gruen-dunkel: #237a46;
   --gruen-hell: #e3f3e8;
   --rot: #d64545;
+  /* Tagesziel überschritten um 2, 4, 8 und ab 11 % (depot.ts) */
+  --ueber-2: #86bf45;
+  --ueber-4: #e3bd2b;
+  --ueber-8: #ea7a62;
+  --ueber-11: #c01f1f;
   --bg: #f4f7f3;
   --karte: #ffffff;
   --text: #1c2a21;
@@ -20,6 +25,10 @@
     --gruen-dunkel: #5ccb89;
     --gruen-hell: #1e3527;
     --rot: #ef6b6b;
+    --ueber-2: #93c94f;
+    --ueber-4: #e6c33c;
+    --ueber-8: #f08a72;
+    --ueber-11: #dc2626;
     --bg: #111613;
     --karte: #1b221d;
     --text: #e8efe9;
@@ -378,11 +387,9 @@ h3 {
   stroke: var(--gruen);
   stroke-width: 10;
   stroke-linecap: round;
-  transition: stroke-dasharray 0.3s;
-}
-
-.ring-wert.drueber {
-  stroke: var(--rot);
+  transition:
+    stroke-dasharray 0.3s,
+    stroke 0.3s;
 }
 
 .ring-zahl {
@@ -461,10 +468,6 @@ h3 {
   width: 100%;
   background: var(--gruen);
   border-radius: 5px;
-}
-
-.fuellung.drueber {
-  background: var(--rot);
 }
 
 .mahlzeit {
@@ -1101,23 +1104,38 @@ details summary {
 }
 
 /* ── Schritte ── */
-.schritte-karte {
+.schritte-karte,
+.depot {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-weight: 600;
 }
 
-.schritte-karte small {
+.schritte-karte small,
+.depot small {
   display: block;
   font-weight: 400;
   font-size: 0.75rem;
   color: var(--grau);
 }
 
-.schritte-karte b {
+.schritte-karte b,
+.depot b {
   font-size: 1.15rem;
   font-variant-numeric: tabular-nums;
+}
+
+.depot {
+  gap: 12px;
+}
+
+.depot b {
+  flex: none;
+}
+
+.depot b.frei {
+  color: var(--gruen-dunkel);
 }
 
 .anleitung {

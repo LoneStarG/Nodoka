@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GruppeEditor, gruppeAusEintraegen } from './Favoriten'
+import { montagVon, ueberFarbe, wochendepot } from './depot'
 import { SpeicherHinweis } from './Konto'
 import { MahlzeitenAnpassen } from './MahlzeitenAnpassen'
 import { tagesAbschnitte } from './mahlzeiten'
@@ -9,7 +10,7 @@ import { gewichtSetzen, sportKcal, useDaten } from './store'
 import { MAHLZEITEN } from './types'
 import type { Eintrag, Gruppe, Lebensmittel, Mahlzeit, SportEintrag, SportFavorit } from './types'
 import { alsDatum, datumAnzeige, fmt, ganz, heute, tagVerschieben, zahl } from './util'
-import { zielAm } from './zielzeit'
+import { zielAm, zielwerteAm } from './zielzeit'
 
 interface Props {
   datum: string
@@ -92,6 +93,47 @@ function GewichtKarte({ datum }: { datum: string }) {
   )
 }
 
+/** Was in dieser Woche (Mo–So) noch zusätzlich frei ist, siehe depot.ts */
+function DepotKarte({ datum }: { datum: string }) {
+  const d = wochendepot(useDaten(), datum)
+  const h = heute()
+  const montag = montagVon(datum)
+  const sonntag = tagVerschieben(montag, 6)
+  const vorbei = sonntag < h
+  const seite = d.zunehmen ? 'über' : 'unter'
+  const wtag = (t: string) => alsDatum(t).toLocaleDateString('de-DE', { weekday: 'long' })
+
+  let text: string
+  if (montag > h) text = 'Diese Woche startet mit einem frischen Depot.'
+  else if (d.kcal > 0) {
+    if (vorbei && datum === sonntag) text = d.zunehmen ? 'So viel Vorsprung hattest du am Ende der Woche.' : 'So viel blieb am Ende der Woche übrig.'
+    else if (datum < h) text = `Stand nach ${wtag(datum)}`
+    else if (d.heuteGenutzt > 0) text = `Heute kamen ${fmt(d.heuteGenutzt, 0)} kcal aus dem Depot. Deine Woche ist weiter im grünen Bereich.`
+    else if (d.zunehmen) text = 'Vorsprung: So viel weniger darf es bis Sonntag noch sein.'
+    else text = 'Bis Sonntag extra frei, z.\u00a0B. für einen Kaffee oder Snack.'
+  } else if (vorbei) text = 'Neue Woche, neues Depot.'
+  else if (datum < h) text = `Stand nach ${wtag(datum)}`
+  else if (!d.ausgeglichen) text = `Gerade ist nichts extra frei. Es füllt sich, sobald deine Woche insgesamt ${seite} dem Ziel liegt.`
+  else if (d.heuteGenutzt > 0) text = 'Heute hast du dein Depot genau aufgebraucht. Deine Woche liegt im Ziel.'
+  else text = `Isst du ${d.zunehmen ? 'mehr' : 'weniger'} als dein Tagesziel, sammelt sich der Unterschied hier bis Sonntag.`
+
+  return (
+    <div className="karte depot">
+      <span>
+        Wochendepot
+        <small>{text}</small>
+        {d.lueckenhaft.length > 0 && (
+          <small>
+            {d.lueckenhaft.map((t) => alsDatum(t).toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)).join(', ')}{' '}
+            {d.lueckenhaft.length > 1 ? 'zählen' : 'zählt'} nicht mit, weil wenig eingetragen ist.
+          </small>
+        )}
+      </span>
+      <b className={d.kcal > 0 ? 'frei' : undefined}>{fmt(d.kcal, 0)} kcal</b>
+    </div>
+  )
+}
+
 export function Heute(props: Props) {
   const daten = useDaten()
   const [bearbeite, setBearbeite] = useState<Eintrag | null>(null)
@@ -116,12 +158,13 @@ export function Heute(props: Props) {
   const anteilText = (kcal: number) => (makroKcal > 0 ? ` · ${Math.round((kcal / makroKcal) * 100)} %` : '')
 
   // Woche (Mo–So) des angezeigten Tages
-  const wochentag = (alsDatum(datum).getDay() + 6) % 7
-  const montag = tagVerschieben(datum, -wochentag)
+  const montag = montagVon(datum)
   const woche = Array.from({ length: 7 }, (_, i) => {
     const d = tagVerschieben(montag, i)
     const kcal = daten.eintraege.reduce((s, e) => (e.datum === d ? s + e.kcal : s), 0)
-    return { d, kcal, ziel: zielAm(daten, d) + sportKcal(daten, d) }
+    const werte = zielwerteAm(daten, d)
+    const zielDesTages = werte.ziel + sportKcal(daten, d)
+    return { d, kcal, ziel: zielDesTages, farbe: ueberFarbe(kcal, zielDesTages, werte.plan) }
   })
 
   if (anpassen) return <MahlzeitenAnpassen onZurueck={() => setAnpassen(false)} />
@@ -197,7 +240,8 @@ export function Heute(props: Props) {
             cx="60"
             cy="60"
             r={R}
-            className={rest < 0 ? 'ring-wert drueber' : 'ring-wert'}
+            className="ring-wert"
+            style={{ stroke: ueberFarbe(summe, ziel, zielwerteAm(daten, datum).plan) }}
             strokeDasharray={`${U * anteil} ${U}`}
             transform="rotate(-90 60 60)"
           />
@@ -232,14 +276,16 @@ export function Heute(props: Props) {
           <button key={w.d} className={w.d === datum ? 'wtag an' : 'wtag'} onClick={() => props.setDatum(w.d)}>
             <span className="balken">
               <span
-                className={w.kcal > w.ziel ? 'fuellung drueber' : 'fuellung'}
-                style={{ height: `${Math.min(100, (w.kcal / w.ziel) * 100)}%` }}
+                className="fuellung"
+                style={{ height: `${Math.min(100, (w.kcal / w.ziel) * 100)}%`, background: w.farbe }}
               />
             </span>
             <span>{alsDatum(w.d).toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</span>
           </button>
         ))}
       </div>
+
+      <DepotKarte datum={datum} />
 
       <div className="halb">
         <GewichtKarte key={datum} datum={datum} />

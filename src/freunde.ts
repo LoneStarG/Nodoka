@@ -21,6 +21,7 @@ export type FreigabeArt =
   | 'ziele'
   | 'kalorien'
   | 'naehrwerte'
+  | 'wochendepot'
   | 'tagebuch'
   | 'rezepte'
   | 'favoriten'
@@ -50,6 +51,7 @@ export const FREIGABE_GRUPPEN: { name: string; arten: { id: FreigabeArt; name: s
     name: 'Essen',
     arten: [
       { id: 'kalorien', name: 'Kalorien-Statistik', info: 'kcal pro Tag und dein Tagesziel, aber nicht, was du gegessen hast' },
+      { id: 'wochendepot', name: 'Wochendepot', info: 'wie viele kcal gerade in deinem Wochendepot sind' },
       { id: 'naehrwerte', name: 'Nährwerte', info: 'Eiweiß, Fett und Kohlenhydrate pro Tag' },
       { id: 'tagebuch', name: 'Tagebuch', info: 'was du in den letzten 31 Tagen gegessen hast, mit kcal und Tagesziel' },
       { id: 'rezepte', name: 'Rezepte', info: 'deine Rezepte mit Zutaten, zum Übernehmen' },
@@ -130,6 +132,8 @@ export interface FreundDaten {
   koerper?: { geschlecht: string | null; alter: number | null; groesse: number | null; kfa: number | null }
   /** [Datum, kcal] */
   kalorien?: [string, number | null][]
+  /** kcal im Wochendepot, nie negativ */
+  wochendepot?: number
   /** [Datum, Eiweiß, Fett, Kohlenhydrate] in g */
   naehrwerte?: [string, number, number, number][]
   rezepte?: { name: string; portionen: number | null; einheiten: Einheit[] | null; zutaten: Zutat[] | null }[]
