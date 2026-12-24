@@ -10,13 +10,15 @@ Kalorien zählen im Handy-Browser: Strichcode scannen, suchen oder schnell eintr
 - Strichcode scannen (Daten von [Open Food Facts](https://world.openfoodfacts.org), Lizenz ODbL) oder Code eintippen
 - Suche in den eigenen Lebensmitteln, rund 241.000 Markenprodukten aus Deutschland und Österreich (Open Food Facts, auch offline), einer eingebauten Liste (rund 230 Gerichte, Getränke und Grundnahrungsmittel mit Durchschnittswerten) und online
 - Eigene Einheiten je Lebensmittel, z. B. „Scheibe" = 12 g
+- Haushaltsmaße (EL, TL, Tasse, Prise, Handvoll) mit dem passenden Gewicht je Lebensmittel, im Tagebuch, in Rezepten und in Favoriten-Gruppen (`src/masse.ts`; eine eigene Einheit mit gleichem Namen geht vor)
 - Schnelleintrag (nur Name und kcal)
-- Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet
+- Eigene Rezepte mit Zutaten, kcal pro Portion werden ausgerechnet; die Menge einer Zutat lässt sich durch Antippen ändern
 - Gewicht pro Tag eintragen; Reiter „Verlauf" mit Gewichts- und kcal-Diagramm samt Statistiken über 7, 30 oder 90 Tage
 - Startbildschirm mit Anmelden, Konto erstellen und „Passwort vergessen“ (`src/Start.tsx`), oben das animierte 3D-Maskottchen (`src/Maskottchen.tsx`, Modell in `src/nodoka3d.ts`). Einträge, die schon ohne Konto auf dem Gerät liegen, werden beim ersten Anmelden übernommen
 - Reiter „Konto": Menü mit Freunden & Mitteilungen, Bedarf & Tagesziel, eigenen Lebensmitteln und Konto-Verwaltung
 - „Erweiterte Gesundheitswerte“ (oben im Reiter „Konto"): geführte Einrichtung für Bedarf, Tagesziel und Gesundheits-Tab, jede Frage mit Kurzerklärung und „i“. Der Gesundheits-Tab ist bis dahin ausgeblendet (`src/Einrichtung.tsx`, `src/Fragen.tsx`, `src/profil.ts`)
 - Ziele: Tempo eintippen, Skala von 2,5 kg Abnahme bis 1 kg Zunahme pro Woche, Einschätzung aus dem Gesamtprofil, Zielgewicht, eigene Ziele und Tipps (`src/ziel.ts`, `src/ZielFrage.tsx`, Quellen in `docs/ziele.md`)
+- Tagesziel nach Zeitabschnitten: Eine Änderung gilt ab heute, frühere Tage behalten ihr Ziel. Abnehmen, Halten und Zunehmen lassen sich auch im Voraus oder nachträglich für einen Zeitraum festlegen (`src/zielzeit.ts`, `src/ZielAbschnitte.tsx`). Das Ziel eines Tages liefert `zielAm()`; `einstellungen.ziel` ist nur die Kopie von heute
 - Bedarfsrechner
 - Schritte vom Handy (Konto → „Schritte vom Handy“): iPhone über einen Kurzbefehl, Android über die App „HC Webhook“. Anzeige im Tagebuch und Verlauf; das Tagesziel ändern sie nicht, weil der Alltag schon im Bedarf steckt
 - Konto (E-Mail + Passwort): Abgleich von Tagebuch, Gewicht, Rezepten, eigenen Lebensmitteln und Einstellungen zwischen Geräten; beim ersten Anmelden werden die Daten des Geräts übernommen
@@ -58,7 +60,7 @@ npm run dev
 Ohne Einträge in `.env` läuft die App nur lokal und ohne Startbildschirm. So kommt das Konto dazu:
 
 1. Auf [supabase.com](https://supabase.com/dashboard) ein Projekt anlegen (Region Central EU / Frankfurt).
-2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`, dann `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt) `supabase/2026-12-speicherlimit.sql` und zuletzt `supabase/2026-12-schritte.sql`. Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
+2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/schema.sql` einfügen und **Run** drücken, danach genauso `supabase/freunde.sql`, dann `supabase/2026-12-vorschlaege.sql` (dort steht auch, wie man sich als Verwalter einträgt), `supabase/2026-12-speicherlimit.sql` und zuletzt `supabase/2026-12-schritte.sql`. Bestehende Projekte von vor dem Gesundheits-Tab brauchen zusätzlich einmal `supabase/2026-12-gesundheit.sql` (Spalte `mikro` für Nährstoffe vom Etikett); ohne sie läuft die App weiter, teilt aber keine nachgetragenen Werte.
 3. Unter **Authentication → URL Configuration** als **Site URL** `https://lonestarg.github.io/Nodoka/` eintragen und dieselbe Adresse unter **Redirect URLs** hinzufügen (für Bestätigungs- und Passwort-Links). Wie lange diese Links gelten, steht unter **Authentication → Sign In / Providers → Email → Email OTP expiration** (3600 Sekunden). Wer das ändert, passt auch `LINK_GUELTIG` in `src/sync.ts` an.
 4. Unter **Project Settings → API Keys** die Project URL und den **Publishable key** (`sb_publishable_…`, bei älteren Projekten `anon`) in `.env` eintragen. Diese beiden sind öffentlich und dürfen ins Repository. Den Secret- bzw. `service_role`-Schlüssel niemals eintragen.
 

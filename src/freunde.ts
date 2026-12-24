@@ -123,6 +123,8 @@ export interface FreundDaten {
   schritte?: [string, number][]
   /** Tagesziel in kcal */
   ziel?: number | null
+  /** [erster Tag, kcal]: Tagesziel je Zeitabschnitt; fehlt, solange der Server die alte freunde.sql hat */
+  ziel_verlauf?: [string, number | null][]
   /** plan: kcal pro Tag, negativ = Abnehmen */
   ziele?: { plan: number | null; zielgewicht: number | null }
   koerper?: { geschlecht: string | null; alter: number | null; groesse: number | null; kfa: number | null }

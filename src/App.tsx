@@ -10,7 +10,7 @@ import { gesundheitSichtbar } from './naehrstoffe'
 import { rezeptErledigt, wartendesRezept } from './rezept'
 import { RezeptEmpfangen } from './RezeptTeilen'
 import { Start } from './Start'
-import { useDaten } from './store'
+import { useDaten, zielNachziehen } from './store'
 import { backendAktiv, useSync } from './sync'
 import { Verlauf } from './Verlauf'
 import type { Mahlzeit } from './types'
@@ -29,6 +29,8 @@ const REITER: { id: Reiter; name: string; bild: string }[] = [
   { id: 'konto', name: 'Konto', bild: '☺' },
 ]
 
+const GESTARTET = Date.now()
+
 /** Ohne Anmeldung gibt es nur den Startbildschirm */
 export function App() {
   const { passwortNeu, konto } = useSync()
@@ -40,7 +42,7 @@ export function App() {
 function Angemeldet() {
   const [datum, setDatum] = useState(heute())
   const [hinzu, setHinzu] = useState<{ mahlzeit: Mahlzeit } | null>(null)
-  const { konto } = useSync()
+  const { konto, laeuft, fehler, zuletzt } = useSync()
   const [reiter, setReiter] = useState<Reiter>('heute')
   const gesundheitAus = !gesundheitSichtbar(useDaten().einstellungen.gesundheit)
   const reiterListe = REITER.filter((r) => r.id !== 'gesundheit' || !gesundheitAus)
@@ -55,6 +57,13 @@ function Angemeldet() {
     window.addEventListener('hashchange', neu)
     return () => window.removeEventListener('hashchange', neu)
   }, [])
+
+  // Beginnt heute ein geplanter Zeitabschnitt? Erst nach einem Abgleich nachziehen, sonst könnte
+  // ein länger nicht benutztes Gerät neuere Einstellungen anderer Geräte überschreiben.
+  const abgeglichen = !backendAktiv || (!laeuft && !fehler && (zuletzt ?? 0) >= GESTARTET)
+  useEffect(() => {
+    if (abgeglichen) zielNachziehen()
+  }, [abgeglichen, zuletzt])
 
   // Gesundheits-Auswertung für Freunde aktuell halten (nur, wenn sie freigegeben ist)
   useEffect(() => (konto ? berichtRegelmaessig() : undefined), [konto])

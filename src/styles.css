@@ -1901,3 +1901,21 @@ details summary {
   margin: 2px 0 0;
   color: var(--grau);
 }
+
+/* Zeitabschnitte beim Tagesziel */
+.abschnitt-jetzt {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--gruen);
+  color: var(--karte);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* iPhone: Datumsfelder sind sonst breiter als ihr Platz */
+input[type='date'] {
+  min-width: 0;
+  max-width: 100%;
+  appearance: none;
+}

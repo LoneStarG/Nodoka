@@ -447,12 +447,13 @@ export function PhaseFrage({ gp, setze }: G) {
 export function RegelFrage({ gp, setze }: G) {
   return (
     <Frage
-      titel="Regelblutung"
-      kurz="Dabei geht Eisen verloren, du brauchst dann mehr davon."
+      titel="Bekommst du regelmäßig deine Regelblutung?"
+      kurz="Gemeint ist generell, nicht ob du sie gerade hast. Wer sie bekommt, braucht mehr Eisen."
       info={
         <p>
-          Mit Regelblutung gilt für Frauen ein Eisen-Referenzwert von 16 mg am Tag, ohne sind es 14 mg. Ohne Angabe geht die App
-          bis 50 Jahre von „ja“ aus.
+          Wähle „ja“, wenn du deine Regel grundsätzlich bekommst, auch wenn sie mal unregelmäßig kommt. „Nein“ passt, wenn sie
+          ganz ausbleibt, zum Beispiel nach den Wechseljahren oder durch die Pille ohne Pause. Mit Regelblutung gilt für Frauen
+          ein Eisen-Referenzwert von 16 mg am Tag, ohne sind es 14 mg. Ohne Angabe geht die App bis 50 Jahre von „ja“ aus.
         </p>
       }
     >

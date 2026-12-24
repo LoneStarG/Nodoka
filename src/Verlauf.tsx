@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { PointerEvent } from 'react'
 import { sportKcal, useDaten } from './store'
 import { alsDatum, fmt, ganz, heute, tagVerschieben } from './util'
+import { zielAm } from './zielzeit'
 
 const ZEITRAEUME = [7, 30, 90]
 
@@ -29,13 +30,14 @@ interface DiagrammProps {
   art: 'linie' | 'balken'
   einheit: string
   stellen: number
-  ziel?: number
+  /** Ziel je Tag */
+  ziele?: number[]
   titel: string
 }
 
 /** Linien- oder Balkendiagramm über Tage; Antippen zeigt den einzelnen Tag */
 export function Diagramm(props: DiagrammProps) {
-  const { tage, werte, art, einheit, stellen, ziel } = props
+  const { tage, werte, art, einheit, stellen, ziele } = props
   const [wahl, setWahl] = useState<number | null>(null)
   const punkte = werte.flatMap((w, i) => (w === null ? [] : [{ i, w }]))
   if (!punkte.length) return null
@@ -49,7 +51,7 @@ export function Diagramm(props: DiagrammProps) {
   const n = tage.length
   const zahlen = punkte.map((p) => p.w)
   let lo = 0
-  let hi = Math.max(ziel ?? 0, ...zahlen) * 1.08
+  let hi = Math.max(...(ziele ?? []), ...zahlen) * 1.08
   if (art === 'linie') {
     const mn = Math.min(...zahlen)
     const mx = Math.max(...zahlen)
@@ -75,6 +77,14 @@ export function Diagramm(props: DiagrammProps) {
   const letzter = punkte[punkte.length - 1]
   const bb = Math.max(1.5, breite / n - (n > 45 ? 1 : 2))
   const mitMarken = punkte.length <= 31
+  // Ziellinie: eine Stufe je Abschnitt mit gleichem Ziel
+  const stufen: { von: number; bis: number; w: number }[] = []
+  ziele?.forEach((w, i) => {
+    const letzte = stufen[stufen.length - 1]
+    if (letzte?.w === w) letzte.bis = i + 1
+    else stufen.push({ von: i, bis: i + 1, w })
+  })
+  const kante = (i: number) => L + (i * breite) / n
   const xMarken = n === 1 ? [0] : n < 5 ? [0, n - 1] : [0, Math.floor((n - 1) / 2), n - 1]
 
   return (
@@ -130,11 +140,15 @@ export function Diagramm(props: DiagrammProps) {
               />
             )
           })}
-        {art === 'balken' && ziel !== undefined && (
+        {art === 'balken' && stufen.length > 0 && (
           <>
-            <line x1={L} x2={W - R} y1={y(ziel)} y2={y(ziel)} className="d-ziel" />
-            <text x={W - R} y={y(ziel) - 4} className="d-text d-hof" textAnchor="end">
-              Ziel {fmt(ziel, 0)}
+            <path
+              className="d-ziel"
+              fill="none"
+              d={stufen.map((s, i) => `${i ? 'V' : `M${L},`}${y(s.w)}H${kante(s.bis)}`).join('')}
+            />
+            <text x={W - R} y={y(stufen[stufen.length - 1].w) - 4} className="d-text d-hof" textAnchor="end">
+              Ziel {fmt(stufen[stufen.length - 1].w, 0)}
             </text>
           </>
         )}
@@ -195,7 +209,6 @@ export function SchritteStatistik(props: { schritte: Record<string, number>; tag
 export function Verlauf() {
   const daten = useDaten()
   const [zeitraum, setZeitraum] = useState(7)
-  const ziel = daten.einstellungen.ziel
   const h = heute()
   const tage = Array.from({ length: zeitraum }, (_, i) => tagVerschieben(h, i - zeitraum + 1))
 
@@ -213,16 +226,16 @@ export function Verlauf() {
   const gewicht = tage.map((d) => daten.gewichte[d] ?? null)
 
   // Sport erhöht das Ziel des jeweiligen Tages
-  const zielAm = (d: string) => ziel + sportKcal(daten, d)
+  const zielMitSport = (d: string) => zielAm(daten, d) + sportKcal(daten, d)
   const erfasst = tage.flatMap((d) => {
     const t = jeTag.get(d)
-    return t ? [{ ...t, ziel: zielAm(d) }] : []
+    return t ? [{ ...t, ziel: zielMitSport(d) }] : []
   })
   const schnitt = (wert: (t: { kcal: number; e: number; f: number; kh: number }) => number) =>
     erfasst.length ? erfasst.reduce((s, t) => s + wert(t), 0) / erfasst.length : 0
   const kcalSchnitt = schnitt((t) => t.kcal)
   const imZiel = erfasst.filter((t) => t.kcal <= t.ziel).length
-  const zielSchnitt = erfasst.length ? erfasst.reduce((s, t) => s + t.ziel, 0) / erfasst.length : ziel
+  const zielSchnitt = erfasst.length ? erfasst.reduce((s, t) => s + t.ziel, 0) / erfasst.length : 0
   const hatMakros = erfasst.some((t) => t.e || t.f || t.kh)
 
   const gw = gewicht.flatMap((w) => (w === null ? [] : [w]))
@@ -317,7 +330,7 @@ export function Verlauf() {
               art="balken"
               einheit="kcal"
               stellen={0}
-              ziel={ziel}
+              ziele={tage.map((d) => zielAm(daten, d))}
               titel={`Gegessene kcal der letzten ${zeitraum} Tage`}
             />
             {hatMakros && (
