@@ -38,6 +38,9 @@ export interface Zutat {
   kh100?: number
   /** Lebensmittel, aus dem die Zutat stammt (für Mikronährstoffe; fehlt bei älteren Rezepten) */
   lmId?: string
+  /** So wurde die Menge eingegeben, z. B. 2 × „Scheibe" (fehlt bei älteren Rezepten) */
+  einheit?: string
+  anzahl?: number
 }
 
 /**
