@@ -172,6 +172,8 @@ export interface Daten {
   eintraege: Eintrag[]
   /** Gewicht in kg je Tag (JJJJ-MM-TT) */
   gewichte: Record<string, number>
+  /** Schritte je Tag (JJJJ-MM-TT), kommen über den Server vom Handy (fehlt in älteren Daten) */
+  schritte: Record<string, number>
   einstellungen: Einstellungen
   /** Sport-Einträge (fehlt in Sicherungen vor Dezember 2026) */
   sport: SportEintrag[]

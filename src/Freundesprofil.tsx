@@ -21,7 +21,7 @@ import { sportDetails } from './SportFavoriten'
 import { gruppeSpeichern, sportFavoritSpeichern, useDaten } from './store'
 import { MAHLZEITEN } from './types'
 import { alsDatum, fmt, heute, neueId, tagVerschieben } from './util'
-import { Diagramm } from './Verlauf'
+import { Diagramm, SchritteStatistik } from './Verlauf'
 import { amTag } from './zielzeit'
 
 const ZEITRAEUME = [7, 30, 90, 365]
@@ -112,7 +112,7 @@ function Profil(props: { freund: Freund; wer: string; daten: FreundDaten; onReze
 
   const h = heute()
   const tage = Array.from({ length: zeitraum }, (_, i) => tagVerschieben(h, i - zeitraum + 1))
-  const mitZeitraum = d.verlauf || d.kalorien || d.naehrwerte || d.sport
+  const mitZeitraum = d.verlauf || d.kalorien || d.naehrwerte || d.sport || d.schritte
 
   return (
     <>
@@ -136,6 +136,12 @@ function Profil(props: { freund: Freund; wer: string; daten: FreundDaten; onReze
       {d.kalorien && <Kalorien key={`k${zeitraum}`} daten={d} tage={tage} />}
       {d.naehrwerte && <Naehrwerte werte={d.naehrwerte} tage={tage} />}
       {d.sport && <Sport sport={d.sport} zeitraum={Math.min(zeitraum, TAGE_KURZ)} />}
+      {d.schritte && (
+        <section className="karte">
+          <h3>Schritte</h3>
+          <SchritteStatistik key={`s${zeitraum}`} schritte={Object.fromEntries(d.schritte)} tage={tage} />
+        </section>
+      )}
       {d.gesundheit !== undefined && <Gesundheit wer={wer} bericht={d.gesundheit} />}
       {d.tagebuch && <FreundTagebuch daten={d} />}
       {d.rezepte && <Rezepte rezepte={d.rezepte} onRezept={props.onRezept} />}

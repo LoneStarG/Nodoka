@@ -8,7 +8,7 @@ import { Sport } from './Sport'
 import { gewichtSetzen, sportKcal, useDaten } from './store'
 import { MAHLZEITEN } from './types'
 import type { Eintrag, Gruppe, Lebensmittel, Mahlzeit, SportEintrag, SportFavorit } from './types'
-import { alsDatum, datumAnzeige, fmt, heute, tagVerschieben, zahl } from './util'
+import { alsDatum, datumAnzeige, fmt, ganz, heute, tagVerschieben, zahl } from './util'
 import { zielAm } from './zielzeit'
 
 interface Props {
@@ -247,6 +247,16 @@ export function Heute(props: Props) {
           Mahlzeiten anpassen
         </button>
       </div>
+
+      {daten.schritte[datum] !== undefined && (
+        <div className="karte schritte-karte">
+          <span>
+            Schritte
+            <small>ändern das Tagesziel nicht</small>
+          </span>
+          <b>{ganz(daten.schritte[datum])}</b>
+        </div>
+      )}
 
       {gespeichert && (
         <button className="kasten g-hinweis" onClick={() => setGespeichert('')}>

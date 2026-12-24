@@ -18,6 +18,7 @@ function leer(): Daten {
     lebensmittel: [],
     eintraege: [],
     gewichte: {},
+    schritte: {},
     einstellungen: { ziel: 2000 },
     sport: [],
     gruppen: [],
@@ -42,6 +43,8 @@ function pruefen(roh: unknown): Daten | null {
     eintraege: d.eintraege,
     // fehlt in Sicherungen aus der ersten Version
     gewichte: d.gewichte && typeof d.gewichte === 'object' ? d.gewichte : {},
+    // fehlt in Daten vor der Schritte-Übertragung
+    schritte: d.schritte && typeof d.schritte === 'object' && !Array.isArray(d.schritte) ? d.schritte : {},
     einstellungen: {
       ziel: ziel > 0 ? ziel : 2000,
       ...(d.einstellungen?.profil && typeof d.einstellungen.profil === 'object' ? { profil: d.einstellungen.profil } : {}),
@@ -175,6 +178,11 @@ export function gewichtSetzen(datum: string, kg: number | null) {
     else gewichte[datum] = kg
     return { ...d, gewichte }
   })
+}
+
+/** Alle vom Handy übertragenen Schritte löschen */
+export function schritteLoeschen() {
+  aendern((d) => ({ ...d, schritte: {} }))
 }
 
 /**

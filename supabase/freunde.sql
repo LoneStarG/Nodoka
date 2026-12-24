@@ -92,7 +92,7 @@ immutable
 set search_path = ''
 as $$
   select array['gewicht', 'verlauf', 'koerper', 'ziele', 'kalorien', 'naehrwerte', 'tagebuch',
-               'rezepte', 'favoriten', 'sport', 'gesundheit'];
+               'rezepte', 'favoriten', 'sport', 'schritte', 'gesundheit'];
 $$;
 revoke all on function public.freigabe_arten() from public, anon, authenticated;
 
@@ -675,6 +675,15 @@ begin
     from public.daten d
     where d.user_id = freund_id and d.art = 'sport' and not d.geloescht and d.inhalt ->> 'datum' >= ab_tb;
     erg := erg || jsonb_build_object('sport', reihe);
+  end if;
+
+  if 'schritte' = any (darf) then
+    select coalesce(jsonb_agg(jsonb_build_array(d.schluessel, public.json_zahl(d.inhalt)) order by d.schluessel), '[]')
+      into reihe
+    from public.daten d
+    where d.user_id = freund_id and d.art = 'schritte' and not d.geloescht and jsonb_typeof(d.inhalt) = 'number'
+      and d.schluessel between ab and bis;
+    erg := erg || jsonb_build_object('schritte', reihe);
   end if;
 
   if 'rezepte' = any (darf) then
