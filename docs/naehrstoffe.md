@@ -94,7 +94,7 @@ Angegeben als Männer / Frauen; ein Wert gilt für beide. Werte für 19–<25 un
 ### Profilfragen, die die Werte ändern
 
 - Alter und Geschlecht (gibt es schon im Bedarfsrechner)
-- Menstruation ja/nein → Eisen 16 statt 11 bzw. 14 mg
+- Menstruation ja/nein, bei nein Wechseljahre ja/nein → Eisen 16, 14 (nach den Wechseljahren) oder 11 mg (anderer Grund), siehe recherche/eisen.md
 - Schwanger (Trimester) oder stillend → eigene Werte, immer mit Hinweis „Folsäure und Jod ärztlich abstimmen“, keine „zu wenig“-Bewertung ohne diesen Hinweis
 - Raucher → Vitamin C 155 / 135 mg
 - Vegetarisch, vegan oder viel Vollkorn → Zink hohe Phytatstufe (16 / 10 mg)

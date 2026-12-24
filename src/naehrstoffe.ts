@@ -130,6 +130,8 @@ export interface GesundheitsProfil {
   geburtsjahr?: number
   /** Regelblutung generell, nicht gerade aktuell (Eisenbedarf); Standard bei Frauen unter 51: ja */
   menstruation?: boolean
+  /** Nur bei menstruation === false: liegt es an den Wechseljahren? Ohne Angabe ab 51: ja */
+  menopause?: boolean
   phase?: 'schwanger' | 'stillend'
   raucher?: boolean
   ernaehrung?: 'alles' | 'vegetarisch' | 'vegan'
@@ -202,8 +204,12 @@ export function referenz(id: NId, p: Person, kcal: number): Referenz | null {
       if (s) return dge(27)
       if (st) return dge(16)
       if (m) return dge(11)
-      const regel = p.gp.menstruation ?? a < 51
-      return dge(regel ? 16 : 14)
+      // Quellen: docs/recherche/eisen.md. Ab 65 nennt die DGE für Frauen nur noch 14 mg.
+      if (alt) return dge(14, 'Empfehlung nach den Wechseljahren')
+      if (p.gp.menstruation ?? a < 51) return dge(16, 'Empfehlung mit Regelblutung')
+      return (p.gp.menopause ?? a >= 51)
+        ? dge(14, 'Empfehlung nach den Wechseljahren')
+        : dge(11, 'Empfehlung ohne Regelblutung vor den Wechseljahren')
     }
     case 'ZN': {
       if (s) return dge(10)
