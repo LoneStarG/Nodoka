@@ -540,7 +540,7 @@
         {"ausdruck": "auswertung.TAG_MIN_ANTEIL", "wert": 0.6}
       ],
       "quellen": [],
-      "notiz": "Eigene Heuristik, im Code schon so benannt.",
+      "notiz": "Eigene Heuristik, im Code schon so benannt. Gilt auch für das Wochendepot: Liegt ein vergangener Tag der Woche darunter, wird es nicht gezeigt.",
       "geprueft": "2026-12-24"
     },
     {

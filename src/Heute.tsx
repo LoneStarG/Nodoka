@@ -93,43 +93,28 @@ function GewichtKarte({ datum }: { datum: string }) {
   )
 }
 
-/** Was in dieser Woche (Mo–So) noch zusätzlich frei ist, siehe depot.ts */
+/** Was in dieser Woche (Mo–So) noch zusätzlich frei ist. Ohne Depot unsichtbar, siehe depot.ts */
 function DepotKarte({ datum }: { datum: string }) {
   const d = wochendepot(useDaten(), datum)
+  if (!d) return null
   const h = heute()
-  const montag = montagVon(datum)
-  const sonntag = tagVerschieben(montag, 6)
-  const vorbei = sonntag < h
-  const seite = d.zunehmen ? 'über' : 'unter'
-  const wtag = (t: string) => alsDatum(t).toLocaleDateString('de-DE', { weekday: 'long' })
+  const sonntag = tagVerschieben(montagVon(datum), 6)
 
   let text: string
-  if (montag > h) text = 'Diese Woche startet mit einem frischen Depot.'
-  else if (d.kcal > 0) {
-    if (vorbei && datum === sonntag) text = d.zunehmen ? 'So viel Vorsprung hattest du am Ende der Woche.' : 'So viel blieb am Ende der Woche übrig.'
-    else if (datum < h) text = `Stand nach ${wtag(datum)}`
-    else if (d.heuteGenutzt > 0) text = `Heute kamen ${fmt(d.heuteGenutzt, 0)} kcal aus dem Depot. Deine Woche ist weiter im grünen Bereich.`
-    else if (d.zunehmen) text = 'Vorsprung: So viel weniger darf es bis Sonntag noch sein.'
-    else text = 'Bis Sonntag extra frei, z.\u00a0B. für einen Kaffee oder Snack.'
-  } else if (vorbei) text = 'Neue Woche, neues Depot.'
-  else if (datum < h) text = `Stand nach ${wtag(datum)}`
-  else if (!d.ausgeglichen) text = `Gerade ist nichts extra frei. Es füllt sich, sobald deine Woche insgesamt ${seite} dem Ziel liegt.`
-  else if (d.heuteGenutzt > 0) text = 'Heute hast du dein Depot genau aufgebraucht. Deine Woche liegt im Ziel.'
-  else text = `Isst du ${d.zunehmen ? 'mehr' : 'weniger'} als dein Tagesziel, sammelt sich der Unterschied hier bis Sonntag.`
+  if (sonntag < h && datum === sonntag)
+    text = d.zunehmen ? 'So viel Vorsprung hattest du am Ende der Woche.' : 'So viel blieb am Ende der Woche übrig.'
+  else if (datum < h) text = `Stand nach ${alsDatum(datum).toLocaleDateString('de-DE', { weekday: 'long' })}`
+  else if (d.heuteGenutzt > 0) text = `Heute kamen ${fmt(d.heuteGenutzt, 0)} kcal aus dem Depot. Deine Woche ist weiter im grünen Bereich.`
+  else if (d.zunehmen) text = 'Vorsprung: So viel weniger darf es bis Sonntag noch sein.'
+  else text = 'Bis Sonntag extra frei, z.\u00a0B. für einen Kaffee oder Snack.'
 
   return (
     <div className="karte depot">
       <span>
         Wochendepot
         <small>{text}</small>
-        {d.lueckenhaft.length > 0 && (
-          <small>
-            {d.lueckenhaft.map((t) => alsDatum(t).toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)).join(', ')}{' '}
-            {d.lueckenhaft.length > 1 ? 'zählen' : 'zählt'} nicht mit, weil wenig eingetragen ist.
-          </small>
-        )}
       </span>
-      <b className={d.kcal > 0 ? 'frei' : undefined}>{fmt(d.kcal, 0)} kcal</b>
+      <b>{fmt(d.kcal, 0)} kcal</b>
     </div>
   )
 }

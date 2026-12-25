@@ -132,7 +132,7 @@ export interface FreundDaten {
   koerper?: { geschlecht: string | null; alter: number | null; groesse: number | null; kfa: number | null }
   /** [Datum, kcal] */
   kalorien?: [string, number | null][]
-  /** kcal im Wochendepot, nie negativ */
+  /** kcal im Wochendepot; 0 = gerade keins (nichts übrig oder Woche nicht voll ausgefüllt) */
   wochendepot?: number
   /** [Datum, Eiweiß, Fett, Kohlenhydrate] in g */
   naehrwerte?: [string, number, number, number][]

@@ -509,7 +509,7 @@ $$;
 revoke all on function public.json_zahl(jsonb) from public, anon, authenticated;
 
 -- kcal im Wochendepot (Mo–So) am Tag „heute“, nie negativ. Rechnet wie src/depot.ts:
--- Tage unter 60 % des Ziels zählen nicht, von heute zählt nur, was über dem Ziel liegt,
+-- 0, sobald ein fertiger Tag der Woche unter 60 % des Ziels liegt (nicht ausgefüllt), von heute zählt nur, was über dem Ziel liegt,
 -- und beim Zunehmen gilt umgekehrt, was über dem Ziel gegessen wurde.
 create or replace function public.wochendepot(wer uuid, heute date)
 returns numeric
@@ -546,8 +546,8 @@ as $$
   )
   select greatest(0, round(
     sum(case when w.tag = heute then least(0, w.ziel + w.sport - w.kcal)
-             when w.kcal >= w.ziel * 0.6 then w.ziel + w.sport - w.kcal
-             else 0 end)
+             else w.ziel + w.sport - w.kcal end)
+    * case when bool_or(w.tag < heute and w.kcal < w.ziel * 0.6) then 0 else 1 end
     * case when max(w.plan) filter (where w.tag = heute) > 0 then -1 else 1 end))
   from werte w;
 $$;

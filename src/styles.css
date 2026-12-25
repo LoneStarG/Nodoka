@@ -1132,9 +1132,6 @@ details summary {
 
 .depot b {
   flex: none;
-}
-
-.depot b.frei {
   color: var(--gruen-dunkel);
 }
 
