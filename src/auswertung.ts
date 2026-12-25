@@ -5,10 +5,9 @@ import { HERKUNFT_TEXT, werteFuer, type Herkunft, type Hinweis, type LmWerte } f
 import { NAEHRSTOFFE, referenz, type NId, type Person, type Referenz, type Status } from './naehrstoffe'
 import type { Daten, Eintrag, Lebensmittel } from './types'
 import { tagVerschieben } from './util'
-import { zielAm } from './zielzeit'
+import { TAG_MIN_ANTEIL, zielAm } from './zielzeit'
 
-/** Ein Tag zählt erst, wenn mindestens so viel vom Tagesziel eingetragen ist (eigene Heuristik) */
-export const TAG_MIN_ANTEIL = 0.6
+export { TAG_MIN_ANTEIL }
 
 export interface Quelle {
   name: string

@@ -21,6 +21,9 @@ export interface ZielAbschnitt extends ZielWerte {
 /** Beginn des Abschnitts, der für alle Tage vor der ersten Änderung gilt */
 export const ANFANG = '1970-01-01'
 
+/** Ein Tag zählt in Auswertungen erst, wenn mindestens so viel vom Tagesziel eingetragen ist (eigene Heuristik) */
+export const TAG_MIN_ANTEIL = 0.6
+
 type Quelle = Pick<Daten, 'einstellungen' | 'zielAbschnitte'>
 
 export function istZielAbschnitt(x: unknown): x is ZielAbschnitt {

@@ -4,7 +4,7 @@
 -- Legt drei Test-Konten an, spielt alles durch und macht am Ende ALLES
 -- rückgängig (der Block endet absichtlich mit einer Fehlermeldung, dadurch
 -- bleibt nichts in der Datenbank). Das Ergebnis steht in der Fehlermeldung:
---   "TEST OK: 49 von 49 Prüfungen bestanden"  → alles gut
+--   "TEST OK: 50 von 50 Prüfungen bestanden"  → alles gut
 --   "TEST FEHLER: …"                            → Liste der fehlgeschlagenen Prüfungen
 do $test$
 declare
@@ -107,7 +107,7 @@ begin
   else fehl := fehl || ('Voll-Freigabe falsch: ' || j::text); end if;
 
   -- alte App-Version: „Tagebuch“ bringt den Sport mit, sonst nichts Neues
-  if j ? 'sport' and j ->> 'ziel' = '1800' and not j ?| array['koerper', 'ziele', 'kalorien', 'naehrwerte', 'rezepte', 'favoriten', 'schritte', 'gesundheit']
+  if j ? 'sport' and j ->> 'ziel' = '1800' and not j ?| array['koerper', 'ziele', 'kalorien', 'wochendepot', 'naehrwerte', 'rezepte', 'favoriten', 'schritte', 'gesundheit']
      and not (j #> '{tagebuch,0}') ? 'e' then ok := ok + 1;
   else fehl := fehl || ('Alte Schalter geben Neues frei: ' || coalesce(j::text, 'null')); end if;
   -- Tagesziel je Zeitabschnitt: ab Beginn des Zeitraums, nichts Geplantes, kein Tempo
@@ -120,7 +120,7 @@ begin
   -- jeder Schalter einzeln: genau der eigene Teil wird sichtbar, kein anderer
   perform set_config('request.jwt.claims', jsonb_build_object('sub', b, 'role', 'authenticated')::text, true);
   perform public.freigaben_schalten(a, array['gewicht', 'verlauf', 'tagebuch', 'sport'], false);
-  foreach x in array array['gewicht', 'verlauf', 'koerper', 'ziele', 'kalorien', 'naehrwerte', 'tagebuch', 'rezepte', 'favoriten', 'sport', 'schritte', 'gesundheit'] loop
+  foreach x in array array['gewicht', 'verlauf', 'koerper', 'ziele', 'kalorien', 'wochendepot', 'naehrwerte', 'tagebuch', 'rezepte', 'favoriten', 'sport', 'schritte', 'gesundheit'] loop
     perform set_config('request.jwt.claims', jsonb_build_object('sub', b, 'role', 'authenticated')::text, true);
     perform public.freigaben_schalten(a, array[x], true);
     if x = 'gesundheit' then perform public.bericht_setzen('{"werte":[{"id":"FE"}]}'); end if;

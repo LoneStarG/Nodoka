@@ -697,6 +697,27 @@
       "geprueft": "2026-12-24"
     },
     {
+      "id": "ziel.farbe-ueber-tagesziel",
+      "name": "Farbe, wenn das Tagesziel überschritten ist",
+      "einheit": "Anteil über dem Tagesziel",
+      "werte": [
+        {"fuer": "hellgrün", "wert": 0.02},
+        {"fuer": "gelb", "wert": 0.04},
+        {"fuer": "hellrot", "wert": 0.08},
+        {"fuer": "tiefrot ab", "wert": 0.11}
+      ],
+      "sicherheit": "geschaetzt",
+      "app": [
+        {"datei": "src/depot.ts", "text": "[0.02, '--ueber-2']"},
+        {"datei": "src/depot.ts", "text": "[0.04, '--ueber-4']"},
+        {"datei": "src/depot.ts", "text": "[0.08, '--ueber-8']"},
+        {"datei": "src/depot.ts", "text": "[0.11, '--ueber-11']"}
+      ],
+      "quellen": [],
+      "notiz": "Gestaltungswunsch, keine medizinische Grenze. Dazwischen gehen die Farben fließend ineinander über. Bei einem Ziel im Aufbau (Zunehmen) bleibt es grün.",
+      "geprueft": "2026-12-24"
+    },
+    {
       "id": "ziel.droplet",
       "name": "DROPLET: Abnahme nach 12 Monaten",
       "einheit": "kg",
