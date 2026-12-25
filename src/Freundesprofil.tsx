@@ -133,11 +133,11 @@ function Profil(props: { freund: Freund; wer: string; daten: FreundDaten; onReze
           <GemeinsamAbnehmen wer={wer} verlauf={d.verlauf.filter(([t]) => t >= tagVerschieben(h, -zeitraum))} zeitraum={zeitraum} />
         </section>
       )}
-      {typeof d.wochendepot === 'number' && (
+      {(d.wochendepot ?? 0) > 0 && (
         <section className="karte">
           <h3>Wochendepot</h3>
           <div className="kacheln">
-            <Stat wert={`${fmt(d.wochendepot, 0)} kcal`} text="diese Woche, Montag bis Sonntag" />
+            <Stat wert={`${fmt(d.wochendepot!, 0)} kcal`} text="diese Woche, Montag bis Sonntag" />
           </div>
         </section>
       )}
