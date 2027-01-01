@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { GruppeEditor, gruppeAusEintraegen } from './Favoriten'
 import { montagVon, ueberFarbe, wochendepot } from './depot'
 import { SpeicherHinweis } from './Konto'
@@ -16,6 +16,21 @@ interface Props {
   datum: string
   setDatum: (d: string) => void
   onHinzu: (m: Mahlzeit) => void
+}
+
+/** Wo das Tagebuch stand, als eine andere Ansicht aufging: Abschnitt und sein Abstand zum oberen Rand */
+let stelle: { id: string; oben: number } | null = null
+
+function stelleMerken(knopf: HTMLElement) {
+  const abschnitt = knopf.closest('section')
+  stelle = abschnitt && { id: abschnitt.id, oben: abschnitt.getBoundingClientRect().top }
+}
+
+/** Zurück an die gemerkte Stelle. Über den Abschnitt statt über Pixel, weil sich darüber etwas ändern kann. */
+function stelleZeigen() {
+  const abschnitt = stelle && document.getElementById(stelle.id)
+  if (stelle && abschnitt) window.scrollBy(0, abschnitt.getBoundingClientRect().top - stelle.oben)
+  stelle = null
 }
 
 /** Falls das Lebensmittel gelöscht wurde: Ersatz aus dem Eintrag bauen */
@@ -124,9 +139,18 @@ export function Heute(props: Props) {
   const [bearbeite, setBearbeite] = useState<Eintrag | null>(null)
   const [sport, setSport] = useState<{ eintrag?: SportEintrag; favorit?: SportFavorit; favoritAendern?: boolean } | null>(null)
   const [favorit, setFavorit] = useState<Gruppe | null>(null)
-  const [gespeichert, setGespeichert] = useState('')
+  const [gespeichert, setGespeichert] = useState<{ mahlzeit?: Mahlzeit; text: string } | null>(null)
   const [anpassen, setAnpassen] = useState(false)
   const { datum } = props
+  const tagebuchOffen = !bearbeite && !sport && !favorit && !anpassen
+  useLayoutEffect(() => {
+    if (tagebuchOffen) stelleZeigen()
+  }, [tagebuchOffen])
+  // Die Bestätigung steht unter der Liste, evtl. hinter der Leiste unten
+  const hinweis = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (gespeichert) hinweis.current?.scrollIntoView({ block: 'nearest' })
+  }, [gespeichert])
   const sportHeute = daten.sport.filter((x) => x.datum === datum).sort((a, b) => a.zeit - b.zeit)
   const sportPlus = sportKcal(daten, datum)
   // Sport erhöht das Ziel des Tages
@@ -162,7 +186,10 @@ export function Heute(props: Props) {
         onZurueck={() => setFavorit(null)}
         onGespeichert={(g) => {
           setFavorit(null)
-          setGespeichert(`Favorit „${g.name}" gespeichert. Du findest ihn beim Hinzufügen unter „★ Favoriten".`)
+          setGespeichert({
+            mahlzeit: g.mahlzeit,
+            text: `Favorit „${g.name}" gespeichert. Du findest ihn beim Hinzufügen unter „★ Favoriten".`,
+          })
         }}
       />
     )
@@ -289,27 +316,35 @@ export function Heute(props: Props) {
         </div>
       )}
 
-      {gespeichert && (
-        <button className="kasten g-hinweis" onClick={() => setGespeichert('')}>
-          ✓ {gespeichert}
-        </button>
-      )}
-
       {tagesAbschnitte(daten, datum, tag).map(({ m, aktiv, liste }) => {
         const kcal = liste.reduce((s, e) => s + e.kcal, 0)
         return (
-          <section className="karte mahlzeit" key={m.id}>
+          <section className="karte mahlzeit" key={m.id} id={`mz-${m.id}`}>
             <header>
               <h3>{m.name}</h3>
               <span className="mahlzeit-kcal">{kcal ? `${fmt(kcal, 0)} kcal` : ''}</span>
               {aktiv && (
-                <button className="plus" onClick={() => props.onHinzu(m.id)} aria-label={`${m.name}: hinzufügen`}>
+                <button
+                  className="plus"
+                  onClick={(ev) => {
+                    stelleMerken(ev.currentTarget)
+                    props.onHinzu(m.id)
+                  }}
+                  aria-label={`${m.name}: hinzufügen`}
+                >
                   +
                 </button>
               )}
             </header>
             {liste.map((e) => (
-              <button className="eintrag" key={e.id} onClick={() => setBearbeite(e)}>
+              <button
+                className="eintrag"
+                key={e.id}
+                onClick={(ev) => {
+                  stelleMerken(ev.currentTarget)
+                  setBearbeite(e)
+                }}
+              >
                 <span className="eintrag-name">
                   {e.name}
                   <small>{e.menge}</small>
@@ -320,25 +355,47 @@ export function Heute(props: Props) {
             {liste.length > 0 && (
               <button
                 className="text-knopf favorit-knopf"
-                onClick={() => setFavorit(gruppeAusEintraegen(liste, liste.length === 1 ? liste[0].name : MAHLZEITEN.some((v) => v.name === m.name) ? `Mein ${m.name}` : m.name, m.id))}
+                onClick={(ev) => {
+                  stelleMerken(ev.currentTarget)
+                  setFavorit(gruppeAusEintraegen(liste, liste.length === 1 ? liste[0].name : MAHLZEITEN.some((v) => v.name === m.name) ? `Mein ${m.name}` : m.name, m.id))
+                }}
               >
                 ☆ Als Favorit speichern
+              </button>
+            )}
+            {gespeichert?.mahlzeit === m.id && (
+              <button ref={hinweis} className="kasten g-hinweis" onClick={() => setGespeichert(null)}>
+                ✓ {gespeichert.text}
               </button>
             )}
           </section>
         )
       })}
 
-      <section className="karte mahlzeit">
+      <section className="karte mahlzeit" id="mz-sport">
         <header>
           <h3>Sport</h3>
           <span className="mahlzeit-kcal">{sportPlus ? `+${fmt(sportPlus, 0)} kcal` : ''}</span>
-          <button className="plus" onClick={() => setSport({})} aria-label="Sport eintragen">
+          <button
+            className="plus"
+            onClick={(ev) => {
+              stelleMerken(ev.currentTarget)
+              setSport({})
+            }}
+            aria-label="Sport eintragen"
+          >
             +
           </button>
         </header>
         {sportHeute.map((x) => (
-          <button className="eintrag" key={x.id} onClick={() => setSport({ eintrag: x })}>
+          <button
+            className="eintrag"
+            key={x.id}
+            onClick={(ev) => {
+              stelleMerken(ev.currentTarget)
+              setSport({ eintrag: x })
+            }}
+          >
             <span className="eintrag-name">
               {x.name}
               <small>{x.details}</small>
