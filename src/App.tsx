@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useUngelesen } from './freunde'
 import { berichtRegelmaessig } from './freundbericht'
+import { Herunterziehen } from './Herunterziehen'
 import { Heute } from './Heute'
 import { Hinzufuegen } from './Hinzufuegen'
 import { PasswortNeu } from './Konto'
@@ -49,6 +50,8 @@ function Angemeldet() {
   // Tab gerade ausgeblendet? Dann weiter unter „Konto"
   if (reiter === 'gesundheit' && gesundheitAus) setReiter('konto')
   const ungelesen = useUngelesen()
+  /** Zählt hoch, wenn durch Herunterziehen aktualisiert wurde */
+  const [runde, setRunde] = useState(0)
   // Über einen Rezept-Link geöffnet? Dann zuerst das Rezept zeigen
   const [rezeptCode, setRezeptCode] = useState(wartendesRezept)
 
@@ -84,6 +87,7 @@ function Angemeldet() {
 
   return (
     <>
+      <Herunterziehen onFertig={() => setRunde((n) => n + 1)} />
       {reiter === 'heute' && (
         <Heute datum={datum} setDatum={setDatum} onHinzu={(m) => setHinzu({ mahlzeit: m })} />
       )}
@@ -94,7 +98,7 @@ function Angemeldet() {
         </Suspense>
       )}
       {reiter === 'rezepte' && <Rezepte datum={datum} />}
-      {reiter === 'konto' && <KontoTab onGesundheit={() => setReiter('gesundheit')} />}
+      {reiter === 'konto' && <KontoTab runde={runde} onGesundheit={() => setReiter('gesundheit')} />}
       <nav className="reiter">
         {reiterListe.map((r) => (
           <button key={r.id} className={r.id === reiter ? 'an' : ''} onClick={() => setReiter(r.id)}>

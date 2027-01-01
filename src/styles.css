@@ -342,6 +342,70 @@ h3 {
   line-height: 1.2;
 }
 
+/* ── Herunterziehen zum Aktualisieren ── */
+.ziehen {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  padding: 9px 16px;
+  border: 1px solid var(--linie);
+  border-radius: 22px;
+  background: var(--karte);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 16%);
+  font-size: 0.9rem;
+  pointer-events: none;
+  transition:
+    transform 0.2s ease-out,
+    opacity 0.2s ease-out;
+}
+
+.ziehen.ziehen-jetzt {
+  transition: none;
+}
+
+.ziehen.ruhe {
+  visibility: hidden;
+}
+
+.ziehen svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.ziehen circle {
+  fill: none;
+  stroke: var(--gruen);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ziehen.laeuft svg {
+  animation: ziehen-dreht 0.9s linear infinite;
+}
+
+@keyframes ziehen-dreht {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ziehen {
+    transition: none;
+  }
+
+  .ziehen.laeuft svg {
+    animation-duration: 3s;
+  }
+}
+
 /* ── Tagebuch ── */
 .datumleiste {
   display: flex;
