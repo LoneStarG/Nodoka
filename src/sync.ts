@@ -286,6 +286,9 @@ function infoSetzen(teil: Partial<SyncInfo>) {
   infoHoerer.forEach((h) => h())
 }
 
+/** Aktueller Stand außerhalb der Oberfläche */
+export const syncStand = (): SyncInfo => info
+
 export function useSync(): SyncInfo {
   return useSyncExternalStore(
     (h) => {

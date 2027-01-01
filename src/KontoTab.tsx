@@ -24,7 +24,7 @@ type Seite =
   | 'melden' | 'meldungen'
 
 /** Reiter „Konto": Menü mit Unterseiten. Ohne eingerichteten Server fehlen die Konto-Funktionen. */
-export function KontoTab(props: { onGesundheit: () => void }) {
+export function KontoTab(props: { onGesundheit: () => void; runde: number }) {
   const sync = useSync()
   const daten = useDaten()
   const ungelesen = useUngelesen()
@@ -42,7 +42,7 @@ export function KontoTab(props: { onGesundheit: () => void }) {
     return () => {
       aktiv = false
     }
-  }, [sync.konto, seite])
+  }, [sync.konto, seite, props.runde])
 
   const zurueck = () => setSeite(null)
   if (seite === 'freunde') return <Freunde onZurueck={zurueck} />
