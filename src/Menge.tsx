@@ -18,7 +18,8 @@ interface Props {
   bearbeiteTeil?: GruppenTeil
   /** Zutat eines Rezepts, deren Menge geändert wird */
   bearbeiteZutat?: Zutat
-  onFertig: () => void
+  /** Bekommt die gewählte Mahlzeit, sie lässt sich hier noch ändern */
+  onFertig: (mahlzeit: Mahlzeit) => void
   onZurueck: () => void
   onZutat?: (z: Zutat) => void
   onTeil?: (t: GruppenTeil) => void
@@ -162,7 +163,7 @@ export function Menge(props: Props) {
       mahlzeit: mz,
       zeit: props.bearbeite?.zeit ?? jetzt,
     })
-    props.onFertig()
+    props.onFertig(mz)
   }
 
   if (editor)
@@ -294,7 +295,7 @@ export function Menge(props: Props) {
           className="knopf gefahr"
           onClick={() => {
             eintragLoeschen(props.bearbeite!.id)
-            props.onFertig()
+            props.onFertig(mz)
           }}
         >
           Eintrag löschen

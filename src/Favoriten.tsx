@@ -128,7 +128,7 @@ export function GruppeEintragen(props: {
   datum: string
   mahlzeit: Mahlzeit
   onZurueck: () => void
-  onFertig: () => void
+  onFertig: (mahlzeit: Mahlzeit) => void
 }) {
   const g = useDaten().gruppen.find((x) => x.id === props.gruppe.id) ?? props.gruppe
   const neueZeilen = (gr: Gruppe): Zeile[] =>
@@ -182,7 +182,7 @@ export function GruppeEintragen(props: {
       genutzt: g.genutzt + 1,
       zuletzt: jetzt,
     })
-    props.onFertig()
+    props.onFertig(mz)
   }
 
   return (

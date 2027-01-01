@@ -627,6 +627,29 @@ h3 {
   flex: 1;
 }
 
+.knopf.fertig {
+  padding: 9px 16px;
+}
+
+/* Nach dem Eintragen: was schon in der Mahlzeit steht */
+.bisher {
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.bisher > b {
+  display: block;
+  color: var(--gruen-dunkel);
+}
+
+.bisher > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
 .zurueck {
   width: 44px;
   height: 44px;
@@ -1490,6 +1513,7 @@ details summary {
 }
 
 .g-hinweis {
+  scroll-margin: 90px; /* Platz für die Leiste unten */
   display: block;
   width: 100%;
   text-align: left;

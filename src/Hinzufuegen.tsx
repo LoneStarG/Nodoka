@@ -4,6 +4,7 @@ import { blsLaden, blsSuche } from './bls'
 import { GERICHTE } from './gerichte'
 import { GruppeEditor, GruppeEintragen, GruppenZeile, portionEintragen, RezeptZeile } from './Favoriten'
 import { LmEditor } from './LmEditor'
+import { alleMahlzeiten } from './mahlzeiten'
 import { MahlzeitWahl } from './MahlzeitenAnpassen'
 import { Menge } from './Menge'
 import { produktPerCode, produktSuche } from './off'
@@ -13,7 +14,7 @@ import { Scanner } from './Scanner'
 import { eintragSpeichern, lmSpeichern, useDaten } from './store'
 import { useSync } from './sync'
 import type { Gruppe, GruppenTeil, Lebensmittel, Mahlzeit, Zutat } from './types'
-import { neueId, normal, passt, zahl } from './util'
+import { fmt, neueId, normal, passt, zahl } from './util'
 
 interface Props {
   modus: 'eintrag' | 'zutat' | 'teil'
@@ -53,6 +54,22 @@ export function Hinzufuegen(props: Props) {
   const [neueGruppe, setNeueGruppe] = useState<Gruppe | null>(null)
   const eintrag = props.modus === 'eintrag'
   const [ansicht, setAnsicht] = useState<'favoriten' | 'rezepte' | null>(null)
+  const [mz, setMz] = useState(props.mahlzeit)
+  /** Seit dem Öffnen schon etwas eingetragen? */
+  const [dabei, setDabei] = useState(false)
+
+  /** Nach dem Eintragen hier bleiben, damit man die ganze Mahlzeit am Stück eingeben kann */
+  const eingetragen = (mahlzeit: Mahlzeit) => {
+    setMz(mahlzeit)
+    setDabei(true)
+    setGewaehlt(null)
+    setGruppe(null)
+    setSchnell(false)
+    setAnsicht(null)
+    setSuche('')
+    setOnline(null)
+    setFehler('')
+  }
 
   const eigene = daten.lebensmittel
   /** Eigene Fassung bevorzugen (dort stehen die eigenen Einheiten) */
@@ -207,9 +224,9 @@ export function Hinzufuegen(props: Props) {
       <GruppeEintragen
         gruppe={gruppe}
         datum={props.datum}
-        mahlzeit={props.mahlzeit}
+        mahlzeit={mz}
         onZurueck={() => setGruppe(null)}
-        onFertig={props.onZurueck}
+        onFertig={eingetragen}
       />
     )
 
@@ -249,22 +266,22 @@ export function Hinzufuegen(props: Props) {
         lm={gewaehlt}
         modus={props.modus}
         datum={props.datum}
-        mahlzeit={props.mahlzeit}
+        mahlzeit={mz}
         onZurueck={() => setGewaehlt(null)}
-        onFertig={props.onZurueck}
+        onFertig={eingetragen}
         onZutat={props.onZutat}
         onTeil={props.onTeil}
       />
     )
 
-  if (schnell) return <Schnell datum={props.datum} mahlzeit={props.mahlzeit} onZurueck={() => setSchnell(false)} onFertig={props.onZurueck} />
+  if (schnell) return <Schnell datum={props.datum} mahlzeit={mz} onZurueck={() => setSchnell(false)} onFertig={eingetragen} />
 
   const neuerFavorit = () =>
-    setNeueGruppe({ id: neueId(), name: '', mahlzeit: props.mahlzeit, teile: [], genutzt: 0, zuletzt: Date.now() })
+    setNeueGruppe({ id: neueId(), name: '', mahlzeit: mz, teile: [], genutzt: 0, zuletzt: Date.now() })
 
   if (ansicht === 'favoriten')
     return (
-      <Blatt titel="★ Favoriten" onZurueck={() => setAnsicht(null)}>
+      <Blatt key="favoriten" titel="★ Favoriten" onZurueck={() => setAnsicht(null)}>
         {!daten.gruppen.length && (
           <p className="hinweis">
             Isst du oft dasselbe, z. B. ein Frühstück mit Brot, Aufstrich und O-Saft? Trag es einmal ein und tippe dann
@@ -286,7 +303,7 @@ export function Hinzufuegen(props: Props) {
 
   if (ansicht === 'rezepte')
     return (
-      <Blatt titel="♨ Rezepte" onZurueck={() => setAnsicht(null)}>
+      <Blatt key="rezepte" titel="♨ Rezepte" onZurueck={() => setAnsicht(null)}>
         {!rezepte.length && (
           <p className="hinweis">
             Noch keine Rezepte. Lege sie im Reiter „Rezepte" unten an, dann kannst du hier mit „+ 1 Portion" direkt
@@ -301,8 +318,8 @@ export function Hinzufuegen(props: Props) {
               lm={lm}
               onClick={() => setGewaehlt(lm)}
               onPortion={() => {
-                portionEintragen(lm, props.datum, props.mahlzeit)
-                props.onZurueck()
+                portionEintragen(lm, props.datum, mz)
+                eingetragen(mz)
               }}
             />
           ))}
@@ -311,10 +328,22 @@ export function Hinzufuegen(props: Props) {
     )
 
   const s = suche.trim()
+  const mzName = alleMahlzeiten(daten).find((m) => m.id === mz)?.name ?? 'Hinzufügen'
 
   return (
     <Blatt
-      titel={props.modus === 'zutat' ? 'Zutat wählen' : props.modus === 'teil' ? 'Zur Gruppe hinzufügen' : 'Hinzufügen'} onZurueck={props.onZurueck}>
+      key="suche" // eigener Schlüssel je Ansicht, sonst bleibt der Scrollstand der vorigen
+      titel={props.modus === 'zutat' ? 'Zutat wählen' : props.modus === 'teil' ? 'Zur Gruppe hinzufügen' : mzName}
+      onZurueck={props.onZurueck}
+      aktion={
+        dabei && (
+          <button className="knopf fertig" onClick={props.onZurueck}>
+            Fertig
+          </button>
+        )
+      }
+    >
+      {dabei && <Bisher datum={props.datum} mahlzeit={mz} name={mzName} />}
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -446,8 +475,24 @@ export function Hinzufuegen(props: Props) {
   )
 }
 
+/** Bestätigung nach dem Eintragen: was jetzt in der Mahlzeit steht, das Neueste zuerst */
+function Bisher(props: { datum: string; mahlzeit: Mahlzeit; name: string }) {
+  const liste = useDaten()
+    .eintraege.filter((e) => e.datum === props.datum && e.mahlzeit === props.mahlzeit)
+    .sort((a, b) => b.zeit - a.zeit)
+  const kcal = liste.reduce((s, e) => s + e.kcal, 0)
+  return (
+    <div className="kasten bisher" role="status">
+      <b>
+        ✓ Eingetragen · {props.name} {fmt(kcal, 0)} kcal
+      </b>
+      <span>{liste.map((e) => e.name).join(', ')}</span>
+    </div>
+  )
+}
+
 /** Nur Name und kcal – ohne Datenbank */
-function Schnell(props: { datum: string; mahlzeit: Mahlzeit; onZurueck: () => void; onFertig: () => void }) {
+function Schnell(props: { datum: string; mahlzeit: Mahlzeit; onZurueck: () => void; onFertig: (mahlzeit: Mahlzeit) => void }) {
   const daten = useDaten()
   const [name, setName] = useState('')
   const [kcalText, setKcalText] = useState('')
@@ -484,7 +529,7 @@ function Schnell(props: { datum: string; mahlzeit: Mahlzeit; onZurueck: () => vo
       anzahl: 1,
       zeit: jetzt,
     })
-    props.onFertig()
+    props.onFertig(mz)
   }
 
   return (
